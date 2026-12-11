@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.barangay.drrm.dto.HouseholdDetailsDto;
+import com.barangay.drrm.service.HouseholdDetailsService;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -70,19 +72,24 @@ public class AdminReliefQueueController {
     private final IdUploadStorage storage;
     private final ReliefBundleService bundles;
     private final ReliefEnrolmentService enrolment;
+    private final HouseholdDetailsService householdDetailsService;
 
-    public AdminReliefQueueController(ReliefRequestRepository reliefRequestRepository,
-                                      QueueOrderService queueOrder,
-                                      ReliefBatchService batches,
-                                      IdUploadStorage storage,
-                                      ReliefBundleService bundles,
-                                      ReliefEnrolmentService enrolment) {
+    public AdminReliefQueueController(
+            ReliefRequestRepository reliefRequestRepository,
+            QueueOrderService queueOrder,
+            ReliefBatchService batches,
+            IdUploadStorage storage,
+            ReliefBundleService bundles,
+            ReliefEnrolmentService enrolment,
+            HouseholdDetailsService householdDetailsService) {
+
         this.reliefRequestRepository = reliefRequestRepository;
         this.queueOrder = queueOrder;
         this.batches = batches;
         this.storage = storage;
         this.bundles = bundles;
         this.enrolment = enrolment;
+        this.householdDetailsService = householdDetailsService;
     }
 
     // ---------------------------------------------------------------- response shapes
@@ -147,6 +154,14 @@ public class AdminReliefQueueController {
     }
 
     // ---------------------------------------------------------------- endpoints
+
+    @GetMapping("/requests/{id}/household")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
+    public HouseholdDetailsDto getHouseholdDetails(
+            @PathVariable Long id) {
+
+        return householdDetailsService.getHouseholdDetails(id);
+    }
 
     @GetMapping("/overview")
     @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
