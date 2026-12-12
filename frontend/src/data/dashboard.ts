@@ -22,6 +22,7 @@ export const NEWS_SLIDES: readonly NewsSlide[] = [
     id: 'cyclones',
     category: 'Philippine tropical cyclones',
     headline: 'After Typhoon Samuel’s exit, Philippines likely storm-free in coming days',
+    source: 'Rappler',
     url: 'https://www.rappler.com/philippines/weather/typhoon-samuel-northeast-monsoon-update-pagasa-forecast-november-10-2026-8am/',
     image: cycloneImage,
   },
@@ -29,6 +30,8 @@ export const NEWS_SLIDES: readonly NewsSlide[] = [
     id: 'volcanic',
     category: 'Volcanic activity',
     headline: 'Storm surge, lahar flow alert up in Bicol and Visayas region',
+    source: 'GMA News',
+    url: 'https://www.gmanetwork.com/news/topstories/nation/965435/storm-surge-lahar-flow-flood-hit-bicol-catanduanes-amid-uwan-ocd/story/',
     image: volcanicImage,
   },
 ];

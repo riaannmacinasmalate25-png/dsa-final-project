@@ -18,7 +18,7 @@ export function MobileNavLink({ entry, active, onNavigate }: MobileNavLinkProps)
       aria-current={active ? 'page' : undefined}
       className={`${NAV_ROW} ${rowState(active)}`}
     >
-      <MobileNavRowContent label={entry.label} icon={entry.icon} iconClass={entry.iconClass} active={active} />
+      <MobileNavRowContent label={entry.label} active={active} />
     </Link>
   );
 }

@@ -22,6 +22,8 @@ export interface NewsSlide {
   id: string;
   category: string;
   headline: string;
+  /** Who published the report, e.g. GMA News; shown to the right of the category and linked to `url`. */
+  source?: string;
   url?: string;
   image: string;
 }

@@ -3,9 +3,8 @@ import { Link, NavLink, matchPath, useLocation } from 'react-router';
 import logo from '../assets/sidebar/logo.png';
 import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
-import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES } from '../routes';
-import { useSession } from '../features/auth/session';
-import { ProfileMenu } from './ProfileMenu';
+import { ROUTES } from '../routes';
+import { NavAccount } from './NavAccount';
 
 export const NAV_LINK_CLASS =
   'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
@@ -122,7 +121,6 @@ function isInfoItemActive(item: TopNavLink, pathname: string): boolean {
  * the right side is Log in when logged out and the profile menu when logged in.
  */
 export function TopNav() {
-  const session = useSession();
   return (
     <header className="relative z-40 flex h-top-nav shrink-0 items-center justify-between bg-navy page-gutter">
       <nav aria-label="Main" className="flex items-center gap-10">
@@ -159,24 +157,7 @@ export function TopNav() {
           </li>
         </ul>
       </nav>
-      {session ? (
-        <ProfileMenu
-          routes={
-            session.role === 'ADMIN'
-              ? ADMIN_ROUTES
-              : session.role === 'MAYOR'
-                ? MAYOR_ROUTES
-                : ROUTES
-          }
-        />
-      ) : (
-        <Link
-          to={ROUTES.signIn}
-          className="flex h-control-compact items-center rounded-nav border border-white/70 px-compact-x type-button text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          Log in
-        </Link>
-      )}
+      <NavAccount />
     </header>
   );
 }

@@ -86,6 +86,24 @@ export function formatShare(data: DemographicsData, count: number): string {
   return `${shareOfResidents(data, count).toFixed(2)}%`;
 }
 
+/**
+ * Disability types asked for on Registration and Edit Profile when PWD is ticked. They are the categories the
+ * Demographics panel's Person With Disability tab describes, and every one of them counts there as PWD.
+ */
+export const DISABILITY_TYPES = [
+  { value: 'physical', label: 'Physical' },
+  { value: 'mental', label: 'Mental' },
+  { value: 'intellectual', label: 'Intellectual' },
+  { value: 'sensory', label: 'Sensory (visual, hearing or speech)' },
+] as const;
+
+export type DisabilityType = (typeof DISABILITY_TYPES)[number]['value'];
+
+/** "Persons with physical, mental, intellectual, or sensory impairments.", built from the list above. */
+const PWD_DESCRIPTION = `Persons with ${DISABILITY_TYPES.map((type) => type.value)
+  .join(', ')
+  .replace(/, (?=[^,]*$)/, ', or ')} impairments.`;
+
 /** Tabs of the Demographics panel, in Figma order. */
 export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [
   {
@@ -104,7 +122,7 @@ export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [
     key: 'pwd',
     tabLabel: 'Person With Disability',
     centerLabel: 'Person with disability',
-    description: 'Persons with physical, mental, intellectual, or sensory impairments.',
+    description: PWD_DESCRIPTION,
   },
   {
     key: 'pregnant',

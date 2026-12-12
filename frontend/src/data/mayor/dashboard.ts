@@ -123,104 +123,54 @@ export const GROUPS_SERVED: readonly { key: string; label: string; value: number
   { key: 'children', label: 'Children', value: 702, tone: 'bg-navy' },
 ];
 
-/** Relief received per evacuation center (Figma 284:3208, popup 297:3471). Placeholder. */
+/**
+ * Relief received per purok (Figma 284:3208, popup 297:3471). Placeholder.
+ * Only Purok 1, 2 and 3 are listed (Kath, 11 Dec); together they keep the design's 1,846 of 2,960.
+ */
 export const EVACUATION_CENTERS: readonly EvacuationCenterRelief[] = [
   {
-    id: 'rawis',
-    barangay: 'Brgy. Rawis',
-    site: 'Rawis Elementary School',
-    registered: 640,
-    served: 512,
-    families: 128,
-    seniors: 64,
-    pwd: 18,
-    pregnant: 9,
+    id: 'purok-1',
+    barangay: 'Purok 1',
+    site: 'Purok 1 Evacuation Center',
+    registered: 1180,
+    served: 940,
+    families: 236,
+    seniors: 112,
+    pwd: 30,
+    pregnant: 14,
     nextDistribution: 'today, 2:00 PM',
     received: [
-      { item: 'Family Relief Bundle', amount: '120 bundles' },
-      { item: 'Drinking Water', amount: '240 bottles' },
+      { item: 'Family Relief Bundle', amount: '235 bundles' },
+      { item: 'Drinking Water', amount: '480 bottles' },
     ],
   },
   {
-    id: 'ems-barrio',
-    barangay: 'Em’s Barrio',
-    site: 'Legazpi City Science HS',
-    registered: 820,
+    id: 'purok-2',
+    barangay: 'Purok 2',
+    site: 'Purok 2 Evacuation Center',
+    registered: 1010,
     served: 604,
-    families: 171,
-    seniors: 72,
-    pwd: 20,
+    families: 202,
+    seniors: 81,
+    pwd: 22,
     pregnant: 11,
     nextDistribution: 'today, 3:30 PM',
-    received: [{ item: 'Family Relief Bundle', amount: '150 bundles' }],
+    received: [{ item: 'Family Relief Bundle', amount: '151 bundles' }],
   },
   {
-    id: 'bagumbayan',
-    barangay: 'Brgy. Bagumbayan',
-    site: 'Bagumbayan Covered Court',
-    registered: 410,
-    served: 388,
-    families: 96,
-    seniors: 41,
-    pwd: 9,
-    pregnant: 4,
+    id: 'purok-3',
+    barangay: 'Purok 3',
+    site: 'Purok 3 Evacuation Center',
+    registered: 770,
+    served: 302,
+    families: 154,
+    seniors: 45,
+    pwd: 12,
+    pregnant: 6,
     nextDistribution: 'tomorrow, 9:00 AM',
-    received: [
-      { item: 'Evacuation Center Bundle', amount: '20 bundles' },
-      { item: 'Family Relief Bundle', amount: '96 bundles' },
-    ],
-  },
-  {
-    id: 'bonot',
-    barangay: 'Brgy. Bonot',
-    site: 'Bonot National HS',
-    registered: 530,
-    served: 212,
-    families: 132,
-    seniors: 38,
-    pwd: 11,
-    pregnant: 5,
-    nextDistribution: 'today, 1:00 PM',
-    received: [{ item: 'Family Relief Bundle', amount: '53 bundles' }],
-  },
-  {
-    id: 'cabagnan',
-    barangay: 'Brgy. Cabagnan',
-    site: 'Cabagnan Barangay Hall',
-    registered: 260,
-    served: 130,
-    families: 65,
-    seniors: 15,
-    pwd: 4,
-    pregnant: 2,
-    nextDistribution: 'today, 4:00 PM',
-    received: [{ item: 'Family Relief Bundle', amount: '32 bundles' }],
-  },
-  {
-    id: 'pigcale',
-    barangay: 'Brgy. Pigcale',
-    site: 'Pigcale Chapel',
-    registered: 300,
-    served: 0,
-    families: 75,
-    seniors: 8,
-    pwd: 2,
-    pregnant: 0,
-    nextDistribution: 'not scheduled yet',
-    received: [],
+    received: [{ item: 'Family Relief Bundle', amount: '76 bundles' }],
   },
 ];
-
-/** Teams and vehicles in the Dispatch supplies form. Placeholder. */
-export const DISPATCH_TEAMS: readonly string[] = [
-  'CDRRMO Truck 1',
-  'CDRRMO Truck 2',
-  'BFP Rescue Van',
-  'PNP Mobile 3',
-];
-
-/** Suppliers in the Request restock form. Placeholder. */
-export const RESTOCK_SUPPLIERS: readonly string[] = ['DSWD Region V', 'DOH Region V', 'Albay Provincial Government', 'Private donors'];
 
 /* ---------------------------------------------------------------- PLACEHOLDER: dispatches */
 
@@ -239,7 +189,7 @@ export const SAMPLE_DISPATCHES: readonly Dispatch[] = [
     quantity: 12,
     unit: 'bundles',
     itemId: null,
-    centerId: 'bonot',
+    centerId: 'purok-3',
     team: 'BFP Rescue Van',
     priority: 'High',
     stage: 'packed',
@@ -253,7 +203,7 @@ export const SAMPLE_DISPATCHES: readonly Dispatch[] = [
     quantity: 300,
     unit: 'bottles',
     itemId: null,
-    centerId: 'ems-barrio',
+    centerId: 'purok-2',
     team: 'CDRRMO Truck 2',
     priority: 'Urgent',
     stage: 'loaded',
@@ -267,7 +217,7 @@ export const SAMPLE_DISPATCHES: readonly Dispatch[] = [
     quantity: 50,
     unit: 'bundles',
     itemId: null,
-    centerId: 'rawis',
+    centerId: 'purok-1',
     team: 'CDRRMO Truck 1',
     priority: 'Urgent',
     stage: 'in-transit',
@@ -281,7 +231,7 @@ export const SAMPLE_DISPATCHES: readonly Dispatch[] = [
     quantity: 20,
     unit: 'bundles',
     itemId: null,
-    centerId: 'bagumbayan',
+    centerId: 'purok-3',
     team: 'PNP Mobile 3',
     priority: 'Normal',
     stage: 'delivered',
@@ -298,10 +248,10 @@ export const SAMPLE_SHORTFALLS: readonly Shortfall[] = [
   ['Powdered Milk', 'FWI - 2026 - 005', 'food', 'Food', 0, 'pcs', 320],
   ['Family Food Pack', 'FFP - 0971', 'food', 'Food', 1, 'box', 740],
   ['Canned Goods', 'CDG - 2026 - 0918', 'food', 'Food', 35, 'cans', 1184],
-  ['Trauma First Aid Kit', 'MED - 2026 - 8123', 'medical', 'Medical', 10, 'box', 60],
+  ['Trauma First Aid Kit', 'MED - 2026 - 8123', 'equipment', 'Equipment', 10, 'box', 60],
   ['Instant Noodles', 'FWI - 2026 - 003', 'food', 'Food', 220, 'pcs', 592],
   ['Coffee Pack', 'FWI - 2026 - 004', 'beverages', 'Beverages', 410, 'pcs', 296],
-  ['Rescue Rope, 30m', 'RSG - 2026 - 030', 'rescue', 'Rescue Gear', 20, 'pcs', 12],
+  ['Rescue Rope, 30m', 'RSG - 2026 - 030', 'equipment', 'Equipment', 20, 'pcs', 12],
 ].map(([name, sku, group, groupLabel, onHand, unit, needed]) => {
   const coverage = Math.round(((onHand as number) / (needed as number)) * 100);
   return {
@@ -322,12 +272,12 @@ export const SAMPLE_SHORTFALLS: readonly Shortfall[] = [
 });
 
 export const SAMPLE_ACTIVITY: readonly ActivityEntry[] = [
-  { id: 'a1', time: 'Today, 10:40 AM', item: 'Family Food Pack', detail: 'Dispatched to Brgy. Rawis', change: '-50 boxes', direction: 'out' },
+  { id: 'a1', time: 'Today, 10:40 AM', item: 'Family Food Pack', detail: 'Dispatched to Purok 1', change: '-50 boxes', direction: 'out' },
   {
     id: 'a2',
     time: 'Today, 10:12 AM',
     item: 'Relief goods distributed',
-    detail: 'Bagumbayan Covered Court · 96 families',
+    detail: 'Purok 3 Evacuation Center · 96 families',
     change: '+388 people',
     direction: 'in',
   },
@@ -340,3 +290,61 @@ export const SAMPLE_BUNDLES: readonly BundleSummary[] = [
   { id: 'b3', name: 'Evacuation Center Bundle', headline: '44 bundles', description: 'Shelter and sanitation supplies', level: 'low-stock', pill: 'Low Stock' },
   { id: 'b4', name: 'DSWD Relief Goods', headline: '0 more can be made', description: 'Limiting item: Powdered Milk', level: 'no-stock', pill: 'No Stock' },
 ];
+
+/** One household on a purok's relief list, for the claimed / not claimed table in the purok pop-up. */
+export interface PurokClaim {
+  reference: string;
+  name: string;
+  householdSize: number;
+  claimed: boolean;
+}
+
+/**
+ * Placeholder claim lists per purok. The relief queue tracks claims but not the purok a household
+ * lives in, so these stand in until requests carry an address or purok.
+ */
+export const PUROK_CLAIMS: Readonly<Record<string, readonly PurokClaim[]>> = {
+  'purok-1': [
+    { reference: 'RR-0101', name: 'Maria Santos', householdSize: 5, claimed: true },
+    { reference: 'RR-0102', name: 'Jose Dela Cruz', householdSize: 4, claimed: true },
+    { reference: 'RR-0103', name: 'Ana Reyes', householdSize: 6, claimed: true },
+    { reference: 'RR-0104', name: 'Pedro Bautista', householdSize: 3, claimed: false },
+    { reference: 'RR-0105', name: 'Luz Garcia', householdSize: 7, claimed: true },
+    { reference: 'RR-0106', name: 'Ramon Villanueva', householdSize: 4, claimed: false },
+    { reference: 'RR-0107', name: 'Elena Mendoza', householdSize: 5, claimed: true },
+    { reference: 'RR-0108', name: 'Carlos Ramos', householdSize: 2, claimed: true },
+    { reference: 'RR-0109', name: 'Josefina Cruz', householdSize: 4, claimed: true },
+    { reference: 'RR-0110', name: 'Rodrigo Salazar', householdSize: 6, claimed: false },
+    { reference: 'RR-0111', name: 'Marites Lim', householdSize: 3, claimed: true },
+    { reference: 'RR-0112', name: 'Benjamin Tan', householdSize: 5, claimed: true },
+    { reference: 'RR-0113', name: 'Corazon Medina', householdSize: 2, claimed: false },
+    { reference: 'RR-0114', name: 'Arnel Soriano', householdSize: 4, claimed: true },
+  ],
+  'purok-2': [
+    { reference: 'RR-0201', name: 'Teresa Aquino', householdSize: 4, claimed: true },
+    { reference: 'RR-0202', name: 'Manuel Castillo', householdSize: 6, claimed: false },
+    { reference: 'RR-0203', name: 'Rosa Fernandez', householdSize: 3, claimed: true },
+    { reference: 'RR-0204', name: 'Antonio Navarro', householdSize: 5, claimed: false },
+    { reference: 'RR-0205', name: 'Carmen Torres', householdSize: 4, claimed: true },
+    { reference: 'RR-0206', name: 'Ricardo Flores', householdSize: 6, claimed: false },
+    { reference: 'RR-0207', name: 'Gloria Morales', householdSize: 2, claimed: true },
+    { reference: 'RR-0208', name: 'Danilo Velasco', householdSize: 5, claimed: true },
+    { reference: 'RR-0209', name: 'Remedios Santiago', householdSize: 3, claimed: false },
+    { reference: 'RR-0210', name: 'Ernesto Dizon', householdSize: 4, claimed: true },
+    { reference: 'RR-0211', name: 'Perla Jimenez', householdSize: 6, claimed: false },
+    { reference: 'RR-0212', name: 'Rogelio Manalo', householdSize: 2, claimed: true },
+  ],
+  'purok-3': [
+    { reference: 'RR-0301', name: 'Felipe Rivera', householdSize: 5, claimed: false },
+    { reference: 'RR-0302', name: 'Cristina Lopez', householdSize: 4, claimed: true },
+    { reference: 'RR-0303', name: 'Eduardo Gonzales', householdSize: 7, claimed: false },
+    { reference: 'RR-0304', name: 'Lorna Pascual', householdSize: 3, claimed: false },
+    { reference: 'RR-0305', name: 'Andres Mercado', householdSize: 5, claimed: true },
+    { reference: 'RR-0306', name: 'Imelda Ocampo', householdSize: 4, claimed: false },
+    { reference: 'RR-0307', name: 'Virgilio Domingo', householdSize: 6, claimed: true },
+    { reference: 'RR-0308', name: 'Leticia Abad', householdSize: 3, claimed: false },
+    { reference: 'RR-0309', name: 'Romeo Galang', householdSize: 5, claimed: false },
+    { reference: 'RR-0310', name: 'Nenita Sison', householdSize: 4, claimed: true },
+    { reference: 'RR-0311', name: 'Alfredo Bernardo', householdSize: 2, claimed: false },
+  ],
+};

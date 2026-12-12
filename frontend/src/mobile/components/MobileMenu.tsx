@@ -4,6 +4,7 @@ import type { MobileNavEntry } from '../data/mobileNavigation';
 import { findActiveSubItem, isEntryActive } from '../data/activeNav';
 import { CloseIcon } from './CloseIcon';
 import { MobileBrand } from './MobileBrand';
+import { MENU_TOGGLE_CLASS } from './MobileNavBar';
 import { MobileNavGroup } from './MobileNavGroup';
 import { MobileNavLink } from './MobileNavLink';
 
@@ -40,17 +41,17 @@ export function MobileMenu({ nav, onClose }: MobileMenuProps) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 overflow-y-auto bg-navy">
-      <div className="sticky top-0 z-10 h-mobile-bar bg-navy shadow-raised">
-        <MobileBrand />
+      <div className="sticky top-0 z-10 flex h-mobile-bar items-center gap-3 bg-navy px-4 shadow-raised">
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="absolute inset-y-0 right-6 flex cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-white"
+          className={`${MENU_TOGGLE_CLASS} h-full w-mobile-menu-bar`}
         >
           <CloseIcon />
         </button>
+        <MobileBrand />
       </div>
 
       <nav aria-label="Main" className="pt-9 pb-6">

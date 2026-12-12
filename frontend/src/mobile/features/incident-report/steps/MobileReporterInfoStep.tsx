@@ -5,6 +5,8 @@ import phoneIcon from '../../../../assets/incident-report/phone.png';
 import { getReporterAccountPrefill } from '../../../../features/auth/accountSession';
 import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
 import { reportStepPath } from '../../../../features/incident-report/steps';
+import { fullReporterName } from '../../../../features/incident-report/reportFormat';
+import type { IncidentFormState } from '../../../../features/incident-report/types';
 import { MobileStepCard } from '../components/MobileStepCard';
 import { MobileStepFooter } from '../components/MobileStepFooter';
 import { MobileTextField } from '../components/MobileTextField';
@@ -21,7 +23,7 @@ export function MobileReporterInfoStep() {
     prefilledOnMount.current = true;
     const prefill = getReporterAccountPrefill();
     if (!prefill) return;
-    if (form.reporterName || form.reporterContact) return;
+    if (form.firstName || form.middleName || form.lastName || form.reporterContact) return;
     updateForm({
       firstName: prefill.firstName,
       middleName: prefill.middleName,
@@ -29,11 +31,17 @@ export function MobileReporterInfoStep() {
       reporterName: prefill.reporterName,
       reporterContact: prefill.reporterContact,
     });
-  }, [form.reporterContact, form.reporterName, updateForm]);
+  }, [form.firstName, form.middleName, form.lastName, form.reporterContact, updateForm]);
+
+  /** Name parts as on desktop; the full name the report sends is built from them. */
+  const updateName = (patch: Partial<Pick<IncidentFormState, 'firstName' | 'middleName' | 'lastName'>>) => {
+    setError(null);
+    updateForm({ ...patch, reporterName: fullReporterName({ ...form, ...patch }) });
+  };
 
   const handleContinue = () => {
-    if (!form.reporterName.trim()) {
-      setError('Please enter your full name.');
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setError('Please enter your first and last name.');
       return;
     }
     if (!form.reporterContact.trim()) {
@@ -53,16 +61,30 @@ export function MobileReporterInfoStep() {
     >
       <div className="flex flex-col gap-6 px-0.5 pt-6">
         <MobileTextField
-          label="Full Name"
+          label="First Name"
           required
           icon={userIcon}
           iconClass="size-4.5"
-          placeholder="ex. Juan Dela Cruz"
-          value={form.reporterName}
-          onChange={(value) => {
-            setError(null);
-            updateForm({ reporterName: value });
-          }}
+          placeholder="ex. Juan"
+          value={form.firstName}
+          onChange={(firstName) => updateName({ firstName })}
+        />
+        <MobileTextField
+          label="Middle Name (Optional)"
+          icon={userIcon}
+          iconClass="size-4.5"
+          placeholder="ex. Santos"
+          value={form.middleName}
+          onChange={(middleName) => updateName({ middleName })}
+        />
+        <MobileTextField
+          label="Last Name"
+          required
+          icon={userIcon}
+          iconClass="size-4.5"
+          placeholder="ex. Dela Cruz"
+          value={form.lastName}
+          onChange={(lastName) => updateName({ lastName })}
         />
         <MobileTextField
           label="Affiliation / Role"

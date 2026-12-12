@@ -13,6 +13,7 @@ import {
   IdUpload,
   NumberInput,
   PasswordInput,
+  PhoneInput,
   PrimaryButton,
   SelectInput,
   TextInput,
@@ -20,9 +21,9 @@ import {
   type VulnerableSector,
 } from './components/AuthFields';
 import { HouseholdMemberCard } from './components/HouseholdMemberCard';
-import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from './household';
+import { emptyMember, memberErrors, priorityIdFor, savedDisabilityType, withAgeSectors, type HouseholdMember, type MemberErrors } from './household';
 import { registerUser, toSavedMember } from './session';
-import { isEmail, isPhMobile } from './validation';
+import { emailError, phoneError } from './validation';
 
 const ID_TYPES = [
   'PhilSys National ID',
@@ -51,6 +52,7 @@ interface Account {
   streetAddress: string;
   purok: string;
   sectors: VulnerableSector[];
+  disabilityType: string;
   idType: string;
   idFront: File | null;
   idBack: File | null;
@@ -69,6 +71,7 @@ const EMPTY_ACCOUNT: Account = {
   streetAddress: '',
   purok: '',
   sectors: [],
+  disabilityType: '',
   idType: '',
   idFront: null,
   idBack: null,
@@ -78,14 +81,15 @@ function accountErrors(account: Account, consent: boolean): AccountErrors {
   const errors: AccountErrors = {};
   if (!account.firstName.trim()) errors.firstName = 'Required.';
   if (!account.lastName.trim()) errors.lastName = 'Required.';
-  if (!account.email.trim()) errors.email = 'Enter your email.';
-  else if (!isEmail(account.email)) errors.email = 'Enter a valid email address.';
+  const email = emailError(account.email);
+  if (email) errors.email = email;
   if (account.password.length < 8) errors.password = 'Use at least 8 characters.';
   if (!account.birthday) errors.birthday = 'Enter your birthday.';
-  if (!account.contact.trim()) errors.contact = 'Enter your contact number.';
-  else if (!isPhMobile(account.contact)) errors.contact = 'Use a PH mobile number, e.g. 0912 345 6789.';
+  const contact = phoneError(account.contact);
+  if (contact) errors.contact = contact;
   if (!account.streetAddress.trim()) errors.streetAddress = 'Enter your street address.';
   if (!account.purok) errors.purok = 'Select your purok.';
+  if (account.sectors.includes('pwd') && !account.disabilityType) errors.disabilityType = 'Choose the type of disability.';
   if (!account.idType) errors.idType = 'Choose the ID you are uploading.';
   if (!account.idFront) errors.idFront = 'Upload the front of your ID.';
   if (!account.idBack) errors.idBack = 'Upload the back of your ID.';
@@ -103,8 +107,21 @@ export function RegisterForm() {
   const [account, setAccount] = useState<Account>(EMPTY_ACCOUNT);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [consent, setConsent] = useState(false);
-  const [errors, setErrors] = useState<AccountErrors>({});
-  const [membersErrors, setMembersErrors] = useState<MemberErrors[]>([]);
+  // Fields are checked when left (email, contact numbers) and every field once Create Account is pressed;
+  // after that the messages update while typing, so a fix clears its message straight away.
+  const [submitted, setSubmitted] = useState(false);
+  const [left, setLeft] = useState<ReadonlySet<string>>(() => new Set());
+  const leave = (field: string) => () => setLeft((prev) => new Set(prev).add(field));
+  const allErrors = accountErrors(account, consent);
+  const errors: AccountErrors = submitted
+    ? allErrors
+    : Object.fromEntries(Object.entries(allErrors).filter(([field]) => left.has(field)));
+  const membersErrors: MemberErrors[] = members.map((member) => {
+    const all = memberErrors(member);
+    if (submitted) return all;
+    return left.has(`${member.key}.contact`) && all.contact ? { contact: all.contact } : {};
+  });
+  const idFor = priorityIdFor(account.sectors, account.birthday);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -122,15 +139,23 @@ export function RegisterForm() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const nextErrors = accountErrors(account, consent);
-    const nextMemberErrors = members.map(memberErrors);
-    setErrors(nextErrors);
-    setMembersErrors(nextMemberErrors);
+    setSubmitted(true);
     setSubmitError(null);
-    const valid = Object.keys(nextErrors).length === 0 && nextMemberErrors.every((e) => Object.keys(e).length === 0);
+    const valid =
+      Object.keys(allErrors).length === 0 && members.every((member) => Object.keys(memberErrors(member)).length === 0);
     if (valid && !submitting) {
       setSubmitting(true);
       try {
+        // Child and Senior citizen come from each birthday, never from a tick box.
+        const sectors = withAgeSectors(account.sectors, account.birthday);
+        const savedMembers = members.map((member) => {
+          const memberSectors = withAgeSectors(member.sectors, member.birthday);
+          return toSavedMember({
+            ...member,
+            sectors: memberSectors,
+            disabilityType: savedDisabilityType(memberSectors, member.disabilityType),
+          });
+        });
         await registerUser(
           {
             firstName: account.firstName.trim(),
@@ -138,14 +163,19 @@ export function RegisterForm() {
             lastName: account.lastName.trim(),
             email: account.email.trim(),
             birthday: account.birthday,
+            sex: '',
             contact: account.contact.trim(),
             address: composeAddress(account.streetAddress, account.purok),
-            sectors: account.sectors,
-            household: members.map((member) => toSavedMember(member)),
+            sectors,
+            disabilityType: savedDisabilityType(sectors, account.disabilityType),
+            household: savedMembers,
           },
           account.password,
         );
-        const everyone = [account, ...members].map(({ birthday, sectors }) => ({ birthday, sectors }));
+        // The disability type rides along with each PWD so the Demographics PWD count can break it down.
+        const everyone = [{ birthday: account.birthday, sectors, disabilityType: savedDisabilityType(sectors, account.disabilityType) }, ...savedMembers].map(
+          ({ birthday, sectors: personSectors, disabilityType }) => ({ birthday, sectors: personSectors, disabilityType: disabilityType || undefined }),
+        );
         void countRegistration(account.email.trim(), everyone)
           .then(() => refreshDemographics())
           .catch(() => undefined);
@@ -178,11 +208,11 @@ export function RegisterForm() {
         <TextInput label="Middle name" placeholder="Santos" autoComplete="additional-name" value={account.middleName} onChange={set('middleName')} className="flex-1" />
         <TextInput label="Last name" placeholder="Dela Cruz" autoComplete="family-name" value={account.lastName} onChange={set('lastName')} error={errors.lastName} className="flex-1" />
       </div>
-      <TextInput label="Email" type="email" autoComplete="email" placeholder="j.delacruz@tabaco.gov.ph" value={account.email} onChange={set('email')} error={errors.email} />
+      <TextInput label="Email" type="email" autoComplete="email" placeholder="j.delacruz@tabaco.gov.ph" value={account.email} onChange={set('email')} onBlur={leave('email')} error={errors.email} />
       <PasswordInput label="Password" autoComplete="new-password" placeholder="At least 8 characters" value={account.password} onChange={set('password')} error={errors.password} />
       <div className="flex gap-form-col">
         <DateInput label="Birthday" value={account.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
-        <TextInput label="Contact number" type="tel" autoComplete="tel" placeholder="+63 912 345 6789" value={account.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
+        <PhoneInput label="Contact number" value={account.contact} onChange={set('contact')} onBlur={leave('contact')} error={errors.contact} className="flex-1" />
       </div>
       <div className="flex gap-form-col">
         <TextInput
@@ -204,12 +234,24 @@ export function RegisterForm() {
           className="flex-1"
         />
       </div>
-      <VulnerableSectors value={account.sectors} onChange={set('sectors')} />
+      <VulnerableSectors
+        value={account.sectors}
+        onChange={set('sectors')}
+        birthday={account.birthday}
+        disabilityType={account.disabilityType}
+        onDisabilityTypeChange={set('disabilityType')}
+        disabilityError={errors.disabilityType}
+      />
 
       <FormSection title="Valid ID" note="Upload a clear photo of the front and back of one government-issued ID." />
+      {idFor && (
+        <p role="note" className="rounded-lg border border-navy/20 bg-auth-tabs px-row-x py-row-y type-subtitle text-navy">
+          As a {idFor.who}, please upload your {idFor.ids} if you have one, and choose it as the ID type.
+        </p>
+      )}
       <SelectInput
         label="ID type"
-        placeholder="Select an ID (e.g. PhilSys, Driver's License, UMID)"
+        placeholder={idFor ? `Select an ID (e.g. ${idFor.idType})` : "Select an ID (e.g. PhilSys, Driver's License, UMID)"}
         options={ID_TYPES}
         value={account.idType}
         onChange={set('idType')}
@@ -236,6 +278,7 @@ export function RegisterForm() {
           member={member}
           errors={membersErrors[index]}
           onChange={(next) => updateMember(index, next)}
+          onBlurContact={leave(`${member.key}.contact`)}
         />
       ))}
 

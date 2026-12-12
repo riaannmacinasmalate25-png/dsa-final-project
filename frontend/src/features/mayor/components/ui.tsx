@@ -30,10 +30,10 @@ export function StatusPill({ tone, label }: { tone: PillTone; label?: string }) 
   );
 }
 
-/** Category Tag (Figma 283:2858). */
+/** Category Tag (Figma 283:2858), one fixed width so every category box lines up. */
 export function CategoryTag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 rounded-card bg-navy px-4.5 py-2 font-heading text-subtitle font-semibold whitespace-nowrap text-white">
+    <span className="inline-flex w-32.5 shrink-0 justify-center rounded-card bg-navy px-3 py-2 text-center font-heading text-subtitle font-semibold whitespace-nowrap text-white">
       {children}
     </span>
   );

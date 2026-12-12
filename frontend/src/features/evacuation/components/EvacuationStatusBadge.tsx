@@ -1,10 +1,12 @@
 interface StatusBadgeProps {
   isFull: boolean;
   compact?: boolean;
+  /** Extra classes, such as a fixed width so Available and Full line up. */
+  className?: string;
 }
 
 /** Clear Available / Full status pill for evacuation centers. */
-export function EvacuationStatusBadge({ isFull, compact = false }: StatusBadgeProps) {
+export function EvacuationStatusBadge({ isFull, compact = false, className = '' }: StatusBadgeProps) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border font-bold tracking-wide uppercase ${
@@ -13,7 +15,7 @@ export function EvacuationStatusBadge({ isFull, compact = false }: StatusBadgePr
         isFull
           ? 'border-danger/35 bg-danger/15 text-danger'
           : 'border-zone-safe/35 bg-zone-safe/15 text-zone-safe'
-      }`}
+      } ${className}`}
     >
       <span
         aria-hidden

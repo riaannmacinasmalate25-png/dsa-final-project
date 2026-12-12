@@ -139,10 +139,10 @@ export function AdminEvacuationPage() {
 
             {tab === 'centers' ? (
               <>
-                <div className="mt-3.5 flex items-center justify-between gap-2 pr-2">
-                  <div>
-                    <h2 className="text-lg font-bold text-navy">Evacuation Centers</h2>
-                    <p className="text-xs font-semibold">
+                <div className="mt-4 flex items-center justify-between gap-2 pr-2">
+                  <div className="flex flex-col gap-0.5">
+                    <h2 className="type-card-title">Evacuation Centers</h2>
+                    <p className="type-caption font-medium">
                       <span className="text-zone-safe">{availableCount} Available</span>
                       {' · '}
                       <span className="text-danger">{fullCount} Full</span>
@@ -197,10 +197,10 @@ export function AdminEvacuationPage() {
               </>
             ) : (
               <>
-                <div className="mt-3.5 flex items-center justify-between gap-2 pr-2">
-                  <div>
-                    <h2 className="text-lg font-bold text-navy">Hazard Land Zones</h2>
-                    <p className="text-xs text-muted">Mark areas susceptible to disasters</p>
+                <div className="mt-4 flex items-center justify-between gap-2 pr-2">
+                  <div className="flex flex-col gap-0.5">
+                    <h2 className="type-card-title">Hazard Land Zones</h2>
+                    <p className="type-caption text-muted">Mark areas susceptible to disasters</p>
                   </div>
                   <button
                     type="button"

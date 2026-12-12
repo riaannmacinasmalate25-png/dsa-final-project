@@ -13,12 +13,15 @@ const LOOK: Record<string, { category: string; image: string }> = {
 };
 
 function toSlide(item: NewsAdvisory): NewsSlide {
-  const look = LOOK[item.category.toUpperCase()] ?? { category: item.source, image: weatherPhoto };
+  const known = LOOK[item.category.toUpperCase()];
+  const look = known ?? { category: item.source, image: weatherPhoto };
   return {
     id: item.id,
     category: look.category,
     // The scraped summary is the news itself; the title ("Daily Weather") only names the bulletin.
     headline: item.summary?.trim() || item.title,
+    // An unknown category already shows the source as its category line.
+    source: known ? item.source : undefined,
     url: item.url,
     image: look.image,
   };

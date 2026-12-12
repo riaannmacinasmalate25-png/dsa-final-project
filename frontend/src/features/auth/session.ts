@@ -35,9 +35,13 @@ export interface Profile {
   lastName: string;
   email: string;
   birthday: string;
+  /** 'female' or 'male', as on the household member cards; '' until chosen on Edit Profile. */
+  sex: string;
   contact: string;
   address: string;
   sectors: VulnerableSector[];
+  /** Type of disability when PWD is ticked (one of DISABILITY_TYPES); kept on this device, not sent to /api/profile. */
+  disabilityType?: string;
   /** Household members besides the account holder. */
   household: SavedMember[];
 }
@@ -57,6 +61,7 @@ export const emptyProfile = (email = ''): Profile => ({
   lastName: '',
   email,
   birthday: '',
+  sex: '',
   contact: '',
   address: '',
   sectors: [],
@@ -112,6 +117,7 @@ function fromVulnerabilityCategory(category: VulnerabilityCategory): VulnerableS
 function toFamilyMemberInput(member: SavedMember): FamilyMemberInput {
   return {
     firstName: member.firstName.trim(),
+    middleName: member.middleName.trim() || undefined,
     lastName: member.lastName.trim(),
     relationship: member.relationship,
     birthday: member.birthday || null,
@@ -125,12 +131,14 @@ function dtoMemberToSaved(dto: FamilyMemberDto, prev?: SavedMember): SavedMember
   const member: SavedMember = {
     id: dto.id,
     firstName: dto.firstName ?? dto.fullName.split(/\s+/)[0] ?? '',
+    middleName: dto.middleName ?? prev?.middleName ?? '',
     lastName: dto.lastName ?? dto.fullName.split(/\s+/).slice(1).join(' ') ?? '',
     relationship: dto.relationship,
     birthday: dto.birthday ?? '',
     sex: prev?.sex ?? '',
     contact: prev?.contact ?? '',
     sectors,
+    disabilityType: prev?.disabilityType ?? '',
   };
   if (prev?.idFileName) member.idFileName = prev.idFileName;
   return member;
@@ -145,9 +153,11 @@ function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
     lastName: dto.lastName ?? '',
     email: dto.email,
     birthday: dto.birthday ?? '',
+    sex: cached?.sex ?? '',
     contact: dto.contactNumber ?? '',
     address: dto.address ?? '',
     sectors: dto.categories?.length || !cached?.sectors.length ? sectorsFrom(dto.categories, dto.primaryCategory) : cached.sectors,
+    disabilityType: cached?.disabilityType ?? '',
     household: dto.familyMembers.map((member, index) => {
       const prev = cachedMembers.find((m) => m.id && m.id === member.id) ?? cachedMembers[index];
       return dtoMemberToSaved(member, prev);

@@ -105,7 +105,7 @@ export function MayorInventoryItemsPage() {
         )}
 
         <div className="mt-6">
-          <ItemsTableHeader />
+          <ItemsTableHeader readOnly />
         </div>
         {visibleItems.length === 0 ? (
           <p className="mt-6 text-subtitle font-medium text-legend-ink/60">

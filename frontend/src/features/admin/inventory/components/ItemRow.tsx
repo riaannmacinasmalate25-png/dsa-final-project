@@ -1,7 +1,7 @@
 import type { InventoryItem } from '../../../../data/admin/inventory';
 import { CategoryPill } from './CategoryPill';
 import { StockStatusBadge } from './StockStatusBadge';
-import { ITEMS_GRID } from './itemsGrid';
+import { ITEMS_GRID, ITEMS_GRID_READ_ONLY } from './itemsGrid';
 
 interface ItemRowProps {
   item: InventoryItem & { groupLabel: string; addedAt: string; containers?: string };
@@ -15,7 +15,7 @@ interface ItemRowProps {
  */
 export function ItemRow({ item, onEdit }: ItemRowProps) {
   return (
-    <article className={`${ITEMS_GRID} h-30.5 rounded-card border-[0.5px] border-black/22 bg-white shadow-control`}>
+    <article className={`${onEdit ? ITEMS_GRID : ITEMS_GRID_READ_ONLY} h-30.5 rounded-card border-[0.5px] border-black/22 bg-white shadow-control`}>
       <div className="flex flex-col text-navy">
         <p className="text-card-title font-normal">{item.name}</p>
         <p className="type-caption tabular-nums">{item.sku}</p>

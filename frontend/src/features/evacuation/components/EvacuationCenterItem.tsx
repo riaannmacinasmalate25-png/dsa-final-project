@@ -25,39 +25,48 @@ export function EvacuationCenterItem({ center, selected, onSelect }: EvacuationC
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full cursor-pointer flex-col gap-2 rounded-xl px-row-x py-row-y text-left text-ink-soft transition-colors ${
+      className={`grid w-full cursor-pointer grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl px-row-x py-row-y text-left text-ink-soft transition-colors ${
         selected ? 'bg-primary/10' : 'hover:bg-surface'
       }`}
     >
-      <span className="flex gap-4">
-        <span className="flex size-8 shrink-0 items-start justify-center pt-0.5">
-          <img src={KIND_ICONS[plan?.kind ?? 'hall']} alt="" className="max-h-8 max-w-8" />
-        </span>
-        <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-base leading-tight font-bold">{center.name}</span>
-          <span className="type-body leading-none tabular-nums">
-            {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
-          </span>
+      {/* Level 1: icon, name and status, then the address and distance. */}
+      <span className="flex size-8 items-start justify-center pt-0.5">
+        <img src={KIND_ICONS[plan?.kind ?? 'hall']} alt="" className="max-h-8 max-w-8" />
+      </span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-start justify-between gap-3">
+          <span className="font-heading text-body leading-snug font-bold text-ink">{center.name}</span>
           {status && (
             <span
-              className={`mt-0.5 w-fit rounded-pill px-2 py-0.5 text-xs font-semibold ${CAPACITY_STYLES[status.level].pill} ${CAPACITY_STYLES[status.level].ink}`}
+              className={`mt-0.5 shrink-0 rounded-pill px-2 py-0.5 text-caption font-bold whitespace-nowrap ${CAPACITY_STYLES[status.level].pill} ${CAPACITY_STYLES[status.level].ink}`}
             >
               {status.label}
             </span>
           )}
         </span>
+        <span className="type-caption text-muted tabular-nums">
+          {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
+        </span>
       </span>
-      <span className="flex flex-col gap-2 pl-6">
+
+      {/* Level 2: capacity, planning details and facilities, aligned under the name. */}
+      <span className="col-start-2 flex min-w-0 flex-col gap-3">
         {plan && (
           <>
             <CapacityBar plan={plan} />
-            <span className="text-2xs leading-tight">Coverage: {plan.coverage}</span>
-            <span className="text-2xs leading-tight">Planning Area: {plan.planningArea}</span>
+            <dl className="flex flex-col gap-1.5 type-caption">
+              <div>
+                <dt className="font-medium text-ink">Coverage</dt>
+                <dd className="text-muted">{plan.coverage}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-ink">Planning area</dt>
+                <dd className="text-muted">{plan.planningArea}</dd>
+              </div>
+            </dl>
           </>
         )}
-        <span className="mt-0.5">
-          <AmenityIcons amenities={center.amenities} />
-        </span>
+        <AmenityIcons amenities={center.amenities} />
       </span>
     </button>
   );

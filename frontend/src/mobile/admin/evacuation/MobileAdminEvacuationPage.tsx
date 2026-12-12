@@ -72,7 +72,7 @@ export function MobileAdminEvacuationPage() {
               onClick={() => setOfficialMapsOpen(true)}
               className="cursor-pointer rounded-lg border border-navy/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-navy shadow-soft"
             >
-              Official Maps
+              Official Barangay 1 Maps
             </button>
             <button
               type="button"
@@ -84,14 +84,12 @@ export function MobileAdminEvacuationPage() {
               Hazards {showHazards ? 'On' : 'Off'}
             </button>
           </div>
-        </div>
-
-        <div className="flex flex-col gap-2.5 rounded-t-slide bg-white px-3.5 pt-3 pb-4 shadow-mobile-sheet">
-          <div className="flex justify-between">
+          {/* Your location and Emergency Hotlines float on the map, apart from the Evacuation Centers sheet below. */}
+          <div className="pointer-events-none absolute right-3.5 bottom-3 left-3.5 z-500 flex justify-between *:pointer-events-auto">
             <button
               type="button"
               onClick={locate}
-              className="flex h-10 w-mobile-evac-pill cursor-pointer items-center gap-3.5 rounded-xl border border-ink-soft/50 bg-card pl-3.5 text-sm font-bold text-ink-soft"
+              className="flex h-10 w-mobile-evac-pill cursor-pointer items-center gap-3.5 rounded-xl border border-ink-soft/50 bg-card pl-3.5 text-sm font-bold text-ink-soft shadow-mobile-button"
             >
               <span aria-hidden className="size-3 rounded-full bg-you" />
               Your location
@@ -103,6 +101,9 @@ export function MobileAdminEvacuationPage() {
               Emergency Hotlines
             </Link>
           </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5 rounded-t-slide bg-white px-3.5 pt-3 pb-4 shadow-mobile-sheet">
 
           <section className="rounded-slide bg-white shadow-mobile-sheet">
             <h2>

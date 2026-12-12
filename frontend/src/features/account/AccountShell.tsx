@@ -51,7 +51,7 @@ export function AccountShell({
                 {name !== user.email && <p className="truncate type-subtitle text-auth-muted">{user.email}</p>}
               </div>
               <span className="shrink-0 rounded-full border border-auth-line bg-auth-tabs px-3.5 py-1.5 type-eyebrow text-navy">
-                LGU • DRRMO OFFICIAL PORTAL
+                BARANGAY 1, BACACAY DRRMO OFFICIAL PORTAL
               </span>
             </div>
             <nav aria-label="Account pages" className="flex w-full rounded-full border border-auth-line bg-auth-tabs p-1">

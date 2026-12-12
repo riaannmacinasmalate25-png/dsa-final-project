@@ -21,6 +21,7 @@ import {
   type BackendBundleWithCalc,
   type BackendInventoryItem,
   type BackendStockTransaction,
+  type InventoryStatKey,
 } from '../../services/inventoryApi';
 
 const DISPATCH_STORE = 'sinag.mayor.dispatches';
@@ -138,7 +139,7 @@ const SAMPLE_SHARES: DistributionShare[] = [
 ];
 
 const SAMPLE_LOGS: readonly MovementLog[] = [
-  { id: 's1', time: 'Today, 10:40 AM', detail: 'Dispatched to Brgy. Rawis', change: '-50 boxes', direction: 'out' },
+  { id: 's1', time: 'Today, 10:40 AM', detail: 'Dispatched to Purok 1', change: '-50 boxes', direction: 'out' },
   { id: 's2', time: 'Yesterday, 4:04 PM', detail: 'Prepositioned at Albay Astrodome', change: '-120 boxes', direction: 'out' },
   { id: 's3', time: 'Nov 20, 2:15 PM', detail: 'Received from DSWD Region V', change: '+300 boxes', direction: 'in' },
 ];
@@ -160,13 +161,12 @@ export interface MayorDashboardData {
   /** False until the inventory API answers; sample (Figma) content is shown meanwhile and when offline. */
   live: boolean;
   error: string | null;
-  totalItems: number;
-  totalNote: string;
+  /** The four Inventory overview figures (GET dashboard/summary), sample figures while offline. */
+  overview: { total: number; ready: number; lowStock: number; stockUnits: number };
   shortfalls: Shortfall[];
   shares: DistributionShare[];
   activity: ActivityEntry[];
   bundles: BundleSummary[];
-  readyBundles: number;
   logsFor: (row: Shortfall) => MovementLog[];
   dispatches: Dispatch[];
   setDispatches: (update: (prev: Dispatch[]) => Dispatch[]) => void;
@@ -177,7 +177,7 @@ export function useMayorDashboard(): MayorDashboardData {
   const [items, setItems] = useState<BackendInventoryItem[] | null>(null);
   const [bundles, setBundles] = useState<BackendBundleWithCalc[] | null>(null);
   const [transactions, setTransactions] = useState<BackendStockTransaction[]>([]);
-  const [stats, setStats] = useState<{ total: number; ready: number; note: string } | null>(null);
+  const [stats, setStats] = useState<Record<InventoryStatKey, number> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [dispatches, setDispatchState] = useState<Dispatch[]>(loadDispatches);
@@ -190,14 +190,7 @@ export function useMayorDashboard(): MayorDashboardData {
         setItems(itemList);
         setBundles(bundleList);
         setTransactions([...txList].sort((a, b) => b.timestamp.localeCompare(a.timestamp)));
-        // "↑ 5% this month": share of the catalog added this calendar month (as on the Inventory overview).
-        const now = new Date();
-        const added = itemList.filter((i) => {
-          const created = i.createdAt ? new Date(i.createdAt) : null;
-          return created && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
-        }).length;
-        const growth = itemList.length > 0 ? Math.round((added / itemList.length) * 100) : 0;
-        setStats({ total: values.total, ready: values.ready, note: `${growth}% this month` });
+        setStats(values);
         setError(null);
       })
       .catch((err: unknown) => {
@@ -234,13 +227,16 @@ export function useMayorDashboard(): MayorDashboardData {
     return {
       live,
       error,
-      totalItems: stats?.total ?? (live ? items.length : 2742),
-      totalNote: stats?.note ?? '5% this month',
+      overview: {
+        total: stats?.total ?? (live ? items.length : 2742),
+        ready: stats?.ready ?? (bundles ? bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0) : 380),
+        lowStock: stats?.['low-stock'] ?? shortfalls.filter((row) => row.level !== 'in-stock').length,
+        stockUnits: stats?.['stock-units'] ?? shortfalls.reduce((sum, row) => sum + row.onHand, 0),
+      },
       shortfalls,
       shares: live ? stockShares(shortfalls) : SAMPLE_SHARES,
       activity: live ? transactions.slice(0, 3).map((tx) => toLog(tx, units)) : [...SAMPLE_ACTIVITY],
       bundles: bundleRows.slice(0, 4),
-      readyBundles: stats?.ready ?? (bundles ? bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0) : 380),
       logsFor: (row: Shortfall) =>
         row.id === null ? [...SAMPLE_LOGS] : transactions.filter((tx) => tx.itemId === row.id).slice(0, 3).map((tx) => toLog(tx, units)),
       dispatches,

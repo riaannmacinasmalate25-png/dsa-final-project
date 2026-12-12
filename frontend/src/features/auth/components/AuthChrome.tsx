@@ -4,6 +4,12 @@ import logo from '../../../assets/auth/logo.png';
 import { ROUTES } from '../../../routes';
 
 /**
+ * What SINAG is and whose it is, under the SINAG wordmark on Sign In and Registration (desktop and mobile).
+ */
+export const AUTH_DESCRIPTION =
+  'The disaster preparedness and response portal of the Barangay 1 DRRM Office, Bacacay, Albay. Sign in or register your household for evacuation updates, relief and incident reports.';
+
+/**
  * Left half of the Sign In and Registration frames: the hero photo under a navy overlay and
  * bottom fade, the SINAG DRRM brand, and the portal badge and headline. Pinned while the form scrolls.
  */
@@ -29,14 +35,14 @@ export function AuthHero() {
           <img src={logo} alt="" className="size-12 object-contain" />
           <span className="flex flex-col font-heading">
             <span className="text-display">SINAG</span>
-            <span className="type-eyebrow opacity-75">DRRM</span>
+            <span className="max-w-110 font-sans type-caption text-white/85">{AUTH_DESCRIPTION}</span>
           </span>
         </Link>
       </div>
 
       <div className="absolute right-auth bottom-auth left-auth flex flex-col items-start gap-5">
         <span className="rounded-full border border-white/35 bg-white/12 px-3.5 py-1.5 type-eyebrow text-white">
-          LGU • DRRMO OFFICIAL PORTAL
+          BARANGAY 1, BACACAY DRRMO OFFICIAL PORTAL
         </span>
         <p className="max-w-160 font-heading text-[52px] leading-[1.1] font-bold tracking-[-0.02em] text-white">
           Guiding Communities Through Every Disaster.

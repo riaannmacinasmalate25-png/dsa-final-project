@@ -4,15 +4,15 @@ import { Modal } from '../../../components/Modal';
 interface MayorModalProps {
   title: string;
   subtitle: ReactNode;
-  /** Panel width from the Figma frame: 560 for forms and details, 460 for confirmations, 440 for Recall. */
-  width: 'wide' | 'narrow' | 'confirm';
+  /** Panel width: 960 for the purok details (Kath, 11 Dec); from the Figma frame: 560 for forms and details, 460 for confirmations, 440 for Recall. */
+  width: 'xl' | 'wide' | 'narrow' | 'confirm';
   onClose: () => void;
   /** Footer buttons, right-aligned. */
   footer: ReactNode;
   children?: ReactNode;
 }
 
-const WIDTH = { wide: 'w-140', narrow: 'w-115', confirm: 'w-110' } as const;
+const WIDTH = { xl: 'w-240 max-w-[calc(100vw-48px)]', wide: 'w-140', narrow: 'w-115', confirm: 'w-110' } as const;
 
 /**
  * Pop-up frame shared by the eight Mayor Dashboard pop-ups (Figma 297:3582): 24px padding,

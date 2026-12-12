@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import clockIcon from '../../../../assets/admin/incident-report/clock-dot.svg';
 import locationIcon from '../../../../assets/admin/incident-report/location.svg';
 import mobileIcon from '../../../../assets/admin/incident-report/mobile.svg';
@@ -28,8 +29,10 @@ interface ReportReviewModalProps {
   responseUnitOptions?: readonly string[];
   saving?: boolean;
   saveError?: string | null;
-  onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
+  onFinish?: (values: ReviewDecisionValues) => Promise<void> | void;
   onClose: () => void;
+  /** Replaces the editable decision footer (the Mayor view passes a read-only one). */
+  footer?: ReactNode;
 }
 
 const TITLE_ID = 'report-review-title';
@@ -67,8 +70,9 @@ export function ReportReviewModal({
   responseUnitOptions,
   saving = false,
   saveError = null,
-  onFinish,
+  onFinish = () => {},
   onClose,
+  footer,
 }: ReportReviewModalProps) {
   const categoryLabel = CATEGORY_LABEL[detail.category];
 
@@ -211,20 +215,22 @@ export function ReportReviewModal({
             </ReviewSection>
           </div>
 
-          <ReviewDecisionFooter
-            key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}-${detail.officerInCharge}`}
-            decision={detail.decision}
-            responseUnit={detail.responseUnit}
-            responderName={detail.responderName}
-            responderContact={detail.responderContact}
-            officerInCharge={detail.officerInCharge}
-            responseUnitOptions={responseUnitOptions}
-            remarks={detail.remarks}
-            saving={saving}
-            error={saveError}
-            onFinish={onFinish}
-            onClose={onClose}
-          />
+          {footer ?? (
+            <ReviewDecisionFooter
+              key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}-${detail.officerInCharge}`}
+              decision={detail.decision}
+              responseUnit={detail.responseUnit}
+              responderName={detail.responderName}
+              responderContact={detail.responderContact}
+              officerInCharge={detail.officerInCharge}
+              responseUnitOptions={responseUnitOptions}
+              remarks={detail.remarks}
+              saving={saving}
+              error={saveError}
+              onFinish={onFinish}
+              onClose={onClose}
+            />
+          )}
         </div>
       </div>
     </Modal>

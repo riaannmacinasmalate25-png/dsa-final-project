@@ -35,14 +35,14 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
           <img src={homeIcon} alt="" className="mt-0.5 size-7 shrink-0" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex items-start justify-between gap-2">
-              <span className="text-sm leading-snug font-bold text-ink">{center.name}</span>
+              <span className="font-heading text-body leading-snug font-bold text-ink">{center.name}</span>
               <EvacuationStatusBadge isFull={center.isFull} compact />
             </span>
-            <span className="text-xs text-ink-soft">
+            <span className="type-caption text-muted tabular-nums">
               {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
             </span>
-            <span className="text-xs font-medium text-navy">
-              Coverage: <span className="font-normal text-ink-soft">{center.coverageArea}</span>
+            <span className="type-caption font-medium text-ink">
+              Coverage: <span className="font-normal text-muted">{center.coverageArea}</span>
             </span>
           </span>
         </button>

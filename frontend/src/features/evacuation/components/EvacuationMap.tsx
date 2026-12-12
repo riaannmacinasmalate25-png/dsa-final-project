@@ -42,7 +42,10 @@ interface EvacuationMapProps {
   interactionHint?: string | null;
 }
 
-/** Map of evacuation centers, editable planning overlays, and hazard zones. */
+/**
+ * Map of evacuation centers, editable planning overlays, and hazard zones.
+ * `isolate` keeps the map's controls (z-500) inside this section, so the Official Barangay 1 Maps panel opens over them.
+ */
 export function EvacuationMap({
   centers,
   selectedId,
@@ -63,7 +66,7 @@ export function EvacuationMap({
   const activeHazards = showHazards ? hazardZones.filter((z) => z.active) : [];
 
   return (
-    <section aria-label="Evacuation map" className="relative h-evac-h min-w-0 flex-1 overflow-hidden rounded-panel bg-white">
+    <section aria-label="Evacuation map" className="relative isolate h-evac-h min-w-0 flex-1 overflow-hidden rounded-panel bg-white">
       <MapContainer
         ref={setMap}
         center={EVACUATION_MAP_CENTER}

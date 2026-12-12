@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  formatResponderNote,
   mapIncidentDtoToDetail,
   mapIncidentDtoToTicket,
   matchesAdminReportFilters,
-  REVIEW_STATUS_LABELS,
-  toBackendReviewStatus,
 } from '../../../data/admin/incidentReports';
 import { PageHeader } from '../../../components/PageHeader';
 import { REPORT_PARAM } from '../../../routes';
@@ -15,22 +12,23 @@ import {
   getIncidentByIdentifier,
   listIncidents,
   subscribeToIncidentChanges,
-  updateIncidentStatus,
 } from '../../../services/api';
 import type { IncidentResponseDto } from '../../incident-report/types';
 import { TicketCard } from '../../incident-report/track/TicketCard';
 import { ReportFilterBar, type ReportFilters } from '../../admin/incident-report/components/ReportFilterBar';
 import { ReportReviewModal } from '../../admin/incident-report/components/ReportReviewModal';
-import type { ReviewDecisionValues } from '../../admin/incident-report/components/ReviewDecisionFooter';
 import { ViewReportButton } from '../../admin/incident-report/components/ViewReportButton';
+import { MayorDecisionFooter } from './components/MayorDecisionFooter';
+import { downloadIncidentReportPdf } from './reportPdf';
 
 const NO_FILTERS: ReportFilters = { search: '', status: 'all', priority: 'all', date: 'all' };
 
 /**
  * Mayor Incident Report: the Mayor's own copy of the Admin Incident Report (Figma 2263:14302),
- * routed under /mayor so the Mayor top bar stays. Live-connected to /api/incidents?view=admin:
- * filter bar over live ticket cards, with View Report opening ReportReviewModal to edit
- * decision/status, Assigned Response Unit, and Remarks and persist them on Finish.
+ * routed under /mayor so the Mayor top bar stays. Live-connected to /api/incidents?view=admin, the same
+ * tickets the admin page edits, and reloaded whenever the admin saves one. View Report is read-only here:
+ * the admin's decision, response unit, responder and remarks show as plain text, with one Download Report
+ * button (a PDF of the whole report) instead of Cancel and Finish.
  */
 export function MayorIncidentReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,8 +37,6 @@ export function MayorIncidentReportPage() {
   const [selectedReport, setSelectedReport] = useState<IncidentResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   const openId = searchParams.get(REPORT_PARAM);
 
@@ -96,51 +92,15 @@ export function MayorIncidentReportPage() {
       (selectedReport?.referenceNumber.toLowerCase() === openId.toLowerCase() ? selectedReport : null)
     : null;
 
+  const activeTicket = activeModalReport ? mapIncidentDtoToTicket(activeModalReport) : null;
+  const activeDetail = activeModalReport ? mapIncidentDtoToDetail(activeModalReport, buildApiAssetUrl) : null;
+
   const shown = reports.filter((item) => matchesAdminReportFilters(item, filters));
   const open = (id: string) => {
-    setSaveError(null);
     setSearchParams({ [REPORT_PARAM]: id });
   };
   const close = () => {
-    setSaveError(null);
     setSearchParams({}, { replace: true });
-  };
-
-  const handleFinishReview = async (values: ReviewDecisionValues) => {
-    if (!activeModalReport || saving) return;
-    setSaving(true);
-    setSaveError(null);
-    try {
-      const backendStatus = toBackendReviewStatus(values.decision);
-      const unit = values.responseUnit.trim();
-      const remarks = values.remarks.trim();
-      const responder = formatResponderNote(values.responderName, values.responderContact);
-      // "On Hold" and "Escalated" both save as VERIFIED; the label in the note tells them apart.
-      const noteParts = [`Status set to ${REVIEW_STATUS_LABELS[values.decision]}`];
-      if (unit) noteParts.push(`Assigned: ${unit}`);
-      if (remarks) noteParts.push(remarks);
-
-      const updated = await updateIncidentStatus(activeModalReport.referenceNumber, {
-        status: backendStatus,
-        assignedResponseUnit: unit,
-        dispatchUpdate: remarks,
-        adminNotes: responder,
-        note: noteParts.join(' — '),
-        actor: 'Barangay Action Center',
-      });
-
-      setReports((prev) =>
-        prev.some((item) => item.referenceNumber === updated.referenceNumber)
-          ? prev.map((item) => (item.referenceNumber === updated.referenceNumber ? updated : item))
-          : [updated, ...prev],
-      );
-      setSelectedReport(updated);
-      close();
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to save review changes.');
-    } finally {
-      setSaving(false);
-    }
   };
 
   return (
@@ -191,14 +151,17 @@ export function MayorIncidentReportPage() {
           </>
         )}
       </div>
-      {activeModalReport && (
+      {activeTicket && activeDetail && (
         <ReportReviewModal
-          ticket={mapIncidentDtoToTicket(activeModalReport)}
-          detail={mapIncidentDtoToDetail(activeModalReport, buildApiAssetUrl)}
-          saving={saving}
-          saveError={saveError}
-          onFinish={handleFinishReview}
+          ticket={activeTicket}
+          detail={activeDetail}
           onClose={close}
+          footer={
+            <MayorDecisionFooter
+              detail={activeDetail}
+              onDownload={() => downloadIncidentReportPdf(activeTicket, activeDetail)}
+            />
+          }
         />
       )}
     </section>

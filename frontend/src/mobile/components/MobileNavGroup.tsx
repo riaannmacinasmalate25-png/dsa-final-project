@@ -29,8 +29,6 @@ export function MobileNavGroup({ entry, active, activeItem, expanded, onToggle, 
       >
         <MobileNavRowContent
           label={entry.label}
-          icon={entry.icon}
-          iconClass={entry.iconClass}
           active={active}
           expanded={expanded}
         />
