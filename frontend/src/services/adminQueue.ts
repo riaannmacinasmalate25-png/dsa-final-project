@@ -246,3 +246,44 @@ export function toHouseholdRequest(dto: AdminRequestDto): HouseholdRequest {
     documents: (dto.documents ?? []).map(toDocument),
   };
 }
+
+/* Household details from registered citizen accounts */
+
+export interface HeadOfHouseholdDto {
+  fullName: string;
+  urn: string | null;
+  birthday: string | null;
+  age: number | null;
+  contactNumber: string | null;
+  address: string | null;
+  categories: string[];
+}
+
+export interface HouseholdMemberDto {
+  fullName: string;
+  relationship: string;
+  birthday: string | null;
+  age: number | null;
+  categories: string[];
+}
+
+export interface HouseholdDetailsDto {
+  reliefRequestId: number;
+  referenceNumber: string;
+  linkedAccount: boolean;
+  householdSize: number | null;
+  headOfHousehold: HeadOfHouseholdDto | null;
+  familyMembers: HouseholdMemberDto[];
+}
+
+export const fetchHouseholdDetails = (
+  id: number,
+  signal?: AbortSignal
+) =>
+  apiFetch<HouseholdDetailsDto>(
+    `/admin/relief-queue/requests/${id}/household`,
+    {
+      method: 'GET',
+      signal,
+    }
+  );
