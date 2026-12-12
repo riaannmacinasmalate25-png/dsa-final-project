@@ -4,7 +4,7 @@ import { HOTLINE_AGENCIES } from '../../../../data/hotlines';
 import { hotlinesPath, type HotlineAgency } from '../../../../routes';
 import { useWithBase } from '../../../../lib/routeBase';
 
-const CHIP = 'shrink-0 rounded-full border-2 px-4 py-2 text-mobile-chip font-semibold';
+const CHIP = 'm-chip shrink-0 border-2';
 
 /** Police / Medical / Fire / Rescue / Barangay chips in a sideways scroller. The current chip scrolls into view. */
 export function MobileHotlineChips({ active }: { active: HotlineAgency }) {

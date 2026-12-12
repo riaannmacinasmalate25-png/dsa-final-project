@@ -10,6 +10,10 @@ import java.util.List;
  */
 public record RegistrationCountRequest(String email, List<Person> people) {
 
-    public record Person(LocalDate birthday, List<String> sectors) {
+    /** disabilityType is a DisabilityType name, read only when "pwd" is ticked. */
+    public record Person(LocalDate birthday, List<String> sectors, String disabilityType) {
+        public Person(LocalDate birthday, List<String> sectors) {
+            this(birthday, sectors, null);
+        }
     }
 }

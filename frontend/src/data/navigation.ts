@@ -58,6 +58,8 @@ export const ADMIN_TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Home', to: ADMIN_ROUTES.dashboard },
   { label: 'Evacuation Plans', to: ADMIN_ROUTES.evacuation },
   { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
+  { label: 'Relief Distribution', to: ADMIN_ROUTES.queue },
+  { label: 'Account Manager', to: ADMIN_ROUTES.accounts },
 ];
 
 /** "Inventory ⌄" in the admin top bar, named after the four Inventory frames' titles. */

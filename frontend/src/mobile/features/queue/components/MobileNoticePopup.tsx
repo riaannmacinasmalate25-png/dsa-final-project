@@ -24,14 +24,14 @@ export function MobileNoticePopup({ reason, batchNumber, onClose }: MobileNotice
             <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-warning/30 text-3xl font-bold text-navy">
               !
             </span>
-            <h2 id="mobile-notice-title" className="mt-4 text-mobile-record-popup-title leading-[normal] font-bold text-black">
+            <h2 id="mobile-notice-title" className="mt-4 text-black m-type-page-title">
               {title}
             </h2>
             <p className="mt-2.5 text-xs leading-snug text-popup-muted">{body}</p>
             <button
               type="button"
               onClick={close}
-              className="mt-5 flex h-11.5 w-full cursor-pointer items-center justify-center rounded-[14px] bg-primary text-base font-bold text-white transition hover:bg-navy"
+              className="m-btn mt-5 w-full cursor-pointer bg-primary text-white transition hover:bg-navy"
             >
               OK
             </button>

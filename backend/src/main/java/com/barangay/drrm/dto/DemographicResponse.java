@@ -13,7 +13,8 @@ public record DemographicResponse(
         int pwdCount,
         int infantsToddlers,
         int pregnantWomen,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        java.util.Map<String, Integer> disabilityBreakdown
 ) {
     public static DemographicResponse from(BarangayDemographic d) {
         return new DemographicResponse(
@@ -24,7 +25,8 @@ public record DemographicResponse(
                 orZero(d.getPwdCount()),
                 orZero(d.getInfantsToddlers()),
                 orZero(d.getPregnantWomen()),
-                d.getUpdatedAt());
+                d.getUpdatedAt(),
+                com.barangay.drrm.model.DisabilityType.parseBreakdown(d.getDisabilityBreakdown()));
     }
 
     private static int orZero(Integer value) {

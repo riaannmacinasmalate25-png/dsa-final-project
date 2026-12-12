@@ -69,6 +69,53 @@ public class UserProfile {
     @Column(name = "age")
     private Integer age;
 
+    /** "MALE" or "FEMALE" (null on accounts made before the field existed). */
+    @Column(name = "sex", length = 10)
+    private String sex;
+
+    /** Set when PWD applies: a {@link DisabilityType} name, with free text when it is OTHER. */
+    @Column(name = "disability_type", length = 30)
+    private String disabilityType;
+
+    @Column(name = "disability_other", length = 120)
+    private String disabilityOther;
+
+    /** False once an admin deactivates the account: it can no longer sign in. */
+    @Column(name = "active", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean active = true;
+
+    public String getSex() {
+        return sex;
+    }
+
+    public void setSex(String sex) {
+        this.sex = sex;
+    }
+
+    public String getDisabilityType() {
+        return disabilityType;
+    }
+
+    public void setDisabilityType(String disabilityType) {
+        this.disabilityType = disabilityType;
+    }
+
+    public String getDisabilityOther() {
+        return disabilityOther;
+    }
+
+    public void setDisabilityOther(String disabilityOther) {
+        this.disabilityOther = disabilityOther;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     @Convert(converter = AesGcmAttributeConverter.class)
     @Column(name = "address", nullable = false, columnDefinition = "TEXT")
     private String address;

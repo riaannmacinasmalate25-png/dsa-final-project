@@ -49,7 +49,16 @@ public class DemographicService {
                 all.stream().mapToInt(DemographicResponse::pwdCount).sum(),
                 all.stream().mapToInt(DemographicResponse::infantsToddlers).sum(),
                 all.stream().mapToInt(DemographicResponse::pregnantWomen).sum(),
-                asOf);
+                asOf,
+                sumBreakdowns(all));
+    }
+
+    private static java.util.Map<String, Integer> sumBreakdowns(List<DemographicResponse> all) {
+        java.util.Map<String, Integer> total = com.barangay.drrm.model.DisabilityType.parseBreakdown(null);
+        for (DemographicResponse record : all) {
+            record.disabilityBreakdown().forEach((type, count) -> total.merge(type, count, Integer::sum));
+        }
+        return total;
     }
 
     @Transactional

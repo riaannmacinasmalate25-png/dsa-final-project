@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { freeText, personName } from '../../../../lib/fieldRules';
 import {
   DECISION_OPTIONS,
   RESPONSE_UNITS,
@@ -114,7 +115,7 @@ export function ReviewDecisionFooter({
             id="review-responder"
             type="text"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setName(personName().format(event.target.value))}
             disabled={saving}
             placeholder="e.g. Rico N. Mendoza"
             className={INPUT}
@@ -128,7 +129,7 @@ export function ReviewDecisionFooter({
             id="review-responder-contact"
             type="tel"
             value={contact}
-            onChange={(event) => setContact(event.target.value)}
+            onChange={(event) => setContact(event.target.value.replace(/[^\d+() -]/g, '').slice(0, 20))}
             disabled={saving}
             placeholder="e.g. 0918-442-8810"
             className={INPUT}
@@ -140,7 +141,7 @@ export function ReviewDecisionFooter({
             id="review-admin-remarks"
             type="text"
             value={remarksText}
-            onChange={(event) => setRemarksText(event.target.value)}
+            onChange={(event) => setRemarksText(freeText().format(event.target.value).slice(0, 1000))}
             disabled={saving}
             placeholder="e.g. 4 mins away"
             className={INPUT}

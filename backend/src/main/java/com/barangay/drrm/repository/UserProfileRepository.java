@@ -38,6 +38,9 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> 
 
     List<UserProfile> findByUrnIsNullOrUrn(String empty);
 
+    /** Accounts an admin has deactivated, to refill the in-memory set at startup. */
+    List<UserProfile> findByActiveFalse();
+
     @EntityGraph(attributePaths = "familyMembers")
     List<UserProfile> findAllByOrderByCreatedAtDesc();
 }

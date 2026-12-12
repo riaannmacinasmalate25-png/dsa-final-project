@@ -18,11 +18,11 @@ export function MobileNowServingCard({ status, loading = false }: MobileNowServi
       className="relative h-mobile-queue-serving rounded-mobile-queue bg-white font-display shadow-mobile-serving"
     >
       <span aria-hidden className="absolute top-7 left-4.75 size-1.5 rounded-full bg-mobile-live" />
-      <h2 className="absolute top-5.5 left-8 text-mobile-body leading-[normal] font-bold text-black">NOW SERVING</h2>
+      <h2 className="absolute top-5.5 left-8 text-black m-type-section-header">NOW SERVING</h2>
       {status ? (
         <>
           <p
-            className="absolute top-11 right-30 left-4.5 truncate text-mobile-now leading-[normal] text-black"
+            className="absolute top-11 right-30 left-4.5 truncate text-black m-type-kpi-value"
             title={status.nowServing}
           >
             {status.nowServing}
@@ -34,7 +34,7 @@ export function MobileNowServingCard({ status, loading = false }: MobileNowServi
           </span>
         </>
       ) : (
-        <p className="absolute top-11 left-4.5 text-mobile-now leading-[normal] text-black/30">—</p>
+        <p className="absolute top-11 left-4.5 text-black/30 m-type-kpi-value">—</p>
       )}
       <span className="absolute top-31.5 left-6.25 text-mobile-sponsor-name leading-[normal] text-navy">
         {status ? status.line : loading ? 'Loading…' : 'No one in line yet'}

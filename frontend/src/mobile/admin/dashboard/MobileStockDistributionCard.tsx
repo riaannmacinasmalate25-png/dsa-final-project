@@ -18,7 +18,7 @@ const TONE = {
 export function MobileStockDistributionCard() {
   return (
     <Card title="Stock distribution" variant="mobile" bodyClassName="flex flex-col p-4">
-      <h3 className="text-mobile-body leading-4.5 font-semibold text-ink">Stock Levels by Category</h3>
+      <h3 className="text-ink m-type-section-header">Stock Levels by Category</h3>
       <div className="mt-2.5 flex h-3.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Stock levels by category">
         {STOCK_CATEGORIES.map((category) => (
           <span key={category.key} className={COLOR[category.key]} style={{ flexGrow: category.share }} />
@@ -33,7 +33,7 @@ export function MobileStockDistributionCard() {
         ))}
       </ul>
 
-      <h3 className="mt-6 text-mobile-body leading-4.5 font-semibold text-ink">Live Activity</h3>
+      <h3 className="mt-6 text-ink m-type-section-header">Live Activity</h3>
       <div className="mt-2.5 flex flex-col gap-2.5">
         <div className="flex min-h-16.5 items-center gap-2.5 rounded-card border-[0.5px] border-black/10 bg-alert-bg px-2.5 py-2.5 shadow-chip-sm">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-alert-icon-bg">

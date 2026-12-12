@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { searchText } from '../../../lib/fieldRules';
 import type { StockActivity } from '../../../data/admin/dashboard';
 import { describeApiError } from '../../../services/api';
 import {
@@ -131,7 +132,7 @@ export function InventoryLogPage() {
             <input
               type="search"
               value={search}
-              onChange={(e) => update(setSearch)(e.target.value)}
+              onChange={(e) => update(setSearch)(searchText.format(e.target.value))}
               placeholder="Item, SKU, bundle or reason"
               className={FILTER_BOX}
             />

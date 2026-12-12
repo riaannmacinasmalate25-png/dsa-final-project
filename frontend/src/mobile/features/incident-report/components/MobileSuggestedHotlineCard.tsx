@@ -30,7 +30,7 @@ export function MobileSuggestedHotlineCard({ hotline, highlighted }: MobileSugge
         highlighted ? 'bg-ink-soft' : 'bg-white'
       }`}
     >
-      <h3 className={`pr-10 text-mobile-hotline-name font-extrabold ${highlighted ? 'text-white' : 'text-black'}`}>
+      <h3 className={`pr-10 ${highlighted ? 'text-white' : 'text-black'} m-type-row-title font-bold`}>
         {hotline.name}
       </h3>
       <a

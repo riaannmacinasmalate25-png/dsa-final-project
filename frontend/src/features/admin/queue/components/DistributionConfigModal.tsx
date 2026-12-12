@@ -8,6 +8,7 @@ import {
   type ReliefBundleOptionDto,
 } from '../../../../services/adminQueue';
 import { PopupCloseButton } from './CloseButton';
+import { addressText } from '../../../../lib/fieldRules';
 
 const TITLE_ID = 'admin-queue-config-title';
 
@@ -71,9 +72,8 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
     if (!date) found.date = 'Distribution date is required.';
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) found.date = 'Enter a valid date.';
     if (time && !/^\d{2}:\d{2}$/.test(time)) found.time = 'Enter a valid time.';
-    const site = location.trim();
-    if (!site) found.location = 'Location is required.';
-    else if (site.length > 120) found.location = 'Location must be 120 characters or fewer.';
+    const siteProblem = addressText('Location').error(location, { required: true, max: 120 });
+    if (siteProblem) found.location = siteProblem;
     const value = Number(capacity);
     if (!capacity.trim()) found.capacity = 'Capacity is required.';
     else if (!/^\d+$/.test(capacity.trim()) || value < 1 || value > 100_000) found.capacity = 'Capacity must be a whole number from 1 to 100,000.';
@@ -152,7 +152,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
                 maxLength={120}
                 placeholder="e.g. Brgy. 8 - Barangay Hall"
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={(e) => setLocation(addressText().format(e.target.value))}
                 className={input('location')}
               />
               {message('location')}

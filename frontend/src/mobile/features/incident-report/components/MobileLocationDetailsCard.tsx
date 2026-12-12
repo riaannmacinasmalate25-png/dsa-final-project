@@ -22,7 +22,8 @@ export function MobileLocationDetailsCard({
     <MobileStepCard
       stage={3}
       title="Location, Details, & Evidence"
-      description="Confirm the incident pinpoint, describe hazards, and attach optional photos or video."
+      description="Specify the Purok, nearest landmark, category-matched hazard tags, and optional photo or video evidence."
+      compactDescription
       footer={
         <MobileStepFooter
           onBack={onBack}

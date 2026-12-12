@@ -1,27 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import pinIcon from '../../../../assets/incident-report/pin.png';
-import calendarIcon from '../../../../assets/incident-report/calendar.png';
-import timeIcon from '../../../../assets/incident-report/time.png';
+import { PUROK_OPTIONS } from '../../../../data/incidentTriage';
 import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
+import { buildLocationText, toDateInputValue, toTimeInputValue } from '../../../../features/incident-report/reportFormat';
 import { reportStepPath } from '../../../../features/incident-report/steps';
+import { MobileAuthoritiesPrompt } from '../components/MobileAuthoritiesPrompt';
+import { MobileFormField, MobileInput, MobileSelect } from '../components/MobileFormField';
 import { MobileLocationDetailsCard } from '../components/MobileLocationDetailsCard';
-import { MobileRaisedField } from '../components/MobileRaisedField';
 
-/** Step 03.2: Location, Date and Time (mobile). */
+/** Step 03.2: Purok, street / landmark, date and time (mobile, Figma 1399:7217 / 2637:12613), like desktop. */
 export function MobileLocationStep() {
   const navigate = useNavigate();
   const { form, updateForm, gpsStatus, gpsError, repinGps } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
-
-  const handleContinue = () => {
-    if (!form.locationText.trim() && (form.latitude === null || form.longitude === null)) {
-      setError('Please enter the Purok / landmark or pin your GPS location.');
-      return;
-    }
-    setError(null);
-    void navigate(reportStepPath('3-3'));
-  };
 
   const gpsSummary =
     form.latitude !== null && form.longitude !== null
@@ -30,14 +21,79 @@ export function MobileLocationStep() {
         ? 'Pinning GPS...'
         : gpsError || 'GPS not pinned';
 
+  const updateLocation = (patch: { purok?: string; street?: string }) => {
+    setError(null);
+    const purok = patch.purok ?? form.purok;
+    const street = patch.street ?? form.street;
+    updateForm({ ...patch, locationText: buildLocationText(purok, street) });
+  };
+
+  const handleContinue = () => {
+    if (!form.purok) {
+      setError('Please choose the Purok / Zone.');
+      return;
+    }
+    if (!form.street.trim()) {
+      setError('Please enter the street or nearest landmark.');
+      return;
+    }
+    if (!toDateInputValue(form.dateObserved) || !toTimeInputValue(form.timeObserved)) {
+      setError('Please enter the date and time observed.');
+      return;
+    }
+    setError(null);
+    void navigate(reportStepPath('3-3'));
+  };
+
   return (
-    <MobileLocationDetailsCard
-      onBack={() => void navigate(reportStepPath('3-1'))}
-      onContinue={handleContinue}
-    >
-      <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
-        <h2 className="text-mobile-section font-bold text-navy">Location</h2>
-        <div className="flex items-center gap-2">
+    <MobileLocationDetailsCard onBack={() => void navigate(reportStepPath('3-1'))} onContinue={handleContinue}>
+      <div className="mt-3">
+        <MobileAuthoritiesPrompt
+          notified={form.authoritiesNotified}
+          onChange={(authoritiesNotified) => updateForm({ authoritiesNotified })}
+        />
+      </div>
+      <div className="mt-4 flex flex-col gap-4 px-1.5">
+        <MobileFormField label="Purok / Zone" htmlFor="mobile-report-purok" required>
+          <MobileSelect
+            id="mobile-report-purok"
+            value={form.purok || null}
+            options={PUROK_OPTIONS.map((value) => ({ value, label: value }))}
+            placeholder="Choose your Purok"
+            onChange={(purok) => updateLocation({ purok })}
+          />
+        </MobileFormField>
+        <MobileFormField label="Street / Nearest Landmark" htmlFor="mobile-report-street" required>
+          <MobileInput
+            id="mobile-report-street"
+            placeholder="ex. Rizal Street, near the barangay gate"
+            value={form.street}
+            onChange={(street) => updateLocation({ street })}
+          />
+        </MobileFormField>
+        <MobileFormField label="Date Observed" htmlFor="mobile-report-date" required>
+          <MobileInput
+            id="mobile-report-date"
+            type="date"
+            value={toDateInputValue(form.dateObserved)}
+            onChange={(dateObserved) => {
+              setError(null);
+              updateForm({ dateObserved });
+            }}
+          />
+        </MobileFormField>
+        <MobileFormField label="Time Observed" htmlFor="mobile-report-time" required>
+          <MobileInput
+            id="mobile-report-time"
+            type="time"
+            value={toTimeInputValue(form.timeObserved)}
+            onChange={(timeObserved) => {
+              setError(null);
+              updateForm({ timeObserved });
+            }}
+          />
+        </MobileFormField>
+        <div className="flex items-center justify-between gap-2">
           <span className="text-2xs font-semibold text-placeholder">{gpsSummary}</span>
           <button
             type="button"
@@ -48,48 +104,11 @@ export function MobileLocationStep() {
           </button>
         </div>
       </div>
-      <MobileRaisedField
-        className="mt-1 px-1.5"
-        labelClass="mb-3"
-        label="Purok / Street / Nearest Landmark *"
-        icon={pinIcon}
-        iconClass="size-mobile-pin"
-        boxClass="h-mobile-landmark gap-1 rounded-mobile-hotline pl-3"
-        placeholder="ex. Purok 5, Rizal Street, Red Gate"
-        value={form.locationText}
-        onChange={(value) => {
-          setError(null);
-          updateForm({ locationText: value });
-        }}
-      />
-      <MobileRaisedField
-        className="mt-5 px-1"
-        labelClass="mb-1.5"
-        label="Date Observed"
-        icon={calendarIcon}
-        iconClass="size-6"
-        boxClass="h-mobile-date gap-2.5 rounded-mobile-hotline pl-5.5"
-        placeholder="ex. November 18, 2026"
-        value={form.dateObserved}
-        onChange={(value) => updateForm({ dateObserved: value })}
-      />
-      <MobileRaisedField
-        className="mt-4 px-1"
-        labelClass="mb-1.5"
-        label="Time Observed"
-        icon={timeIcon}
-        iconClass="size-6"
-        boxClass="h-mobile-date gap-3 rounded-mobile-hotline pl-5.5"
-        placeholder="ex. 8:59 PM"
-        value={form.timeObserved}
-        onChange={(value) => updateForm({ timeObserved: value })}
-      />
       {error && (
-        <p role="alert" className="mt-3 px-1 text-xs font-semibold text-exit">
+        <p role="alert" className="mt-3 px-1.5 text-xs font-semibold text-exit">
           {error}
         </p>
       )}
-      <hr className="mx-2.5 mt-12 border-panel-grey" />
     </MobileLocationDetailsCard>
   );
 }

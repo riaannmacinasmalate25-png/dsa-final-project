@@ -7,7 +7,7 @@ import type { StockCategory, StockCategoryKey } from './dashboard';
 
 /** Mock data for the admin Inventory screens (Figma Desktop - Admin, Inventory frames). */
 
-interface InventoryTab {
+export interface InventoryTab {
   label: string;
   to: string;
   icon: string;

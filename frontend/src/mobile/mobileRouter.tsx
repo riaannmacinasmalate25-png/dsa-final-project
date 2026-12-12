@@ -3,6 +3,7 @@ import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES, hotlinesPath } from '../routes';
 import { MobileAuthPage } from './features/auth/MobileAuthPage';
 import { RequireSession } from '../features/auth/RequireSession';
 import { AccountSettingsPage } from '../features/account/AccountSettingsPage';
+import { AccountEditorPage } from '../features/admin/accounts/AccountEditorPage';
 import { EditProfilePage } from '../features/account/EditProfilePage';
 import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
@@ -27,13 +28,14 @@ import { MobileInventoryDashboardPage } from './admin/inventory/MobileInventoryD
 import { MobileInventoryItemsPage } from './admin/inventory/MobileInventoryItemsPage';
 import { MobileInventoryBundlesPage } from './admin/inventory/MobileInventoryBundlesPage';
 import { MobileInventoryLogPage } from './admin/inventory/MobileInventoryLogPage';
+import { MOBILE_MAYOR_NAV, MAYOR_INVENTORY_TABS } from './data/mobileMayorNavigation';
+import { MobileMayorDashboardPage } from './mayor/MobileMayorDashboardPage';
 
 /** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
 const NO_PANEL = <></>;
 
 /**
  * Mobile routes use the same paths as the desktop view, so a link or a resize keeps the page.
- * Screens without a mobile Figma frame yet show a placeholder.
  */
 export function createMobileRouter() {
   return createBrowserRouter([
@@ -80,24 +82,41 @@ export function createMobileRouter() {
           ],
         },
         // Profile menu pages (the circular icon in the top bar).
+        { path: ADMIN_ROUTES.accounts, element: <AccountEditorPage /> },
         { path: ADMIN_ROUTES.editProfile, element: <EditProfilePage /> },
         { path: ADMIN_ROUTES.accountSettings, element: <AccountSettingsPage /> },
         { path: '*', element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
       ],
     },
     {
-      // The Mayor's Command Center has no mobile screens yet: only the profile menu's account pages,
-      // under the public menu; every other Mayor page opens the public Home.
+      // The Mayor's Command Center on mobile: the Mayor menu (Home, Incident Report, Inventory) and the
+      // same /mayor paths as desktop. Read-only like desktop: the shared admin screens get readOnly.
       path: MAYOR_ROUTES.root,
       element: (
         <RequireSession roles={['ADMIN', 'MAYOR']}>
-          <MobileLayout routeBase={MAYOR_ROUTES.root} />
+          <MobileLayout nav={MOBILE_MAYOR_NAV} routeBase={MAYOR_ROUTES.root} />
         </RequireSession>
       ),
       children: [
+        { index: true, element: <Navigate to={MAYOR_ROUTES.dashboard} replace /> },
+        { path: MAYOR_ROUTES.dashboard, element: <MobileMayorDashboardPage /> },
+        { path: MAYOR_ROUTES.incidentReport, element: <MobileAdminIncidentReportPage readOnly /> },
+        { path: `${MAYOR_ROUTES.incidentReport}/*`, element: <Navigate to={MAYOR_ROUTES.incidentReport} replace /> },
+        {
+          path: MAYOR_ROUTES.inventory,
+          element: <MobileInventoryLayout tabs={MAYOR_INVENTORY_TABS} />,
+          children: [
+            { index: true, element: <Navigate to={MAYOR_ROUTES.inventoryDashboard} replace /> },
+            { path: MAYOR_ROUTES.inventoryDashboard, element: <MobileInventoryDashboardPage greetName="Mayor" /> },
+            { path: MAYOR_ROUTES.inventoryItems, element: <MobileInventoryItemsPage readOnly itemsPath={MAYOR_ROUTES.inventoryItems} /> },
+            { path: MAYOR_ROUTES.inventoryBundles, element: <MobileInventoryBundlesPage readOnly /> },
+            { path: MAYOR_ROUTES.inventoryLog, element: <MobileInventoryLogPage /> },
+            { path: '*', element: <Navigate to={MAYOR_ROUTES.inventoryDashboard} replace /> },
+          ],
+        },
         { path: MAYOR_ROUTES.editProfile, element: <EditProfilePage /> },
         { path: MAYOR_ROUTES.accountSettings, element: <AccountSettingsPage /> },
-        { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
+        { path: '*', element: <Navigate to={MAYOR_ROUTES.dashboard} replace /> },
       ],
     },
     // Sign In and Registration: full screen, outside the top-bar layout, with the desktop forms.

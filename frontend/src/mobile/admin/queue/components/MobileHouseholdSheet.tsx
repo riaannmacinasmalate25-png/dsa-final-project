@@ -50,7 +50,7 @@ function submittedLabel(at: string) {
 
 function SectionTitle({ icon, iconClass, children }: { icon: string; iconClass: string; children: string }) {
   return (
-    <h3 className="flex items-center gap-1.5 text-xs text-aq-section">
+    <h3 className="flex items-center gap-1.5 text-aq-section m-type-section-header">
       <img src={icon} alt="" className={iconClass} />
       {children}
     </h3>
@@ -99,7 +99,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                 <img src={familyIcon} alt="" className="size-8.5" />
               </span>
               <div>
-                <h2 id={TITLE_ID} className="font-display text-xl leading-6 font-bold text-black">
+                <h2 id={TITLE_ID} className="text-black m-type-card-title">
                   Household Details
                 </h2>
                 <p className="font-display text-sm leading-none text-black">
@@ -111,7 +111,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                 type="button"
                 onClick={close}
                 aria-label="Close household details"
-                className="absolute top-6 right-5 flex size-7.5 cursor-pointer items-center justify-center rounded-full border border-aq-box-border bg-white hover:bg-black/5"
+                className="m-btn-icon absolute top-6 right-5 cursor-pointer border border-aq-box-border bg-white hover:bg-black/5"
               >
                 <img src={closeIcon} alt="" className="size-3" />
               </button>
@@ -120,11 +120,11 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pt-3 pb-4">
               <div className="rounded-md border border-aq-box-border bg-dropzone px-3 py-2.5">
                 <div className="flex items-center gap-1.5">
-                  <span className={`flex h-6 items-center gap-1 rounded-full border px-1.5 text-xs font-bold ${priority.className}`}>
+                  <span className={`flex h-6 items-center gap-1 rounded-full border px-1.5 ${priority.className} m-type-pill`}>
                     <img src={priority.star} alt="" className="h-3.5 w-3.75" />
                     {priority.label}
                   </span>
-                  <span className="flex h-6 items-center rounded-full border border-aq-chip-queue-border bg-aq-chip-queue px-1.75 text-xs font-bold text-primary">
+                  <span className="flex h-6 items-center rounded-full border border-aq-chip-queue-border bg-aq-chip-queue px-1.75 text-primary m-type-pill">
                     Queue No. {request.queueNo}
                   </span>
                   <span
@@ -172,9 +172,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                     type="button"
                     onClick={() => setDocumentsOpen(true)}
                     aria-haspopup="dialog"
-                    className={`flex h-5.5 cursor-pointer items-center gap-1 rounded-md border border-aq-box-border px-1.5 text-mobile-footnote text-black transition ${
-                      documentsOpen ? 'bg-aq-tab' : 'bg-dropzone hover:bg-aq-tab'
-                    }`}
+                    className={`m-btn-compact cursor-pointer border border-aq-box-border text-black transition ${ documentsOpen ? 'bg-aq-tab' : 'bg-dropzone hover:bg-aq-tab' }`}
                   >
                     View All Documents (Full Size)
                     <img src={arrowUpRightIcon} alt="" className="size-3" />
@@ -194,7 +192,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
               <button
                 type="button"
                 onClick={close}
-                className="flex h-9.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg border border-aq-close-border bg-aq-close text-base text-aq-close-ink transition hover:bg-aq-menu-hover"
+                className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-aq-close-border bg-aq-close text-aq-close-ink transition hover:bg-aq-menu-hover"
               >
                 Close
               </button>
@@ -202,9 +200,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                 type="button"
                 onClick={onMarkClaimed}
                 disabled={claimed}
-                className={`flex h-9.75 min-w-0 flex-1 basis-0 items-center justify-center gap-1.25 rounded-lg text-base text-white transition ${
-                  claimed ? 'cursor-default bg-aq-claim-pressed' : 'cursor-pointer bg-aq-claim hover:bg-aq-claim-pressed active:bg-aq-claim-pressed'
-                }`}
+                className={`m-btn min-w-0 flex-1 basis-0 text-white transition ${ claimed ? 'cursor-default bg-aq-claim-pressed' : 'cursor-pointer bg-aq-claim hover:bg-aq-claim-pressed active:bg-aq-claim-pressed' }`}
               >
                 <img src={checkIcon} alt="" className="size-6" />
                 {claimed ? 'Claimed' : 'Mark as Claimed'}

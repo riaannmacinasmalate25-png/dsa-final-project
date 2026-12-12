@@ -29,4 +29,9 @@ public interface BarangayDemographicRepository extends JpaRepository<BarangayDem
     int addCounts(@Param("id") Long id, @Param("people") int people, @Param("seniors") int seniors,
                   @Param("pwd") int pwd, @Param("minors") int minors, @Param("pregnant") int pregnant,
                   @Param("now") OffsetDateTime now);
+
+    /** Replaces a record's stored disability-type breakdown. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update BarangayDemographic d set d.disabilityBreakdown = :breakdown where d.id = :id")
+    int updateDisabilityBreakdown(@Param("id") Long id, @Param("breakdown") String breakdown);
 }

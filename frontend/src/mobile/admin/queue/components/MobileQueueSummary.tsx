@@ -64,17 +64,15 @@ export function MobileDistributionConfigCard({ distribution, onSaved }: { distri
     <section className="rounded-[19px] border border-aq-config-border bg-aq-config px-4.5 pt-3.5 pb-4">
       <div className="flex items-center gap-1.5 border-b border-aq-rule pb-2.5">
         <img src={calendarIcon} alt="" className="size-6.25" />
-        <h2 className="flex-1 text-inv-name font-bold text-black">Distribution Configuration</h2>
+        <h2 className="flex-1 text-black m-type-card-title">Distribution Configuration</h2>
         {distribution && (
           <span
-            className={`rounded-full px-2 py-0.5 text-mobile-caption font-bold whitespace-nowrap ${
-              distribution.active ? (distribution.full ? 'bg-aq-mid text-aq-mid-ink' : 'bg-aq-claimed text-aq-claimed-ink') : 'bg-aq-unclaimed text-black'
-            }`}
+            className={`rounded-full px-2 py-0.5 whitespace-nowrap ${ distribution.active ? (distribution.full ? 'bg-aq-mid text-aq-mid-ink' : 'bg-aq-claimed text-aq-claimed-ink') : 'bg-aq-unclaimed text-black' } m-type-pill`}
           >
             {batchLabel(distribution.batchNumber ?? 1)} · {distribution.active ? (distribution.full ? 'Full' : 'Open') : 'Closed'}
           </span>
         )}
-        <button type="button" onClick={handleEdit} aria-label="Edit distribution configuration" className="flex size-7 cursor-pointer items-center justify-center rounded-tile hover:bg-black/5">
+        <button type="button" onClick={handleEdit} aria-label="Edit distribution configuration" className="m-btn-icon cursor-pointer hover:bg-black/5">
           <img src={pencilIcon} alt="" className="size-4" />
         </button>
       </div>
@@ -120,7 +118,7 @@ export function MobileQueueOverviewCard({ serving, next }: { serving: ServingSlo
     <section className="rounded-[15px] border border-aq-overview-border bg-aq-overview px-3.25 pt-2.25 pb-3.5">
       <div className="flex items-center gap-2 pl-1.75">
         <img src={peopleIcon} alt="" className="size-7.5" />
-        <h2 className="text-inv-name font-bold text-black">Queue Overview</h2>
+        <h2 className="text-black m-type-card-title">Queue Overview</h2>
       </div>
       <div className="mt-0.5 flex gap-2.5">
         <Slot label="Currently Serving" slot={serving} />
@@ -143,7 +141,7 @@ export function MobilePriorityStatCard({ priority, total }: { priority: QueuePri
     <section className={`flex h-19 items-center rounded-[19px] pr-6.5 pl-3.75 ${card.bg}`}>
       <img src={card.star} alt="" className="shrink-0" />
       <div className="ml-4 flex-1">
-        <h2 className={`text-inv-heading font-bold ${card.ink}`}>{card.title}</h2>
+        <h2 className={`${card.ink} m-type-card-title`}>{card.title}</h2>
         <p className="text-base text-black">
           <strong className="text-inv-heading font-bold">{total.toLocaleString('en-US')}</strong> Total Requests
         </p>

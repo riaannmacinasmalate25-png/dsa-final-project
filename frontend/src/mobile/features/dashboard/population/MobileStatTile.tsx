@@ -12,9 +12,9 @@ interface MobileStatTileProps {
 export function MobileStatTile({ title, value, caption, bg, large = false }: MobileStatTileProps) {
   return (
     <div className={`flex h-26.25 flex-col items-center justify-center font-bold text-white ${large ? 'flex-[195]' : 'flex-[166]'} ${bg}`}>
-      <span className="text-sm uppercase">{title}</span>
-      <span className={large ? 'text-mobile-tile-large' : 'text-mobile-tile'}>{value}</span>
-      {caption && <span className="text-layer">{caption}</span>}
+      <span className="m-type-label uppercase">{title}</span>
+      <span className="m-type-kpi-value">{value}</span>
+      {caption && <span className="m-type-caption">{caption}</span>}
     </div>
   );
 }

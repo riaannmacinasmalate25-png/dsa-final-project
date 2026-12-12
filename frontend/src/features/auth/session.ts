@@ -35,13 +35,14 @@ export interface Profile {
   lastName: string;
   email: string;
   birthday: string;
-  /** 'female' or 'male', as on the household member cards; '' until chosen on Edit Profile. */
-  sex: string;
   contact: string;
   address: string;
   sectors: VulnerableSector[];
-  /** Type of disability when PWD is ticked (one of DISABILITY_TYPES); kept on this device, not sent to /api/profile. */
-  disabilityType?: string;
+  /** FEMALE or MALE. */
+  sex: string;
+  /** A disability type name when PWD is ticked; the free text only when it is OTHER. */
+  disabilityType: string;
+  disabilityOther: string;
   /** Household members besides the account holder. */
   household: SavedMember[];
 }
@@ -65,6 +66,8 @@ export const emptyProfile = (email = ''): Profile => ({
   contact: '',
   address: '',
   sectors: [],
+  disabilityType: '',
+  disabilityOther: '',
   household: [],
 });
 
@@ -78,22 +81,19 @@ export function toSavedMember({ idFile, key: _key, ...member }: HouseholdMember,
   return saved;
 }
 
-function toVulnerabilityCategory(sectors: readonly VulnerableSector[]): VulnerabilityCategory {
+/** Child and Senior are not sent: the server works them out from the birthday. */
+export function toVulnerabilityCategory(sectors: readonly VulnerableSector[]): VulnerabilityCategory {
   if (sectors.includes('pwd')) return 'PWD';
-  if (sectors.includes('senior')) return 'SENIOR';
   if (sectors.includes('pregnant')) return 'PREGNANT';
-  if (sectors.includes('child')) return 'CHILDREN';
   return 'REGULAR';
 }
 
 const SECTOR_CATEGORY: Record<VulnerableSector, VulnerabilityCategory> = {
   pwd: 'PWD',
-  senior: 'SENIOR',
   pregnant: 'PREGNANT',
-  child: 'CHILDREN',
 };
 
-const toCategories = (sectors: readonly VulnerableSector[]) => sectors.map((sector) => SECTOR_CATEGORY[sector]);
+export const toCategories = (sectors: readonly VulnerableSector[]) => sectors.map((sector) => SECTOR_CATEGORY[sector]);
 
 /** The server's list when it has one; accounts saved before it kept only a single category. */
 const sectorsFrom = (categories: readonly VulnerabilityCategory[] | undefined, single: VulnerabilityCategory) =>
@@ -103,26 +103,33 @@ function fromVulnerabilityCategory(category: VulnerabilityCategory): VulnerableS
   switch (category) {
     case 'PWD':
       return ['pwd'];
-    case 'SENIOR':
-      return ['senior'];
     case 'PREGNANT':
       return ['pregnant'];
-    case 'CHILDREN':
-      return ['child'];
     default:
+      // Senior and Children come from the birthday, so they are not ticked boxes.
       return [];
   }
 }
 
-function toFamilyMemberInput(member: SavedMember): FamilyMemberInput {
+/** Sex and disability detail of the account holder, as the server's register and profile payloads take them. */
+export const demographicFields = (profile: Profile) => ({
+  sex: profile.sex || undefined,
+  disabilityType: profile.sectors.includes('pwd') ? profile.disabilityType || undefined : undefined,
+  disabilityOther: profile.sectors.includes('pwd') && profile.disabilityType === 'OTHER' ? profile.disabilityOther.trim() || undefined : undefined,
+});
+
+export function toFamilyMemberInput(member: SavedMember): FamilyMemberInput {
   return {
     firstName: member.firstName.trim(),
-    middleName: member.middleName.trim() || undefined,
+    middleName: member.middleName?.trim() || undefined,
     lastName: member.lastName.trim(),
     relationship: member.relationship,
     birthday: member.birthday || null,
     category: toVulnerabilityCategory(member.sectors),
     categories: toCategories(member.sectors),
+    sex: member.sex || undefined,
+    disabilityType: member.sectors.includes('pwd') ? member.disabilityType || undefined : undefined,
+    disabilityOther: member.sectors.includes('pwd') && member.disabilityType === 'OTHER' ? member.disabilityOther.trim() || undefined : undefined,
   };
 }
 
@@ -135,16 +142,17 @@ function dtoMemberToSaved(dto: FamilyMemberDto, prev?: SavedMember): SavedMember
     lastName: dto.lastName ?? dto.fullName.split(/\s+/).slice(1).join(' ') ?? '',
     relationship: dto.relationship,
     birthday: dto.birthday ?? '',
-    sex: prev?.sex ?? '',
+    sex: dto.sex ?? prev?.sex ?? '',
     contact: prev?.contact ?? '',
     sectors,
-    disabilityType: prev?.disabilityType ?? '',
+    disabilityType: dto.disabilityType ?? '',
+    disabilityOther: dto.disabilityOther ?? '',
   };
   if (prev?.idFileName) member.idFileName = prev.idFileName;
   return member;
 }
 
-function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
+export function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
   const cachedMembers = cached?.household ?? [];
   return {
     urn: dto.urn ?? cached?.urn ?? '',
@@ -153,11 +161,12 @@ function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
     lastName: dto.lastName ?? '',
     email: dto.email,
     birthday: dto.birthday ?? '',
-    sex: cached?.sex ?? '',
     contact: dto.contactNumber ?? '',
     address: dto.address ?? '',
-    sectors: dto.categories?.length || !cached?.sectors.length ? sectorsFrom(dto.categories, dto.primaryCategory) : cached.sectors,
-    disabilityType: cached?.disabilityType ?? '',
+    sectors: sectorsFrom(dto.categories, dto.primaryCategory),
+    sex: dto.sex ?? cached?.sex ?? '',
+    disabilityType: dto.disabilityType ?? '',
+    disabilityOther: dto.disabilityOther ?? '',
     household: dto.familyMembers.map((member, index) => {
       const prev = cachedMembers.find((m) => m.id && m.id === member.id) ?? cachedMembers[index];
       return dtoMemberToSaved(member, prev);
@@ -276,6 +285,7 @@ export async function registerUser(profile: Profile, password: string): Promise<
     primaryCategory: toVulnerabilityCategory(profile.sectors),
     categories: toCategories(profile.sectors),
     familyMembers: profile.household.map(toFamilyMemberInput),
+    ...demographicFields(profile),
   });
   const synced = dtoToProfile(res.user, profile);
   storeProfile(synced);
@@ -324,6 +334,7 @@ export async function saveProfile(profile: Profile): Promise<void> {
     contactNumber: profile.contact.trim(),
     primaryCategory: toVulnerabilityCategory(profile.sectors),
     categories: toCategories(profile.sectors),
+    ...demographicFields(profile),
   });
 
   const nextIds = new Set(profile.household.map((m) => m.id).filter((id): id is string => Boolean(id)));

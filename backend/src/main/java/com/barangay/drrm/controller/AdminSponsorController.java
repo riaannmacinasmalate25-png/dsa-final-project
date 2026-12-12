@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.barangay.drrm.util.FieldRules;
 import java.util.Set;
 
 /**
@@ -315,8 +316,10 @@ public class AdminSponsorController {
         String name = clean(body == null ? null : body.name());
         if (name.isEmpty()) errors.put("name", "Sponsor name is required.");
         else if (name.length() > 80) errors.put("name", "Name must be 80 characters or fewer.");
+        else try { FieldRules.thingName("Sponsor name", name, true, 80); } catch (org.springframework.web.server.ResponseStatusException e) { errors.put("name", e.getReason()); }
         String description = clean(body == null ? null : body.description());
         if (description.length() > 120) errors.put("description", "Description must be 120 characters or fewer.");
+        else try { FieldRules.freeText("Description", description, false, 120); } catch (org.springframework.web.server.ResponseStatusException e) { errors.put("description", e.getReason()); }
         return errors;
     }
 

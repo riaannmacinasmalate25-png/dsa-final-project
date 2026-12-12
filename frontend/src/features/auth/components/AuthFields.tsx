@@ -5,8 +5,8 @@ import chevronDownIcon from '../../../assets/auth/chevron-down.svg';
 import eyeIcon from '../../../assets/auth/eye.svg';
 import { formatPhLocal, formatPhMobile } from '../validation';
 import uploadIcon from '../../../assets/auth/upload.svg';
-import { DISABILITY_TYPES } from '../../../data/demographics';
-import { AGE_GROUP_LABELS, ageGroupOf } from '../household';
+import { autoCategoryLabel } from '../age';
+import { DISABILITY_TYPES } from '../disability';
 
 /** Input box of the Auth/Field component (Figma 259:2344): standard 46px control, 14px side padding, 8px radius. */
 const BOX =
@@ -369,7 +369,8 @@ export function IdUpload({ title, hint = 'JPG or PNG, up to 5 MB', file, onChang
   );
 }
 
-export type VulnerableSector = 'child' | 'senior' | 'pwd' | 'pregnant';
+/** Only what can't be told from a birthday is ticked. Child and Senior follow from the birthday. */
+export type VulnerableSector = 'pwd' | 'pregnant';
 
 /** Sectors ticked by hand. Child and Senior citizen are worked out from the birthday (see AgeGroupBadge). */
 const SECTORS: readonly { id: VulnerableSector; label: string }[] = [
@@ -377,30 +378,58 @@ const SECTORS: readonly { id: VulnerableSector; label: string }[] = [
   { id: 'pregnant', label: 'Pregnant' },
 ];
 
+/** Note under a birthday field saying which group the age puts the person in (nothing for ages 18 to 59). */
+export function AutoCategoryNote({ birthday }: { birthday: string }) {
+  const label = autoCategoryLabel(birthday);
+  if (!label) return null;
+  return <p className="type-caption text-auth-muted">Automatically categorized as {label}.</p>;
+}
+
+/** Disability type dropdown, plus a text box when "Other" is chosen. Shown only to someone who ticked PWD. */
+export function DisabilityFields({
+  type,
+  other,
+  onType,
+  onOther,
+  errors = {},
+}: {
+  type: string;
+  other: string;
+  onType: (value: string) => void;
+  onOther: (value: string) => void;
+  errors?: { disabilityType?: string; disabilityOther?: string };
+}) {
+  return (
+    <div className="flex w-full flex-col gap-form-row">
+      <SelectInput
+        label="Type of disability"
+        placeholder="Select the type of disability"
+        options={DISABILITY_TYPES}
+        value={type}
+        onChange={onType}
+        error={errors.disabilityType}
+      />
+      {type === 'OTHER' && (
+        <TextInput label="Describe the disability" placeholder="e.g. Autism spectrum" value={other} onChange={onOther} error={errors.disabilityOther} />
+      )}
+    </div>
+  );
+}
+
 /**
- * Auth/Vulnerable sectors: the age group worked out from the birthday (Child, Adult or Senior citizen),
- * then PWD and Pregnant to tick. Ticking PWD asks for the type of disability, from the categories the
- * Demographics panel counts as PWD.
+ * Auth/Vulnerable sectors: PWD and Pregnant to tick. Child and Senior are not options: they come from the
+ * birthday (see AutoCategoryNote). Ticking PWD asks for the type of disability (DisabilityFields).
  */
 export function VulnerableSectors({
   value,
   onChange,
-  birthday,
-  disabilityType,
-  onDisabilityTypeChange,
-  disabilityError,
 }: {
   value: readonly VulnerableSector[];
   onChange: (value: VulnerableSector[]) => void;
-  birthday: string;
-  disabilityType: string;
-  onDisabilityTypeChange: (value: string) => void;
-  disabilityError?: string;
 }) {
   const labelId = useId();
   const toggle = (id: VulnerableSector, on: boolean) =>
     onChange(on ? [...value, id] : value.filter((sector) => sector !== id));
-  const group = ageGroupOf(birthday);
 
   return (
     <div role="group" aria-labelledby={labelId} className="flex w-full flex-col gap-2.5">
@@ -408,41 +437,21 @@ export function VulnerableSectors({
         <span id={labelId} className="type-label">
           Vulnerable sector
         </span>
-        <span className="type-caption text-auth-muted">Check all that apply. Your age group is set from the birthday.</span>
+        <span className="type-caption text-auth-muted">Check all that apply</span>
       </div>
-      <p className="flex flex-wrap items-center gap-2 type-caption text-auth-muted" aria-live="polite">
-        <span className="type-label text-ink">Age group:</span>
-        {group ? (
-          <span className="rounded-full border border-auth-line bg-auth-tabs px-2.5 py-0.5 type-label text-navy">
-            {AGE_GROUP_LABELS[group]}
-          </span>
-        ) : (
-          <span>Enter the birthday to see it.</span>
-        )}
-      </p>
       <div className="flex flex-wrap gap-x-3 gap-y-2.5">
         {SECTORS.map((sector) => (
           <AuthCheckbox
             key={sector.id}
             checked={value.includes(sector.id)}
             onChange={(on) => toggle(sector.id, on)}
-            className="w-60 items-center"
+            className="w-45 items-center"
             textClassName="type-label"
           >
             {sector.label}
           </AuthCheckbox>
         ))}
       </div>
-      {value.includes('pwd') && (
-        <SelectInput
-          label="Type of disability"
-          placeholder="Select the type of disability"
-          options={DISABILITY_TYPES}
-          value={disabilityType}
-          onChange={onDisabilityTypeChange}
-          error={disabilityError}
-        />
-      )}
     </div>
   );
 }
@@ -463,7 +472,7 @@ export function PrimaryButton({ children }: { children: ReactNode }) {
   return (
     <button
       type="submit"
-      className="flex h-control w-full cursor-pointer items-center justify-center rounded-lg bg-navy type-button text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+      className="flex h-control w-full cursor-pointer items-center justify-center rounded-lg bg-navy type-button text-white max-md:m-btn max-md:h-auto transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
     >
       {children}
     </button>

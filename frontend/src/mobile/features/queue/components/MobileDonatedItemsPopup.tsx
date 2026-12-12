@@ -19,7 +19,7 @@ export function MobileDonatedItemsPopup({ sponsor, onClose }: MobileDonatedItems
             </div>
             <section className="w-88 overflow-hidden rounded-[26px] border border-donated-border bg-donated-panel pb-6.5">
               <div className="flex h-19.5 items-center justify-between border-b border-donated-border pr-4.25 pl-5.25">
-                <h2 id="mobile-donated-title" className="font-sans text-mobile-small font-bold text-black">
+                <h2 id="mobile-donated-title" className="text-black m-type-card-title">
                   DONATED RELIEF ITEMS
                 </h2>
                 <span className="flex h-6.5 w-27.5 items-center justify-center rounded-full border border-donated-badge-border bg-white text-mobile-small font-bold text-donated-badge-ink">
@@ -41,7 +41,7 @@ export function MobileDonatedItemsPopup({ sponsor, onClose }: MobileDonatedItems
             <button
               type="button"
               onClick={close}
-              className="mt-5 mr-3.75 flex h-10.5 w-28 cursor-pointer items-center justify-center self-end rounded-xl bg-primary font-sans text-mobile-lead font-bold text-white transition hover:bg-navy"
+              className="m-btn mt-5 mr-3.75 cursor-pointer self-end bg-primary text-white transition hover:bg-navy"
             >
               Close
             </button>

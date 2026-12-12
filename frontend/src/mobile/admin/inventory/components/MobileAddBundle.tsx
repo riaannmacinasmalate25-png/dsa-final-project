@@ -284,7 +284,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
           type="button"
           onClick={requestClose}
           aria-label="Close"
-          className="absolute top-6 right-4 flex size-11 cursor-pointer items-center justify-center rounded-card border border-mobile-tab-border bg-white hover:bg-inv-page"
+          className="m-btn-icon-lg absolute top-6 right-4 cursor-pointer border border-mobile-tab-border bg-white hover:bg-inv-page"
         >
           <img src={closeIcon} alt="" className="size-3" />
         </button>
@@ -295,7 +295,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
             <button
               type="button"
               onClick={requestClose}
-              className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-card border border-mobile-tab-border bg-white text-inv-base font-semibold text-inv-ink hover:bg-inv-page"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-mobile-tab-border bg-white text-inv-ink hover:bg-inv-page"
             >
               Cancel
             </button>
@@ -304,7 +304,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
               type="button"
               disabled={saving}
               onClick={handleArchive}
-              className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-card border border-red-300 bg-white text-inv-base font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
               {saving ? '...' : 'Archive'}
             </button>
@@ -313,7 +313,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
             type="button"
             disabled={saving}
             onClick={handleSubmit}
-            className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-card bg-navy text-inv-base font-semibold text-white hover:brightness-125 disabled:opacity-50"
+            className="m-btn min-w-0 flex-1 basis-0 cursor-pointer bg-navy text-white hover:brightness-125 disabled:opacity-50"
           >
             {saving ? 'Saving...' : bundle ? 'Save Changes' : `Add ${quantity} ${quantity === 1 ? 'bundle' : 'bundles'}`}
           </button>
@@ -322,7 +322,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
     >
       <header className="flex flex-col gap-1 pr-14">
         <p className="text-inv-2xs font-bold tracking-[1.05px] text-mobile-tab-text">BUNDLE RECORDS</p>
-        <h2 id={TITLE_ID} className="text-inv-title font-bold tracking-[-0.7px] text-inv-ink">
+        <h2 id={TITLE_ID} className="text-inv-ink m-type-page-title">
           {bundle ? 'Edit bundle' : 'Add bundle'}
         </h2>
       </header>
@@ -383,7 +383,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
       <section aria-labelledby="catalog-title" className="flex flex-col gap-2">
         <div className="flex flex-col gap-1">
           <p className="text-inv-2xs font-bold tracking-[1.05px] text-mobile-tab-text">INVENTORY</p>
-          <h3 id="catalog-title" className="text-xl leading-6 font-bold text-inv-ink">
+          <h3 id="catalog-title" className="text-inv-ink m-type-card-title">
             Item catalog
           </h3>
           <p className="text-inv-sm text-mobile-tab-text">Select multiple items. Set quantities per bundle.</p>
@@ -446,7 +446,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
       </section>
 
       <section aria-labelledby="contents-title" className="flex flex-col gap-2 rounded-[14px] border border-mobile-tab-border bg-white p-3.5">
-        <h3 id="contents-title" className="text-inv-heading font-bold text-inv-ink">
+        <h3 id="contents-title" className="text-inv-ink m-type-card-title">
           Bundle contents
         </h3>
         <p className="text-inv-xs text-mobile-tab-text">Checked items are included. Quantities are per bundle.</p>
@@ -462,7 +462,7 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
                   type="button"
                   onClick={() => toggleItem(item.backendId)}
                   aria-label={`Remove ${item.name}`}
-                  className="ml-1 flex size-6 cursor-pointer items-center justify-center rounded-full text-sm font-bold text-mobile-tab-text hover:bg-red-50 hover:text-red-700"
+                  className="m-btn-icon ml-1 cursor-pointer text-mobile-tab-text hover:bg-red-50 hover:text-red-700"
                 >
                   ×
                 </button>

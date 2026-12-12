@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { useHazardZones } from '../../lib/hazardZones';
 import { PageHeader } from '../../components/PageHeader';
+import { useHazardZones } from '../../lib/hazardZones';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
 import { DefaultHazardMapsModal } from './components/DefaultHazardMapsModal';
 import { EvacuationCenterList } from './components/EvacuationCenterList';
 import { EvacuationMap } from './components/EvacuationMap';
+import { DEFAULT_EVAC_LAYERS, type EvacLayerKey, type EvacLayerVisibility } from './components/EvacMapLayersControl';
 import { useEvacuationRouting } from './useEvacuationRouting';
 
 /**
@@ -19,14 +20,16 @@ export function EvacuationPage() {
   const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo;
   const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
   const hazardZones = useHazardZones();
-  const [showHazards, setShowHazards] = useState(true);
+  const [layers, setLayers] = useState<EvacLayerVisibility>(DEFAULT_EVAC_LAYERS);
   const [officialMapsOpen, setOfficialMapsOpen] = useState(false);
+
+  const toggleLayer = (key: EvacLayerKey) => setLayers((curr) => ({ ...curr, [key]: !curr[key] }));
 
   return (
     <>
       <PageHeader
         title="EVACUATION PLANS"
-        subtitle="Evacuation centers, capacity, and planning zones for Barangay 1, Bacacay — find the nearest safe shelter."
+        subtitle="Evacuation centers, perimeters, capacity, and hazard layers for Barangay 1, Bacacay."
       />
       <div className={`relative flex gap-section page-gutter pb-canvas-bottom ${returnTo ? 'pt-17' : 'pt-canvas-top'}`}>
         {returnTo && (
@@ -46,8 +49,8 @@ export function EvacuationPage() {
           onPickLocation={setUserLocation}
           onLocate={locate}
           hazardZones={hazardZones}
-          showHazards={showHazards}
-          onToggleHazards={() => setShowHazards((v) => !v)}
+          layers={layers}
+          onToggleLayer={toggleLayer}
           onOpenOfficialMaps={() => setOfficialMapsOpen(true)}
         />
         <div className="flex h-evac-h w-evac-side shrink-0 flex-col gap-5">

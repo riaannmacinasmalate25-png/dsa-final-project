@@ -28,8 +28,8 @@ const MOBILE_NOTE: Record<OverviewStat['key'], string> = {
   'stock-units': 'text-inv-link',
 };
 
-/** Inventory - Dashboard on mobile, wired to Spring Boot API. */
-export function MobileInventoryDashboardPage() {
+/** Inventory - Dashboard on mobile, wired to Spring Boot API. The Mayor view greets the Mayor. */
+export function MobileInventoryDashboardPage({ greetName = 'Admin' }: { greetName?: string }) {
   const [stats, setStats] = useState<OverviewStat[]>([
     {
       key: 'total',
@@ -113,7 +113,7 @@ export function MobileInventoryDashboardPage() {
 
   return (
     <>
-      <MobileScreenHeading eyebrow="OVERVIEW" title="Good day, Admin!" subtitle="Status of relief supplies" />
+      <MobileScreenHeading eyebrow="OVERVIEW" title={`Good day, ${greetName}!`} subtitle="Status of relief supplies" />
       {error && (
         <div className="rounded-[12px] border border-red-300 bg-red-50 px-3 py-2 text-inv-xs font-medium text-red-700">
           Could not load the latest numbers: {error}
@@ -124,7 +124,7 @@ export function MobileInventoryDashboardPage() {
           <li key={stat.key} className="flex flex-col gap-1.25 rounded-[14px] border border-mobile-tab-border bg-white p-2.5">
             <p className="text-inv-xs font-semibold text-mobile-tab-text">{stat.label}</p>
             <p className="flex items-center gap-0.5">
-              <span className="flex-1 text-inv-stat font-bold tracking-[-0.7px] text-inv-ink tabular-nums">{stat.value ?? '…'}</span>
+              <span className="flex-1 text-inv-ink tabular-nums m-type-kpi-value">{stat.value ?? '…'}</span>
               <img src={stat.illustration} alt="" className="h-7.5 w-8.5 object-contain" />
             </p>
             <p className={`text-inv-2xs font-semibold ${MOBILE_NOTE[stat.key]}`}>
@@ -137,7 +137,7 @@ export function MobileInventoryDashboardPage() {
       <MobileStockCard categories={stockShares} />
       <section aria-labelledby="inv-live-title" className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.75">
-          <h2 id="inv-live-title" className="text-inv-heading font-bold text-inv-ink">
+          <h2 id="inv-live-title" className="text-inv-ink m-type-card-title">
             Live activity
           </h2>
           <p className="text-inv-xs text-mobile-tab-text">Urgent Alerts &amp; Recent Stock Logs</p>

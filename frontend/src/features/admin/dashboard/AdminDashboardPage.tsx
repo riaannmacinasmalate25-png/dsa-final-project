@@ -10,6 +10,7 @@ import { DemographicsModal } from '../../dashboard/components/demographics/Demog
 import { WeatherDetailsModal } from '../../dashboard/components/weather/WeatherDetailsModal';
 import { useQueueStatus } from '../../queue/useQueue';
 import { ADMIN_ROUTES, dashboardOverlayPath } from '../../../routes';
+import { ActionLogPanel } from './components/ActionLogPanel';
 import { AdminIncidentsPanel } from './components/AdminIncidentsPanel';
 import { InventoryStatCard } from './components/InventoryStatCard';
 import { StockDistributionPanel } from './components/StockDistributionPanel';
@@ -56,6 +57,7 @@ export function AdminDashboardPage() {
           <AdminIncidentsPanel />
           <StockDistributionPanel />
         </div>
+        <ActionLogPanel />
       </div>
       {duringTyphoon && <WeatherDetailsModal onExit={exitToDashboard} />}
       {demographicsOpen && <DemographicsModal onExit={exitToDashboard} editable />}

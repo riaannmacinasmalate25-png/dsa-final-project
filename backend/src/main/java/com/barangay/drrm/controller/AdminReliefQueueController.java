@@ -43,6 +43,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import com.barangay.drrm.util.FieldRules;
 import java.util.Map;
 
 /**
@@ -257,6 +258,8 @@ public class AdminReliefQueueController {
             errors.put("location", "Location is required.");
         } else if (location.length() > 120) {
             errors.put("location", "Location must be 120 characters or fewer.");
+        } else {
+            try { FieldRules.address("Location", location, true, 120); } catch (org.springframework.web.server.ResponseStatusException e) { errors.put("location", e.getReason()); }
         }
 
         Integer capacity = body.capacity();
@@ -428,8 +431,8 @@ public class AdminReliefQueueController {
 
         ReliefBatch batch = batchMap.get(r.batchOrFirst());
         // Looked up once per bundle, not once per household.
-        ReliefBundleService.PackageView pack = batch == null || batch.getBundleId() == null
-                ? null : packs.computeIfAbsent(batch.getBundleId(), bundles::describe);
+        Long packId = bundles.bundleIdFor(r, batch, null);
+        ReliefBundleService.PackageView pack = packId == null ? null : packs.computeIfAbsent(packId, bundles::describe);
 
         return new RequestRow(
                 r.getId(), r.getDisplayReference(), ReliefBatchService.toNameCase(r.getRepresentativeName()),

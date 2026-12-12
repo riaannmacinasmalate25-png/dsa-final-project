@@ -6,7 +6,7 @@ import { displayName, initials, type Profile } from '../auth/session';
 import { RouteBaseContext } from '../../lib/routeBase';
 import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES } from '../../routes';
 
-const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-full type-button transition-colors';
+const TAB = 'flex h-control-compact min-w-0 flex-1 items-center max-md:px-2 justify-center rounded-full type-button transition-colors';
 
 /**
  * Frame shared by Edit Profile and Account Settings: the page header band, then the Sign In
@@ -37,9 +37,9 @@ export function AccountShell({
           <div className="absolute inset-0 bg-navy/80" />
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-auth-fade/0 to-auth-fade/85" />
         </div>
-        <div className="flex justify-center p-auth">
-          <div className="flex w-full max-w-200 flex-col gap-form-row rounded-2xl bg-white p-auth shadow-raised">
-            <div className="flex items-center gap-4 border-b border-auth-line pb-form-row">
+        <div className="flex justify-center p-auth max-md:px-4 max-md:py-5">
+          <div className="flex w-full max-w-200 min-w-0 flex-col gap-form-row rounded-2xl bg-white p-auth shadow-raised max-md:px-4 max-md:py-5">
+            <div className="flex flex-wrap items-center gap-4 border-b border-auth-line pb-form-row max-md:gap-3">
               <span
                 aria-hidden
                 className="flex size-16 shrink-0 items-center justify-center rounded-full bg-navy font-heading text-2xl font-bold text-white"
@@ -47,10 +47,10 @@ export function AccountShell({
                 {initials(user)}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="truncate font-heading text-xl leading-tight font-bold text-heading">{name}</p>
+                <p className="truncate font-heading text-xl leading-tight font-bold text-heading max-md:m-type-card-title">{name}</p>
                 {name !== user.email && <p className="truncate type-subtitle text-auth-muted">{user.email}</p>}
               </div>
-              <span className="shrink-0 rounded-full border border-auth-line bg-auth-tabs px-3.5 py-1.5 type-eyebrow text-navy">
+              <span className="shrink-0 rounded-full border border-auth-line bg-auth-tabs px-3.5 py-1.5 type-eyebrow text-navy max-md:max-w-full max-md:truncate">
                 BARANGAY 1, BACACAY DRRMO OFFICIAL PORTAL
               </span>
             </div>
@@ -99,7 +99,7 @@ export function SecondaryButton({ children, onClick, disabled }: { children: Rea
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-control w-full cursor-pointer items-center justify-center rounded-lg border border-auth-input bg-white type-button text-ink transition-colors hover:bg-auth-tabs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex h-control w-full cursor-pointer items-center justify-center rounded-lg max-md:m-btn max-md:h-auto border border-auth-input bg-white type-button text-ink transition-colors hover:bg-auth-tabs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
     >
       {children}
     </button>

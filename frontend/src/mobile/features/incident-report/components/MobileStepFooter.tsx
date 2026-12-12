@@ -9,7 +9,7 @@ interface MobileStepFooterProps {
 }
 
 const SIZE =
-  'h-mobile-step-button-h w-mobile-step-button rounded-mobile-step-button border border-navy/40 text-base font-bold shadow-raised';
+  'm-btn min-w-28 rounded-(--m-btn-radius)! border border-navy/40 shadow-raised';
 
 /** Back + Continue row at the bottom of each step card. */
 export function MobileStepFooter({

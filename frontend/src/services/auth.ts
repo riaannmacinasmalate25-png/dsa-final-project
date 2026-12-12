@@ -58,6 +58,9 @@ export interface FamilyMemberDto {
   age: number | null;
   category: VulnerabilityCategory;
   categories?: VulnerabilityCategory[];
+  sex?: string | null;
+  disabilityType?: string | null;
+  disabilityOther?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -70,6 +73,9 @@ export interface FamilyMemberInput {
   birthday?: string | null;
   category: VulnerabilityCategory;
   categories?: VulnerabilityCategory[];
+  sex?: string;
+  disabilityType?: string;
+  disabilityOther?: string;
 }
 
 export interface HouseholdSummaryDto {
@@ -106,6 +112,10 @@ export interface UserProfileDto {
   role: UserRole;
   familyMembers: FamilyMemberDto[];
   householdSummary: HouseholdSummaryDto;
+  sex?: string | null;
+  disabilityType?: string | null;
+  disabilityOther?: string | null;
+  active?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -130,6 +140,9 @@ export interface RegisterPayload {
   primaryCategory: VulnerabilityCategory;
   categories?: VulnerabilityCategory[];
   familyMembers?: FamilyMemberInput[];
+  sex?: string;
+  disabilityType?: string;
+  disabilityOther?: string;
 }
 
 export interface LoginPayload {
@@ -148,6 +161,9 @@ export interface ProfileUpdatePayload {
   contactNumber: string;
   primaryCategory: VulnerabilityCategory;
   categories?: VulnerabilityCategory[];
+  sex?: string;
+  disabilityType?: string;
+  disabilityOther?: string;
 }
 
 export interface ChangePasswordPayload {

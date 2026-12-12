@@ -1,4 +1,5 @@
 import searchIcon from '../../../../assets/admin/incident-report/search.svg';
+import { searchText } from '../../../../lib/fieldRules';
 import {
   DATE_FILTERS,
   PRIORITY_FILTERS,
@@ -32,7 +33,7 @@ export function ReportFilterBar({ filters, onChange }: ReportFilterBarProps) {
         <input
           type="search"
           value={filters.search}
-          onChange={(event) => set('search', event.target.value)}
+          onChange={(event) => set('search', searchText.format(event.target.value))}
           placeholder="Search Ticket ID or Purok"
           aria-label="Search Ticket ID or Purok"
           className="h-full min-w-0 flex-1 bg-transparent pr-2 text-subtitle text-ink-soft outline-none placeholder:text-input-placeholder"

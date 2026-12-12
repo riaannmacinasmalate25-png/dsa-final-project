@@ -14,6 +14,7 @@ import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
 import com.barangay.drrm.util.NameFormatter;
+import com.barangay.drrm.util.FieldRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +60,8 @@ public class BundleService {
     }
 
     public Bundle createBundle(BundleCreateRequest request) {
+        FieldRules.thingName("Bundle name", request.getName(), true, 120);
+        FieldRules.freeText("Description", request.getDescription(), false, 200);
         if (request.getName() == null || request.getName().isBlank()) {
             throw new IllegalArgumentException("Bundle name cannot be empty");
         }
@@ -253,6 +256,8 @@ public class BundleService {
     }
 
     public Bundle updateBundle(Long id, BundleCreateRequest request) {
+        FieldRules.thingName("Bundle name", request.getName(), false, 120);
+        FieldRules.freeText("Description", request.getDescription(), false, 200);
         Bundle bundle = bundleRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
 

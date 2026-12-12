@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DistributionShare } from '../../data/admin/inventory';
 import { itemGroupOf } from '../../data/admin/inventory';
+import { formatDate } from '../../lib/dates';
 import {
   SAMPLE_ACTIVITY,
   SAMPLE_BUNDLES,
@@ -36,7 +37,7 @@ export function activityTime(value: string | Date | undefined): string {
   const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000);
   if (days === 0) return `Today, ${time}`;
   if (days === 1) return `Yesterday, ${time}`;
-  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${time}`;
+  return `${formatDate(date)}, ${time}`;
 }
 
 /**

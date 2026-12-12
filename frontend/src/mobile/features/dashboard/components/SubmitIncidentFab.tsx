@@ -11,7 +11,7 @@ export function SubmitIncidentFab() {
     <button
       type="button"
       onClick={handleClick}
-      className="fixed right-4 bottom-4 z-30 flex h-mobile-fab cursor-pointer items-center rounded-mobile-fab bg-navy px-5 text-sm font-bold text-white shadow-mobile-fab hover:brightness-125"
+      className="fixed right-4 bottom-4 z-30 flex h-mobile-fab cursor-pointer items-center rounded-mobile-fab bg-navy px-5 m-type-button text-white shadow-mobile-fab hover:brightness-125"
     >
       Submit an Incident Report
     </button>

@@ -53,6 +53,40 @@ public class FamilyMember {
     @Column(name = "age")
     private Integer age;
 
+    /** "MALE" or "FEMALE". */
+    @Column(name = "sex", length = 10)
+    private String sex;
+
+    @Column(name = "disability_type", length = 30)
+    private String disabilityType;
+
+    @Column(name = "disability_other", length = 120)
+    private String disabilityOther;
+
+    public String getSex() {
+        return sex;
+    }
+
+    public void setSex(String sex) {
+        this.sex = sex;
+    }
+
+    public String getDisabilityType() {
+        return disabilityType;
+    }
+
+    public void setDisabilityType(String disabilityType) {
+        this.disabilityType = disabilityType;
+    }
+
+    public String getDisabilityOther() {
+        return disabilityOther;
+    }
+
+    public void setDisabilityOther(String disabilityOther) {
+        this.disabilityOther = disabilityOther;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 20)
     private VulnerabilityCategory category = VulnerabilityCategory.REGULAR;

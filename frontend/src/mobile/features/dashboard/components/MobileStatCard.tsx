@@ -18,7 +18,7 @@ export function MobileStatCard({ stat, to }: MobileStatCardProps) {
       <img src={look.icon} alt="" className="size-8 shrink-0 object-contain" />
       <span className="flex min-w-0 flex-col font-bold">
         <span className="text-mobile-stat-label">{stat.label}</span>
-        <span className="text-mobile-stat-value tabular-nums">{stat.value.toLocaleString('en-US')}</span>
+        <span className="tabular-nums m-type-kpi-value">{stat.value.toLocaleString('en-US')}</span>
       </span>
     </Link>
   );

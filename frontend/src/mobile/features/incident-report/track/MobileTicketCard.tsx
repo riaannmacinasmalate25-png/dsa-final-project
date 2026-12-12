@@ -3,6 +3,7 @@ import mediumIcon from '../../../../assets/incident-report/alert-ticket-medium.s
 import highIcon from '../../../../assets/incident-report/alert-ticket-high.svg';
 import lowIcon from '../../../../assets/incident-report/alert-low.svg';
 import { useState, type ReactNode } from 'react';
+import { formatDateTime } from '../../../../lib/dates';
 import { addIncidentFollowUp, buildApiAssetUrl } from '../../../../services/api';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../../../types/dashboard';
 
@@ -32,12 +33,7 @@ const LONG_PLACE = 12;
 function formatTimelineDate(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatDateTime(parsed);
 }
 
 function Detail({ label, value, valueClass, subtext }: { label: string; value: string; valueClass: string; subtext?: string }) {
@@ -85,16 +81,13 @@ export function MobileTicketCategory({ label, width = 'w-mobile-ticket-chip shri
   );
 }
 
-interface MobileTicketCardProps {
+interface MobileTicketExtrasProps {
   ticket: IncidentTicket;
   onUpdated?: () => void;
-  /** Shown under the details, such as the admin View Report button. */
-  action?: ReactNode;
 }
 
-/** Ticket summary on mobile Track Status with timeline, follow-up, evidence, or admin View Report action. */
-export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCardProps) {
-  const longPlace = ticket.location.length > LONG_PLACE;
+/** Timeline, follow-up and evidence links under a public mobile ticket. */
+export function MobileTicketExtras({ ticket, onUpdated }: MobileTicketExtrasProps) {
   const [expanded, setExpanded] = useState(false);
   const [followUpOpen, setFollowUpOpen] = useState(false);
   const [followUpMessage, setFollowUpMessage] = useState('');
@@ -121,6 +114,100 @@ export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCard
     }
   };
 
+  return (
+    <>
+      <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ticket-rule pt-3 px-0.5">
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="m-btn-compact cursor-pointer border border-outline bg-white text-navy"
+        >
+          {expanded ? 'Hide Timeline' : `Timeline (${timeline.length})`}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setExpanded(true);
+            setFollowUpOpen((prev) => !prev);
+          }}
+          className="m-btn-compact cursor-pointer bg-primary text-white"
+        >
+          Follow-up
+        </button>
+        {evidence.map((item) => (
+          <a
+            key={item.attachmentId}
+            href={buildApiAssetUrl(item.downloadUrl)}
+            target="_blank"
+            rel="noreferrer"
+            className="m-btn-compact border border-outline bg-white text-primary hover:underline"
+          >
+            {item.fileName}
+          </a>
+        ))}
+      </div>
+
+      {followUpError && (
+        <p role="alert" className="mt-2 px-0.5 text-xs font-semibold text-exit">
+          {followUpError}
+        </p>
+      )}
+
+      {followUpOpen && (
+        <div className="mt-2.5 flex gap-2 px-0.5">
+          <input
+            type="text"
+            value={followUpMessage}
+            onChange={(event) => setFollowUpMessage(event.target.value)}
+            placeholder="Add follow-up update..."
+            className="h-9 min-w-0 flex-1 rounded-search border border-outline bg-white px-3 text-xs text-navy outline-none focus:border-primary"
+          />
+          <button
+            type="button"
+            onClick={() => void handleFollowUpSubmit()}
+            disabled={submittingFollowUp || !followUpMessage.trim()}
+            className="m-btn-compact cursor-pointer bg-navy text-white disabled:opacity-50"
+          >
+            {submittingFollowUp ? '...' : 'Send'}
+          </button>
+        </div>
+      )}
+
+      {expanded && (
+        <div className="mt-3 rounded-card border border-ticket-rule bg-white/80 p-3">
+          {timeline.length === 0 ? (
+            <p className="text-xs text-placeholder">No timeline updates recorded yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {timeline.map((entry, idx) => (
+                <li key={`${entry.createdAt}-${idx}`} className="border-b border-ticket-rule/50 pb-1.5 last:border-b-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-2xs font-extrabold uppercase text-primary">
+                      {entry.status} • {entry.eventType.replace(/_/g, ' ')}
+                    </span>
+                    <span className="text-2xs text-placeholder">{formatTimelineDate(entry.createdAt)}</span>
+                  </div>
+                  <p className="text-xs font-medium text-navy">{entry.note}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+interface MobileTicketCardProps {
+  ticket: IncidentTicket;
+  onUpdated?: () => void;
+  /** Shown under the details, such as the admin View Report button. */
+  action?: ReactNode;
+}
+
+/** Ticket summary on mobile Track Status with timeline, follow-up, evidence, or admin View Report action. */
+export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCardProps) {
+  const longPlace = ticket.location.length > LONG_PLACE;
   return (
     <article
       aria-labelledby={`mobile-ticket-${ticket.id}`}
@@ -154,87 +241,7 @@ export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCard
         <Detail label="Dispatch Update" value={ticket.dispatchUpdate} valueClass="font-semibold text-primary" />
       </div>
 
-      {!action && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ticket-rule pt-3 px-0.5">
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            className="cursor-pointer rounded-pill border border-outline bg-white px-3 py-1 text-xs font-bold text-navy"
-          >
-            {expanded ? 'Hide Timeline' : `Timeline (${timeline.length})`}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setExpanded(true);
-              setFollowUpOpen((prev) => !prev);
-            }}
-            className="cursor-pointer rounded-pill bg-primary px-3 py-1 text-xs font-bold text-white"
-          >
-            Follow-up
-          </button>
-          {evidence.map((item) => (
-            <a
-              key={item.attachmentId}
-              href={buildApiAssetUrl(item.downloadUrl)}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-card border border-outline bg-white px-2.5 py-1 text-xs font-semibold text-primary hover:underline"
-            >
-              {item.fileName}
-            </a>
-          ))}
-        </div>
-      )}
-
-      {followUpError && (
-        <p role="alert" className="mt-2 px-0.5 text-xs font-semibold text-exit">
-          {followUpError}
-        </p>
-      )}
-
-      {followUpOpen && (
-        <div className="mt-2.5 flex gap-2 px-0.5">
-          <input
-            type="text"
-            value={followUpMessage}
-            onChange={(event) => setFollowUpMessage(event.target.value)}
-            placeholder="Add follow-up update..."
-            className="h-9 min-w-0 flex-1 rounded-search border border-outline bg-white px-3 text-xs text-navy outline-none focus:border-primary"
-          />
-          <button
-            type="button"
-            onClick={() => void handleFollowUpSubmit()}
-            disabled={submittingFollowUp || !followUpMessage.trim()}
-            className="cursor-pointer rounded-search bg-navy px-3 text-xs font-bold text-white disabled:opacity-50"
-          >
-            {submittingFollowUp ? '...' : 'Send'}
-          </button>
-        </div>
-      )}
-
-      {expanded && (
-        <div className="mt-3 rounded-card border border-ticket-rule bg-white/80 p-3">
-          {timeline.length === 0 ? (
-            <p className="text-xs text-placeholder">No timeline updates recorded yet.</p>
-          ) : (
-            <ul className="space-y-2">
-              {timeline.map((entry, idx) => (
-                <li key={`${entry.createdAt}-${idx}`} className="border-b border-ticket-rule/50 pb-1.5 last:border-b-0 last:pb-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-2xs font-extrabold uppercase text-primary">
-                      {entry.status} • {entry.eventType.replace(/_/g, ' ')}
-                    </span>
-                    <span className="text-2xs text-placeholder">{formatTimelineDate(entry.createdAt)}</span>
-                  </div>
-                  <p className="text-xs font-medium text-navy">{entry.note}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
+      {!action && <MobileTicketExtras ticket={ticket} onUpdated={onUpdated} />}
       {action && <div className="mt-4 px-2.5">{action}</div>}
     </article>
   );

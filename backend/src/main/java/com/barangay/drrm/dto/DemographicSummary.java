@@ -13,6 +13,7 @@ public record DemographicSummary(
         int pwdCount,
         int infantsToddlers,
         int pregnantWomen,
-        OffsetDateTime asOf
+        OffsetDateTime asOf,
+        java.util.Map<String, Integer> disabilityBreakdown
 ) {
 }

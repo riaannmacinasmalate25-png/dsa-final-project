@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { addressText, formatNumberInput, numberError, settle, thingName } from '../../../../lib/fieldRules';
 import { EVACUATION_MAP_CENTER } from '../../../../data/evacuation';
 import { addEvacuationCenter } from '../../../../lib/evacuationCenters';
 import type { Amenity, LatLng } from '../../../../types/dashboard';
@@ -44,14 +45,20 @@ export function AddEvacuationCenterForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError('Enter an evacuation center name.');
+    const problem =
+      thingName('Center name').error(name, { required: true }) ??
+      addressText('Address').error(address, { max: 200 }) ??
+      addressText('Coverage area').error(coverageArea, { max: 200 }) ??
+      numberError('Capacity', capacity, { required: true, min: 1, max: 100_000 }) ??
+      numberError('Evacuees', evacuees, { max: 100_000 });
+    if (problem) {
+      setError(problem);
       return;
     }
     const created = addEvacuationCenter({
-      name,
-      address,
-      coverageArea,
+      name: settle(name),
+      address: settle(address),
+      coverageArea: settle(coverageArea),
       capacity: parsedCapacity,
       evacuees: parsedEvacuees,
       isFull: isFull || parsedEvacuees >= parsedCapacity,
@@ -83,7 +90,7 @@ export function AddEvacuationCenterForm({
           type="text"
           value={name}
           onChange={(e) => {
-            setName(e.target.value);
+            setName(thingName().format(e.target.value));
             if (error) setError('');
           }}
           placeholder="e.g. San Roque Chapel"
@@ -97,7 +104,7 @@ export function AddEvacuationCenterForm({
           <input
             type="text"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            onChange={(e) => setAddress(addressText().format(e.target.value))}
             placeholder="e.g. Purok 3, Brgy. 1"
             className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs text-ink focus:border-primary focus:outline-none"
           />
@@ -107,7 +114,7 @@ export function AddEvacuationCenterForm({
           <input
             type="text"
             value={coverageArea}
-            onChange={(e) => setCoverageArea(e.target.value)}
+            onChange={(e) => setCoverageArea(addressText().format(e.target.value))}
             placeholder="e.g. Purok 3 Coastal"
             className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs text-ink focus:border-primary focus:outline-none"
           />
@@ -121,7 +128,7 @@ export function AddEvacuationCenterForm({
             type="number"
             min={0}
             value={evacuees}
-            onChange={(e) => setEvacuees(e.target.value)}
+            onChange={(e) => setEvacuees(formatNumberInput(e.target.value))}
             className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs font-bold text-ink tabular-nums focus:border-primary focus:outline-none"
           />
         </label>
@@ -131,7 +138,7 @@ export function AddEvacuationCenterForm({
             type="number"
             min={1}
             value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
+            onChange={(e) => setCapacity(formatNumberInput(e.target.value))}
             className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs font-bold text-ink tabular-nums focus:border-primary focus:outline-none"
           />
         </label>

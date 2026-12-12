@@ -36,7 +36,7 @@ export function MobileSubmittedPopup({ result, onDone }: MobileSubmittedPopupPro
         {(close) => (
           <div className="flex w-mobile-submitted-w flex-col items-center rounded-[22px] bg-white px-4.75 pt-6.5 pb-5 font-display shadow-raised">
             <img src={checkIcon} alt="" className="size-14" />
-            <h2 id="mobile-submitted-title" className="mt-4 text-mobile-record-popup-title leading-[normal] font-bold text-black">
+            <h2 id="mobile-submitted-title" className="mt-4 text-black m-type-page-title">
               Request Submitted!
             </h2>
             <p className="mt-2.5 w-56 text-center text-xs leading-tight text-popup-muted">
@@ -56,9 +56,7 @@ export function MobileSubmittedPopup({ result, onDone }: MobileSubmittedPopupPro
                 type="button"
                 onClick={copy}
                 aria-live="polite"
-                className={`flex h-11.5 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] text-xs font-bold transition ${
-                  copied ? 'bg-success/15 text-success-deep' : 'bg-panel-grey/72 text-navy hover:bg-panel-grey'
-                }`}
+                className={`m-btn cursor-pointer transition ${ copied ? 'bg-success/15 text-success-deep' : 'bg-panel-grey/72 text-navy hover:bg-panel-grey' }`}
               >
                 <img src={copied ? checkIcon : copyIcon} alt="" className="size-3.5" />
                 {copied ? 'Reference Copied!' : 'Copy Reference'}
@@ -66,7 +64,7 @@ export function MobileSubmittedPopup({ result, onDone }: MobileSubmittedPopupPro
               <button
                 type="button"
                 onClick={close}
-                className="flex h-11.5 cursor-pointer items-center justify-center rounded-[14px] bg-primary text-base font-bold text-white transition hover:bg-navy"
+                className="m-btn cursor-pointer bg-primary text-white transition hover:bg-navy"
               >
                 Done
               </button>

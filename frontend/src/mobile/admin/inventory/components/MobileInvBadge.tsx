@@ -18,7 +18,7 @@ interface MobileInvBadgeProps {
 /** Small status pill on mobile inventory cards (In Stock, Low Stock, Deployed, No Stock). */
 export function MobileInvBadge({ status, label }: MobileInvBadgeProps) {
   return (
-    <span className={`shrink-0 rounded-full px-2 py-1 text-inv-2xs font-semibold whitespace-nowrap ${LOOK[status]}`}>
+    <span className={`shrink-0 rounded-full px-2 py-1 whitespace-nowrap ${LOOK[status]} m-type-pill`}>
       {label ?? ITEM_STATUS_LABEL[status]}
     </span>
   );

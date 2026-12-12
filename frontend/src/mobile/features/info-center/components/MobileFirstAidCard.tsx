@@ -5,16 +5,16 @@ import { FIRST_AID_PROCEDURES } from '../../../../data/informationCenter';
 import { firstAidPath } from '../../../../routes';
 import { useWithBase } from '../../../../lib/routeBase';
 
-/** First Aid Procedures card (Figma firstaid/mobile 1661:14622). Each row opens its procedure popup. */
+/** First Aid Procedures card (Figma firstaid/mobile 2554:10873). Each row opens its procedure popup. */
 export function MobileFirstAidCard() {
   const withBase = useWithBase();
   return (
     <section aria-labelledby="mobile-first-aid-title" className="shrink-0 rounded-info bg-white pb-4 shadow-raised">
-      <header className="flex h-8.75 items-center gap-3 border-b border-ink/30 pl-2.5">
+      <header className="flex h-9.75 items-center gap-3 border-b border-ink pl-2.5">
         <img src={firstAidIcon} alt="" className="h-5 w-auto" />
         <h2
           id="mobile-first-aid-title"
-          className="font-display text-base leading-none font-extrabold tracking-heading text-navy uppercase"
+          className="text-navy font-body text-mobile-info-header font-extrabold tracking-mobile-info uppercase"
         >
           First Aid Procedures
         </h2>
@@ -29,7 +29,7 @@ export function MobileFirstAidCard() {
               <span className="flex w-8 shrink-0 justify-center">
                 <img src={procedure.icon} alt="" className="h-7 w-auto" />
               </span>
-              <span className="ml-4.5 flex-1 font-display text-xs leading-none font-extrabold tracking-heading text-white uppercase">
+              <span className="ml-4.5 flex-1 font-body text-xs leading-4.25 font-extrabold tracking-mobile-info text-white uppercase">
                 {procedure.label}
               </span>
               <img src={playIcon} alt="" className="h-4.5 w-auto" />

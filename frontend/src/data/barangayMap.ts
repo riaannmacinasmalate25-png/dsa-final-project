@@ -15,16 +15,28 @@ export const MAP_CENTER: LatLng = [13.2938, 123.7932];
 export const MAP_ZOOM = 15;
 
 export const MAP_LAYERS: readonly { key: MapLayerKey; label: string; dotClass: string }[] = [
-  { key: 'safe', label: 'Low-risk upland areas', dotClass: 'bg-zone-safe' },
-  { key: 'danger', label: 'Hazard zones (Flood / Lahar / Surge)', dotClass: 'bg-zone-danger' },
-  { key: 'evacuation', label: 'Evacuation centers', dotClass: 'bg-primary' },
+  { key: 'upland', label: 'Upland areas', dotClass: 'bg-zone-safe' },
+  { key: 'flood', label: 'Flood zones', dotClass: 'bg-primary' },
+  { key: 'lahar', label: 'Lahar zones', dotClass: 'bg-danger' },
+  { key: 'storm-surge', label: 'Storm surge zones', dotClass: 'bg-purple-600' },
+  { key: 'other-hazards', label: 'Other hazard zones', dotClass: 'bg-amber-500' },
+  { key: 'evacuation', label: 'Evacuation centers & perimeters', dotClass: 'bg-sky-600' },
 ];
+
+export const DEFAULT_MAP_LAYERS: Record<MapLayerKey, boolean> = {
+  upland: true,
+  flood: true,
+  lahar: true,
+  'storm-surge': true,
+  'other-hazards': true,
+  evacuation: true,
+};
 
 export const SAFE_ZONES: readonly MapZone[] = [
   {
     id: 'safe-1',
-    name: 'Purok 3 & BECS Inland Grounds',
-    description: 'Lower flood/lahar susceptibility area near Bacacay East Central School',
+    name: 'Upland areas (Purok 3 & BECS Grounds)',
+    description: 'Elevated inland terrain near Bacacay East Central School (check hazard layers for lahar or landslide risk)',
     polygon: [
       [13.2928, 123.7888],
       [13.2936, 123.7916],

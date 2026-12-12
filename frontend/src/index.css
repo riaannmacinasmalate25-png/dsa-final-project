@@ -612,6 +612,7 @@
   --shadow-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25);
   --shadow-inset-sm: inset 0 0.5px 2px 0 rgb(0 0 0 / 0.25);
   --shadow-inset: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
+  --shadow-mobile-info-inset: inset 0 4px 4px 0 rgb(0 0 0 / 0.25);
   --shadow-control: 2px 4px 4px 0 rgb(0 0 0 / 0.25);
   /* Mayor Dashboard pop-ups (Figma 297:3582). */
   --shadow-mayor-modal: 0 12px 40px 0 rgb(10 41 74 / 0.35);
@@ -861,6 +862,24 @@
   --radius-mobile-report: 24px;
   --radius-mobile-field: 19.5px;
   --radius-mobile-step-button: 14.6px;
+  /* Mobile incident report form controls (Figma Mobile 2604:17535, 2626:12056, 1399:7217, 2637:18602) */
+  --spacing-mobile-input: 51px;
+  --spacing-mobile-choice: 49px;
+  --spacing-mobile-custom-issue: 77px;
+  --spacing-mobile-notes: 182px;
+  --spacing-mobile-search: 48px;
+  --spacing-mobile-status-filter: 187px;
+  --spacing-mobile-status-filter-h: 44px;
+  --radius-mobile-input: 13px;
+  --radius-mobile-prompt: 18px;
+  --color-mobile-prompt-border: #c0c0c0;
+  --color-mobile-notes-border: #cdc9c9;
+  --text-mobile-page-title: 24px;
+  --text-mobile-page-title--line-height: 32px;
+  --text-mobile-input: 17px;
+  --text-mobile-input--line-height: 21px;
+  --text-mobile-criteria: 11px;
+  --text-mobile-criteria--line-height: 13px;
   --text-mobile-step-eyebrow: 19px;
   --text-mobile-step-eyebrow--line-height: 23px;
   --text-mobile-step-title: 21px;
@@ -885,8 +904,8 @@
   --text-mobile-hotline-note--line-height: 13px;
   --spacing-mobile-hotline: 86px;
   --spacing-mobile-siren: 33.5px;
-  --spacing-mobile-toggle: 79px;
-  --spacing-mobile-toggle-h: 18.5px;
+  --spacing-mobile-toggle: 89px;
+  --spacing-mobile-toggle-h: 23px;
   --radius-mobile-hotline: 17.6px;
   --text-mobile-hint: 12px;
   --text-mobile-hint--line-height: 15px;
@@ -968,8 +987,26 @@
   --spacing-mobile-facts: 180px;
   --spacing-mobile-aid-row: 46px;
   --spacing-mobile-aid-popup-w: 340px;
-  --spacing-mobile-aid-popup-h: 730px;
-  --spacing-mobile-aid-popup-top: 113px;
+  /* Popup: 675px tall, centred with 120px above and below on a 915px phone */
+  --spacing-mobile-aid-popup-h: min(675px, calc(100dvh - 240px));
+  --spacing-mobile-aid-step-image: 150px;
+  --spacing-mobile-facts-image-w: 258px;
+  --spacing-mobile-facts-image-h: 147px;
+  --spacing-mobile-guide-image-bottom: 164px;
+  --radius-mobile-guide-image: 25px;
+  /* Guide card: 715px on a 915px-tall phone, never under 480px */
+  --spacing-mobile-guide-card: max(480px, calc(100dvh - 200px));
+  --radius-mobile-info-pill: 25px;
+  /* Mobile Information Center text from Figma 2554:* (not shrunk by info-center-text) */
+  --text-mobile-info-guide: 20px;
+  --text-mobile-info-guide--line-height: 24px;
+  --text-mobile-info-care: 15px;
+  --text-mobile-info-care--line-height: 35px;
+  --text-mobile-info-care-title: 20px;
+  --text-mobile-info-care-title--line-height: 35px;
+  --tracking-mobile-info: 0.72px;
+  --text-mobile-info-header: 16px;
+  --text-mobile-info-header--line-height: 17px;
   --spacing-mobile-gobag-ring: 109px;
   --spacing-mobile-gobag-ring-inner: 76px;
   --radius-mobile-info-hotlines: 20px;
@@ -1184,6 +1221,406 @@
 }
 
 /* ----------------------------------------------------------------------
+ * Mobile typography and button standard (< 768px, tuned for 375-430px).
+ * Inter for headers, titles and KPI numbers; Roboto for everything else.
+ * The m-* utilities are only used by the mobile app (or behind max-md: in
+ * components shared with desktop), so the desktop app never picks them up.
+ * Fonts: @fontsource/inter 500/600/700 and @fontsource/roboto 400/500/700
+ * (see main.tsx) ship with font-display: swap.
+ * ---------------------------------------------------------------------- */
+:root {
+  /* A. Headers, titles and KPI values (Inter) */
+  --m-text-page-title: 1.25rem;          /* 20px / 28px, 700, -0.015em */
+  --m-text-page-title--line-height: 1.75rem;
+  --m-text-card-title: 1.0625rem;        /* 17px / 24px, 700, -0.01em */
+  --m-text-card-title--line-height: 1.5rem;
+  --m-text-section-header: 0.75rem;      /* 12px / 16px, 700, uppercase, +0.05em */
+  --m-text-section-header--line-height: 1rem;
+  --m-text-kpi-value: 1.625rem;          /* 26px / 32px, 700, tabular */
+  --m-text-kpi-value--line-height: 2rem;
+  /* B. Body, navigation, forms and captions (Roboto) */
+  --m-text-nav: 0.9375rem;               /* 15px / 22px, 500 (700 active) */
+  --m-text-nav--line-height: 1.375rem;
+  --m-text-body: 0.9375rem;              /* 15px / 22px, 400 */
+  --m-text-body--line-height: 1.375rem;
+  --m-text-input: 1rem;                  /* 16px / 22px, 400: no iOS Safari zoom on focus */
+  --m-text-input--line-height: 1.375rem;
+  --m-text-subtitle: 0.8125rem;          /* 13px / 18px, 400 */
+  --m-text-subtitle--line-height: 1.125rem;
+  --m-text-row-title: 0.875rem;          /* 14px / 20px, 500 or 700 */
+  --m-text-row-title--line-height: 1.25rem;
+  --m-text-button: 0.875rem;             /* 14px / 20px, 500, nowrap */
+  --m-text-button--line-height: 1.25rem;
+  --m-text-label: 0.8125rem;             /* 13px / 18px, 500 */
+  --m-text-label--line-height: 1.125rem;
+  --m-text-caption: 0.75rem;             /* 12px / 16px, 400 (500 for status pills) */
+  --m-text-caption--line-height: 1rem;
+  /* Buttons */
+  --m-btn-height: 44px;
+  --m-btn-compact-height: 38px;
+  --m-btn-radius: 8px;
+  --m-btn-padding: 12px 20px;
+  --m-btn-compact-padding: 8px 14px;
+  --m-btn-gap: 8px;
+  --m-btn-pair-gap: 12px;
+  --m-icon-btn: 36px;
+  --m-icon-btn-lg: 40px;
+  /* Containers */
+  --m-page-x: 16px;
+  --m-card-padding: 16px;
+  --m-card-gap: 12px;
+  --m-form-card-y: 20px;
+  --m-form-card-x: 16px;
+}
+
+@utility m-type-page-title {
+  font-family: var(--font-heading);
+  font-size: var(--m-text-page-title);
+  line-height: var(--m-text-page-title--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+@utility m-type-card-title {
+  font-family: var(--font-heading);
+  font-size: var(--m-text-card-title);
+  line-height: var(--m-text-card-title--line-height);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility m-type-section-header {
+  font-family: var(--font-heading);
+  font-size: var(--m-text-section-header);
+  line-height: var(--m-text-section-header--line-height);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@utility m-type-kpi-value {
+  font-family: var(--font-heading);
+  font-size: var(--m-text-kpi-value);
+  line-height: var(--m-text-kpi-value--line-height);
+  font-weight: 700;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+@utility m-type-nav {
+  font-family: var(--font-body);
+  font-size: var(--m-text-nav);
+  line-height: var(--m-text-nav--line-height);
+  font-weight: 500;
+}
+@utility m-type-body {
+  font-family: var(--font-body);
+  font-size: var(--m-text-body);
+  line-height: var(--m-text-body--line-height);
+  font-weight: 400;
+}
+@utility m-type-input {
+  font-family: var(--font-body);
+  font-size: var(--m-text-input);
+  line-height: var(--m-text-input--line-height);
+  font-weight: 400;
+}
+@utility m-type-subtitle {
+  font-family: var(--font-body);
+  font-size: var(--m-text-subtitle);
+  line-height: var(--m-text-subtitle--line-height);
+  font-weight: 400;
+}
+@utility m-type-row-title {
+  font-family: var(--font-body);
+  font-size: var(--m-text-row-title);
+  line-height: var(--m-text-row-title--line-height);
+  font-weight: 500;
+}
+@utility m-type-button {
+  font-family: var(--font-body);
+  font-size: var(--m-text-button);
+  line-height: var(--m-text-button--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@utility m-type-label {
+  font-family: var(--font-body);
+  font-size: var(--m-text-label);
+  line-height: var(--m-text-label--line-height);
+  font-weight: 500;
+}
+@utility m-type-caption {
+  font-family: var(--font-body);
+  font-size: var(--m-text-caption);
+  line-height: var(--m-text-caption--line-height);
+  font-weight: 400;
+}
+/* Status pills and badges: caption size at Medium. */
+@utility m-type-pill {
+  font-family: var(--font-body);
+  font-size: var(--m-text-caption);
+  line-height: var(--m-text-caption--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Primary / secondary action: forms, auth, wizards, full-width CTAs. */
+@utility m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m-btn-gap);
+  min-height: var(--m-btn-height);
+  padding: var(--m-btn-padding);
+  border-radius: var(--m-btn-radius);
+  font-family: var(--font-body);
+  font-size: var(--m-text-button);
+  line-height: var(--m-text-button--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+/* Compact / inline / card action. */
+@utility m-btn-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m-btn-gap);
+  min-height: var(--m-btn-compact-height);
+  padding: var(--m-btn-compact-padding);
+  border-radius: var(--m-btn-radius);
+  font-family: var(--font-body);
+  font-size: var(--m-text-button);
+  line-height: var(--m-text-button--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+/* Circular icon-only / close button: 36 x 36 (m-btn-icon-lg: 40 x 40). */
+@utility m-btn-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--m-icon-btn);
+  height: var(--m-icon-btn);
+  padding: 0;
+  border-radius: 9999px;
+}
+@utility m-btn-icon-lg {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--m-icon-btn-lg);
+  height: var(--m-icon-btn-lg);
+  padding: 0;
+  border-radius: 9999px;
+}
+/* Filter chip: fully rounded, compact padding. */
+@utility m-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: var(--m-text-button);
+  line-height: var(--m-text-button--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* Two buttons side by side: 50% each with a 12px gap. */
+@utility m-btn-pair {
+  display: flex;
+  gap: var(--m-btn-pair-gap);
+  & > * {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+}
+/* Long labels on 375px: shrink with an ellipsis instead of clipping or overlapping. */
+@utility m-btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@utility m-page-x {
+  padding-inline: var(--m-page-x);
+}
+@utility m-card {
+  padding: var(--m-card-padding);
+}
+@utility m-form-card {
+  padding: var(--m-form-card-y) var(--m-form-card-x);
+}
+
+/*
+ * Mobile defaults. MobileApp adds .m-app to <html> while it is mounted (portals
+ * included); the media query keeps the desktop app untouched even if a stray class
+ * survives a resize. Body and button defaults sit in the base layer so classes win; form
+ * controls are unlayered so they stay at 16px over component sizes (no iOS focus zoom).
+ */
+@layer base {
+  @media (max-width: 767.98px) {
+    html.m-app body {
+      font-family: var(--font-body);
+      font-size: var(--m-text-body);
+      line-height: var(--m-text-body--line-height);
+    }
+    /* Button text is Roboto unless a class on the button says otherwise. */
+    html.m-app button {
+      font-family: var(--font-body);
+    }
+  }
+}
+@media (max-width: 767.98px) {
+  html.m-app :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea) {
+    font-family: var(--font-body);
+    font-size: var(--m-text-input);
+    line-height: var(--m-text-input--line-height);
+  }
+}
+
+/*
+ * Legacy mobile type tokens folded into the mobile scale above. These --text-* tokens are
+ * only used by mobile components (plus text-mobile-caption in one desktop popup, which keeps
+ * its 10px because the desktop app never sets .m-app). Remapped here rather than renamed,
+ * so the Figma-era class names keep working while every size lands on a standard role.
+ * Kept as display exceptions: brand wordmark, weather temperatures, the Register Now
+ * banner, Information Center tab/news labels (that layout shrinks its own text).
+ */
+@media (max-width: 767.98px) {
+  html.m-app {
+    /* -> caption */
+    --text-mobile-badge: var(--m-text-caption);
+    --text-mobile-badge--line-height: var(--m-text-caption--line-height);
+    --text-mobile-caption: var(--m-text-caption);
+    --text-mobile-caption--line-height: var(--m-text-caption--line-height);
+    --text-mobile-date: var(--m-text-caption);
+    --text-mobile-date--line-height: var(--m-text-caption--line-height);
+    --text-mobile-eyebrow: var(--m-text-caption);
+    --text-mobile-eyebrow--line-height: var(--m-text-caption--line-height);
+    --text-mobile-fine: var(--m-text-caption);
+    --text-mobile-fine--line-height: var(--m-text-caption--line-height);
+    --text-mobile-footnote: var(--m-text-caption);
+    --text-mobile-footnote--line-height: var(--m-text-caption--line-height);
+    --text-mobile-hint: var(--m-text-caption);
+    --text-mobile-hint--line-height: var(--m-text-caption--line-height);
+    --text-mobile-hotline-note: var(--m-text-caption);
+    --text-mobile-hotline-note--line-height: var(--m-text-caption--line-height);
+    --text-mobile-note: var(--m-text-caption);
+    --text-mobile-note--line-height: var(--m-text-caption--line-height);
+    --text-mobile-row: var(--m-text-caption);
+    --text-mobile-row--line-height: var(--m-text-caption--line-height);
+    --text-mobile-sla: var(--m-text-caption);
+    --text-mobile-sla--line-height: var(--m-text-caption--line-height);
+    --text-mobile-stage: var(--m-text-caption);
+    --text-mobile-stage--line-height: var(--m-text-caption--line-height);
+    --text-mobile-tag: var(--m-text-caption);
+    --text-mobile-tag--line-height: var(--m-text-caption--line-height);
+    --text-mobile-high: var(--m-text-caption);
+    --text-mobile-high--line-height: var(--m-text-caption--line-height);
+    --text-inv-2xs: var(--m-text-caption);
+    --text-inv-2xs--line-height: var(--m-text-caption--line-height);
+    --text-inv-xs: var(--m-text-caption);
+    --text-inv-xs--line-height: var(--m-text-caption--line-height);
+    --text-2xs: var(--m-text-caption);
+    --text-2xs--line-height: var(--m-text-caption--line-height);
+    --text-layer: var(--m-text-caption);
+    --text-layer--line-height: var(--m-text-caption--line-height);
+    /* -> label */
+    --text-mobile-small: var(--m-text-label);
+    --text-mobile-small--line-height: var(--m-text-label--line-height);
+    --text-mobile-priority: var(--m-text-label);
+    --text-mobile-priority--line-height: var(--m-text-label--line-height);
+    --text-mobile-ticket-detail: var(--m-text-label);
+    --text-mobile-ticket-detail--line-height: var(--m-text-label--line-height);
+    --text-mobile-stat-label: var(--m-text-label);
+    --text-mobile-stat-label--line-height: var(--m-text-label--line-height);
+    --text-mobile-field-label: var(--m-text-label);
+    --text-mobile-field-label--line-height: var(--m-text-label--line-height);
+    --text-inv-sm: var(--m-text-label);
+    --text-inv-sm--line-height: var(--m-text-label--line-height);
+    /* -> row-title */
+    --text-mobile-check: var(--m-text-row-title);
+    --text-mobile-check--line-height: var(--m-text-row-title--line-height);
+    --text-mobile-hotline-number: var(--m-text-row-title);
+    --text-mobile-hotline-number--line-height: var(--m-text-row-title--line-height);
+    --text-mobile-hotline-name: var(--m-text-row-title);
+    --text-mobile-hotline-name--line-height: var(--m-text-row-title--line-height);
+    --text-mobile-hotline-911: var(--m-text-row-title);
+    --text-mobile-hotline-911--line-height: var(--m-text-row-title--line-height);
+    --text-mobile-chip: var(--m-text-row-title);
+    --text-mobile-chip--line-height: var(--m-text-row-title--line-height);
+    --text-mobile-record-title: var(--m-text-row-title);
+    --text-mobile-record-title--line-height: var(--m-text-row-title--line-height);
+    --text-inv-base: var(--m-text-row-title);
+    --text-inv-base--line-height: var(--m-text-row-title--line-height);
+    --text-inv-name: var(--m-text-row-title);
+    --text-inv-name--line-height: var(--m-text-row-title--line-height);
+    /* -> body */
+    --text-mobile-body: var(--m-text-body);
+    --text-mobile-body--line-height: var(--m-text-body--line-height);
+    --text-mobile-field: var(--m-text-body);
+    --text-mobile-field--line-height: var(--m-text-body--line-height);
+    --text-mobile-record-body: var(--m-text-body);
+    --text-mobile-record-body--line-height: var(--m-text-body--line-height);
+    --text-mobile-care-step: var(--m-text-body);
+    --text-mobile-care-step--line-height: var(--m-text-body--line-height);
+    --text-mobile-upload-note: var(--m-text-body);
+    --text-mobile-upload-note--line-height: var(--m-text-body--line-height);
+    --text-mobile-hotline-label: var(--m-text-body);
+    --text-mobile-hotline-label--line-height: var(--m-text-body--line-height);
+    /* -> card-title */
+    --text-mobile-lead: var(--m-text-card-title);
+    --text-mobile-lead--line-height: var(--m-text-card-title--line-height);
+    --text-inv-heading: var(--m-text-card-title);
+    --text-inv-heading--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-sponsor-name: var(--m-text-card-title);
+    --text-mobile-sponsor-name--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-condition: var(--m-text-card-title);
+    --text-mobile-condition--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-heading: var(--m-text-card-title);
+    --text-mobile-heading--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-upload: var(--m-text-card-title);
+    --text-mobile-upload--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-ticket-place: var(--m-text-card-title);
+    --text-mobile-ticket-place--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-ticket-place-long: var(--m-text-card-title);
+    --text-mobile-ticket-place-long--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-reference: var(--m-text-card-title);
+    --text-mobile-reference--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-section: var(--m-text-card-title);
+    --text-mobile-section--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-step-title: var(--m-text-card-title);
+    --text-mobile-step-title--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-record-popup-title: var(--m-text-card-title);
+    --text-mobile-record-popup-title--line-height: var(--m-text-card-title--line-height);
+    --text-mobile-sponsors: var(--m-text-card-title);
+    --text-mobile-sponsors--line-height: var(--m-text-card-title--line-height);
+    /* -> section-header */
+    --text-mobile-step-eyebrow: var(--m-text-section-header);
+    --text-mobile-step-eyebrow--line-height: var(--m-text-section-header--line-height);
+    /* -> page-title */
+    --text-inv-title: var(--m-text-page-title);
+    --text-inv-title--line-height: var(--m-text-page-title--line-height);
+    --text-mobile-hotlines-title: var(--m-text-page-title);
+    --text-mobile-hotlines-title--line-height: var(--m-text-page-title--line-height);
+    --text-mobile-queue-title: var(--m-text-page-title);
+    --text-mobile-queue-title--line-height: var(--m-text-page-title--line-height);
+    /* -> nav */
+    --text-mobile-nav: var(--m-text-nav);
+    --text-mobile-nav--line-height: var(--m-text-nav--line-height);
+    --text-mobile-nav-sub: var(--m-text-nav);
+    --text-mobile-nav-sub--line-height: var(--m-text-nav--line-height);
+  }
+}
+
+/* ----------------------------------------------------------------------
  * Layout helpers (Standard.md). One place for the shared outer edge, so the
  * top nav, page header and content grid always line up at 48px.
  * ---------------------------------------------------------------------- */
@@ -1278,6 +1715,34 @@ input, select, textarea, button {
   stroke-dasharray: 6 4;
   fill: var(--color-primary);
   fill-opacity: 0.22;
+}
+.map-perimeter {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  fill: var(--color-primary);
+  fill-opacity: 0.14;
+}
+.map-perimeter--selected {
+  stroke: var(--color-navy);
+  stroke-width: 3;
+  stroke-dasharray: none;
+  fill: var(--color-primary);
+  fill-opacity: 0.24;
+}
+.map-perimeter--full {
+  stroke: var(--color-danger);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  fill: var(--color-danger);
+  fill-opacity: 0.14;
+}
+.map-perimeter--draft {
+  stroke: var(--color-navy);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+  fill: var(--color-primary);
+  fill-opacity: 0.28;
 }
 /* Evacuation Plans planning areas (Figma 2334:5414, 2245:10392): dashed outlines over a 25% fill. */
 .map-zone--coastal {

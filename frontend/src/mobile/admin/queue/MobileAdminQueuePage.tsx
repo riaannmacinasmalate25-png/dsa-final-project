@@ -45,7 +45,7 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <div className="flex flex-col items-end">
+    <div className="flex min-w-0 flex-col items-stretch">
       <button
         type="button"
         role="switch"
@@ -53,16 +53,16 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
         aria-busy={busy}
         disabled={busy || !status}
         onClick={() => void toggle()}
-        className="flex h-7.75 shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] bg-ink px-2.5 text-xs font-bold whitespace-nowrap text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
+        className="m-btn-compact w-full cursor-pointer bg-ink text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
       >
         <span aria-hidden className={`size-3 rounded-full transition-colors ${active ? 'bg-success' : 'bg-danger'}`} />
-        Activate Relief Goods Banner
+        <span className="m-btn-label">Activate Relief Goods Banner</span>
       </button>
-      <span className="mt-0.5 text-[10px] text-black/70">
+      <span className="mt-0.5 m-type-caption text-black/70">
         {status ? `${batchLabel(status.batchNumber)} · ${active ? 'Registration open' : 'Registration closed'}` : 'Loading…'}
       </span>
       {error && (
-        <span role="alert" className="text-[10px] text-aq-high-title">
+        <span role="alert" className="m-type-caption text-aq-high-title">
           {error}
         </span>
       )}
@@ -95,13 +95,13 @@ export function MobileAdminQueuePage() {
 
   return (
     <div className="flex flex-col bg-white px-4 pt-3.75 pb-8 font-sans">
-      <h1 className="pl-2 text-[27px] leading-9 font-bold text-black">Relief Goods Distribution</h1>
-      <p className="pl-2 text-inv-name text-black">Monitor and manage relief distribution activities.</p>
-      <div className="mt-3.5 flex items-start justify-between gap-2">
+      <h1 className="pl-2 text-black m-type-page-title">Relief Goods Distribution</h1>
+      <p className="pl-2 text-black m-type-subtitle">Monitor and manage relief distribution activities.</p>
+      <div className="mt-3.5 flex flex-col gap-2">
         <button
           type="button"
           onClick={() => setManagingSponsors(true)}
-          className="flex h-7.75 shrink-0 cursor-pointer items-center rounded-[12px] border border-ink bg-white px-2.5 text-xs font-bold whitespace-nowrap text-ink"
+          className="m-btn-compact w-full cursor-pointer border border-ink bg-white text-ink"
         >
           Manage Sponsors
         </button>

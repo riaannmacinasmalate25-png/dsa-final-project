@@ -18,7 +18,7 @@ export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps)
         {hotline.logo && <img src={hotline.logo} alt="" className="size-14 object-contain" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="text-mobile-hotline-label font-semibold text-black">{hotline.name}</h3>
+        <h3 className="text-black m-type-row-title font-bold">{hotline.name}</h3>
         <p className="text-mobile-ticket-detail text-muted">{category}</p>
         {/* Number on the left, Copy on the right. On a very narrow phone Copy drops to the next line instead of running off the card. */}
         <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5">
@@ -30,9 +30,7 @@ export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps)
             onClick={copy}
             aria-label={copied ? `${hotline.name} number copied` : `Copy ${hotline.name} number`}
             aria-live="polite"
-className={`ml-auto flex h-mobile-hotline-copy-h w-mobile-hotline-copy shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-card text-base font-semibold shadow-mobile-copy transition ${
-              copied ? 'bg-success/15 text-success-deep' : 'bg-white text-ink active:bg-navy/15'
-            }`}
+className={`m-btn-compact ml-auto shrink-0 cursor-pointer shadow-mobile-copy transition ${ copied ? 'bg-success/15 text-success-deep' : 'bg-white text-ink active:bg-navy/15' }`}
           >
             Copy
             <img src={copyIcon} alt="" className="size-3.5" />

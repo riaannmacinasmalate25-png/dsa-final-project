@@ -18,6 +18,12 @@ interface ReportSelectProps {
   menuHeading?: string;
   className?: string;
   disabled?: boolean;
+  /** Replaces the desktop trigger box (mobile uses its own field size). */
+  controlClass?: string;
+  /** Replaces the desktop option text style. */
+  optionClass?: string;
+  /** Replaces the desktop menu heading style. */
+  headingClass?: string;
 }
 
 /**
@@ -34,6 +40,9 @@ export function ReportSelect({
   menuHeading,
   className = '',
   disabled = false,
+  controlClass = REPORT_CONTROL,
+  optionClass = 'px-control-x py-2.5 type-input',
+  headingClass = 'px-control-x py-2 type-caption',
 }: ReportSelectProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,7 +103,7 @@ export function ReportSelect({
         aria-label={ariaLabel}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`${REPORT_CONTROL} flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`${controlClass} flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-60`}
       >
         <span className={`truncate ${selected ? 'text-heading' : 'text-input-placeholder'}`}>{selected?.label ?? placeholder}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
@@ -108,7 +117,7 @@ export function ReportSelect({
           className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-90 overflow-y-auto rounded-field border border-field-border bg-white py-1 shadow-modal"
         >
           {menuHeading && (
-            <li role="presentation" className="px-control-x py-2 type-caption text-subtitle-ink">
+            <li role="presentation" className={`${headingClass} text-subtitle-ink`}>
               {menuHeading}
             </li>
           )}
@@ -120,7 +129,7 @@ export function ReportSelect({
               onMouseEnter={() => setActive(index)}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(option)}
-              className={`cursor-pointer px-control-x py-2.5 type-input ${index === active ? 'bg-surface' : ''} ${
+              className={`cursor-pointer ${optionClass} ${index === active ? 'bg-surface' : ''} ${
                 option.value === value ? 'font-semibold' : ''
               }`}
             >

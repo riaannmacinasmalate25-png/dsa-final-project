@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { addressText } from '../../../lib/fieldRules';
 import { useNavigate } from 'react-router';
 import { PUROK_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
@@ -36,8 +37,9 @@ export function LocationStep() {
       setError('Please choose the Purok / Zone.');
       return;
     }
-    if (!form.street.trim()) {
-      setError('Please enter the street or nearest landmark.');
+    const streetProblem = addressText('Street / landmark').error(form.street, { required: true });
+    if (streetProblem) {
+      setError(streetProblem);
       return;
     }
     if (!toDateInputValue(form.dateObserved) || !toTimeInputValue(form.timeObserved)) {
@@ -75,7 +77,7 @@ export function LocationStep() {
             id="report-street"
             placeholder="ex. Rizal Street, near the barangay gate"
             value={form.street}
-            onChange={(street) => updateLocation({ street })}
+            onChange={(street) => updateLocation({ street: addressText().format(street) })}
           />
         </ReportField>
         <ReportField label="Date Observed" htmlFor="report-date" required>

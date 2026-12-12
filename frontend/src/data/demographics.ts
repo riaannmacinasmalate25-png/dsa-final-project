@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/dates';
 import type { DemographicKey, DemographicStat, DemographicView, PopulationGroup } from '../types/dashboard';
 
 /**
@@ -12,6 +13,8 @@ export interface DemographicsData {
   priorityResidents: number;
   /** e.g. "December 4, 2026", or null when there are no records yet. */
   asOfLabel: string | null;
+  /** Persons with disability by type name; empty when the server sent none. */
+  disabilityBreakdown: Readonly<Record<string, number>>;
 }
 
 interface DemographicTotals {
@@ -21,6 +24,7 @@ interface DemographicTotals {
   pregnantWomen: number;
   /** Infants and minors (0-17 years), stored by the backend as infantsToddlers. */
   infantsToddlers: number;
+  disabilityBreakdown?: Record<string, number>;
 }
 
 const CHART_LABELS: Record<DemographicKey, string> = {
@@ -34,9 +38,7 @@ const CHART_LABELS: Record<DemographicKey, string> = {
 export function formatAsOf(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? null
-    : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? null : formatDate(date);
 }
 
 /**
@@ -63,6 +65,7 @@ export function buildDemographicsData(totals: DemographicTotals, asOfLabel: stri
     totalResidents: groups.reduce((sum, group) => sum + group.count, 0),
     priorityResidents: priority,
     asOfLabel,
+    disabilityBreakdown: totals.disabilityBreakdown ?? {},
   };
 }
 
@@ -86,23 +89,9 @@ export function formatShare(data: DemographicsData, count: number): string {
   return `${shareOfResidents(data, count).toFixed(2)}%`;
 }
 
-/**
- * Disability types asked for on Registration and Edit Profile when PWD is ticked. They are the categories the
- * Demographics panel's Person With Disability tab describes, and every one of them counts there as PWD.
- */
-export const DISABILITY_TYPES = [
-  { value: 'physical', label: 'Physical' },
-  { value: 'mental', label: 'Mental' },
-  { value: 'intellectual', label: 'Intellectual' },
-  { value: 'sensory', label: 'Sensory (visual, hearing or speech)' },
-] as const;
-
-export type DisabilityType = (typeof DISABILITY_TYPES)[number]['value'];
-
-/** "Persons with physical, mental, intellectual, or sensory impairments.", built from the list above. */
-const PWD_DESCRIPTION = `Persons with ${DISABILITY_TYPES.map((type) => type.value)
-  .join(', ')
-  .replace(/, (?=[^,]*$)/, ', or ')} impairments.`;
+/** What the Person With Disability tab says: the RA 7277 types registration asks for (features/auth/disability.ts). */
+const PWD_DESCRIPTION =
+  'Persons with visual, hearing, speech, physical, intellectual, psychosocial, learning or other impairments, including chronic illness.';
 
 /** Tabs of the Demographics panel, in Figma order. */
 export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [

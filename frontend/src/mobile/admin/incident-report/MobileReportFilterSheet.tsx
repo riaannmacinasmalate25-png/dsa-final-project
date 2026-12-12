@@ -38,9 +38,7 @@ function OptionGroup<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(option.value)}
-              className={`min-h-10 cursor-pointer rounded-full border px-3.5 text-sm font-semibold ${
-                selected ? 'border-navy bg-navy text-white' : 'border-filter-border bg-white text-ink-soft hover:bg-decision'
-              }`}
+              className={`m-chip cursor-pointer border ${ selected ? 'border-navy bg-navy text-white' : 'border-filter-border bg-white text-ink-soft hover:bg-decision' }`}
             >
               {option.label}
             </button>
@@ -63,7 +61,7 @@ export function MobileReportFilterSheet({ filters, onChange, onClose }: MobileRe
       {(close) => (
         <div className="flex min-h-0 flex-col">
           <div className="flex flex-col gap-5 overflow-y-auto px-5 pt-9 pb-4">
-            <h2 id={TITLE_ID} className="text-xl font-bold text-navy">
+            <h2 id={TITLE_ID} className="text-navy m-type-card-title">
               Filter reports
             </h2>
             <OptionGroup title="Status" options={STATUS_FILTERS} value={filters.status} onSelect={(value) => set('status', value)} />
@@ -74,14 +72,14 @@ export function MobileReportFilterSheet({ filters, onChange, onClose }: MobileRe
             <button
               type="button"
               onClick={() => onChange({ ...filters, status: 'all', priority: 'all', date: 'all' })}
-              className="h-12 min-w-0 flex-1 basis-0 cursor-pointer rounded-search border border-cancel-border bg-white text-base font-bold text-review-caption hover:bg-notes"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-cancel-border bg-white text-review-caption hover:bg-notes"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={close}
-              className="h-12 min-w-0 flex-1 basis-0 cursor-pointer rounded-search bg-finish text-base font-bold text-white hover:brightness-125"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer bg-finish text-white hover:brightness-125"
             >
               Show results
             </button>

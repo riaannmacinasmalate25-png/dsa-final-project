@@ -28,15 +28,30 @@ public class ReliefBundleService {
     private final ReliefBundleStockRepository stockRepository;
     private final StockTransactionRepository transactionRepository;
     private final InventoryService inventoryService;
+    private final FamilyBundleService familyBundles;
 
     public ReliefBundleService(BundleRepository bundleRepository,
                                ReliefBundleStockRepository stockRepository,
                                StockTransactionRepository transactionRepository,
-                               InventoryService inventoryService) {
+                               InventoryService inventoryService,
+                               FamilyBundleService familyBundles) {
         this.bundleRepository = bundleRepository;
         this.stockRepository = stockRepository;
         this.transactionRepository = transactionRepository;
         this.inventoryService = inventoryService;
+        this.familyBundles = familyBundles;
+    }
+
+    /**
+     * The bundle a household gets: Small (1-3 members), Medium (4-7) or Large (8+) Family Bundle when it
+     * exists in Inventory, otherwise the bundle chosen for the batch (null when neither exists).
+     */
+    @Transactional(readOnly = true)
+    public Long bundleIdFor(ReliefRequest request, ReliefBatch batch, ReliefBatch fallbackBatch) {
+        int size = request.getHouseholdSize() == null ? 1 : request.getHouseholdSize();
+        return familyBundles.find(size).map(Bundle::getId)
+                .orElse(batch != null && batch.getBundleId() != null ? batch.getBundleId()
+                        : fallbackBatch == null ? null : fallbackBatch.getBundleId());
     }
 
     /** A bundle the admin can pick, with how many are ready. */
@@ -88,12 +103,11 @@ public class ReliefBundleService {
     // so it must not mark the caller's transaction as failed.
     @Transactional(noRollbackFor = ClaimBlockedException.class)
     public void releaseOne(ReliefRequest request, ReliefBatch requestBatch, ReliefBatch currentBatch) {
-        Long bundleId = requestBatch != null && requestBatch.getBundleId() != null
-                ? requestBatch.getBundleId()
-                : currentBatch == null ? null : currentBatch.getBundleId();
+        familyBundles.ensureAll();
+        Long bundleId = bundleIdFor(request, requestBatch, currentBatch);
         if (bundleId == null) {
             throw new ClaimBlockedException(
-                    "Choose which relief bundle this batch gives out (Distribution Configuration > Edit) before marking requests as claimed.");
+                    "There is no relief bundle to give out. Make a bundle in Inventory > Bundles (the Small, Medium and Large Family Bundles are made from it).");
         }
         Bundle bundle = find(bundleId);
         if (bundle == null) {

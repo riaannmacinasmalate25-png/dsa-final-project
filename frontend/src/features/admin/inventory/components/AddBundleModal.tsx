@@ -18,6 +18,9 @@ import { describeApiError } from '../../../../services/api';
 import { archiveBundle } from '../../../../services/inventoryArchive';
 import { useToast } from '../toast/toastContext';
 import { formatUniformName } from '../../../../utils/formatName';
+import { freeText, searchText, thingName } from '../../../../lib/fieldRules';
+
+const BUNDLE_NAME = thingName('Bundle name');
 import { BundleContentRow } from './BundleContentRow';
 import { CatalogItemCard } from './CatalogItemCard';
 import { FormField } from './FormField';
@@ -214,8 +217,9 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
   const handleSubmit = async () => {
     const formattedName = formatUniformName(name);
-    if (!formattedName) {
-      setError('Bundle name is required.');
+    const problem = BUNDLE_NAME.error(formattedName, { required: true }) ?? freeText('Description').error(description, { max: 200 });
+    if (problem) {
+      setError(problem);
       return;
     }
     setName(formattedName);
@@ -318,7 +322,8 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(BUNDLE_NAME.format(e.target.value))}
+                maxLength={120}
                 onBlur={() => setName((prev) => formatUniformName(prev))}
                 placeholder="Enter bundle name"
                 className={INPUT_BOX}
@@ -337,7 +342,8 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               <input
                 type="text"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => setDescription(freeText('Description').format(e.target.value))}
+                maxLength={200}
                 placeholder="Enter a description"
                 className={INPUT_BOX}
               />
@@ -411,7 +417,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => setSearch(searchText.format(e.target.value))}
               placeholder="Search items…"
               className="min-w-0 flex-1 bg-transparent text-subtitle text-navy outline-none placeholder:text-catalog-ink"
             />

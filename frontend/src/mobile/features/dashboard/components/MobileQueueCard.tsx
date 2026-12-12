@@ -22,7 +22,7 @@ export function MobileQueueCard({ status, loading = false, queueTo = ROUTES.queu
       className="flex h-mobile-banner flex-col rounded-card bg-white px-5 pt-4.5 pb-6.5 font-display shadow-card"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl leading-[normal] font-bold text-black">NOW SERVING</h2>
+        <h2 className="text-black m-type-card-title">NOW SERVING</h2>
         {status && (
           <span className={`rounded-card px-3 py-0.75 text-base leading-[normal] ${priorityPillClass(status.priority)}`}>
             {status.priority}
@@ -32,7 +32,7 @@ export function MobileQueueCard({ status, loading = false, queueTo = ROUTES.queu
       <p className="mt-2.5 text-xl leading-[normal] text-navy">
         {status ? status.line : loading ? 'Loading…' : 'No one in line yet'}
       </p>
-      <p className={`truncate text-mobile-ticket ${status ? 'text-black' : 'text-black/30'}`} title={status?.nowServing}>
+      <p className={`truncate ${status ? 'text-black' : 'text-black/30'} m-type-kpi-value`} title={status?.nowServing}>
         {status ? status.nowServing : '—'}
       </p>
       <span aria-hidden className="mt-2.5 h-0.5 w-full bg-navy" />
@@ -42,7 +42,7 @@ export function MobileQueueCard({ status, loading = false, queueTo = ROUTES.queu
       </p>
       <Link
         to={queueTo}
-        className="mt-auto flex items-center justify-center rounded-nav bg-navy py-2.5 text-xl leading-[normal] font-medium text-white hover:brightness-125"
+        className="m-btn w-full mt-auto bg-navy text-white hover:brightness-125"
       >
         See more
       </Link>

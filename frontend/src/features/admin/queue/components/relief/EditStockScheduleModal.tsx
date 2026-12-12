@@ -9,6 +9,7 @@ import {
 } from '../../../../../services/adminQueue';
 import chevronIcon from '../../../../../assets/admin/queue/relief/chevron-down.svg';
 import { ModalHeader } from './ModalHeader';
+import { addressText } from '../../../../../lib/fieldRules';
 
 const TITLE_ID = 'rq-edit-stock-title';
 
@@ -69,9 +70,8 @@ export function EditStockScheduleModal({ distribution, claimed, onSaved, onClose
     const found: Partial<Record<Field, string>> = {};
     if (!date) found.date = 'Distribution date is required.';
     if (time && !/^\d{2}:\d{2}$/.test(time)) found.time = 'Enter a valid time.';
-    const site = location.trim();
-    if (!site) found.location = 'Location is required.';
-    else if (site.length > 120) found.location = 'Location must be 120 characters or fewer.';
+    const siteProblem = addressText('Location').error(location, { required: true, max: 120 });
+    if (siteProblem) found.location = siteProblem;
     if (!capacity.trim()) found.capacity = 'Total relief packs is required.';
     else if (!/^\d+$/.test(capacity.trim()) || total < 1 || total > 100_000) found.capacity = 'Enter a whole number from 1 to 100,000.';
     else if (total < registered) found.capacity = `${registered} households are registered in this batch, so the total can't be lower.`;
@@ -140,7 +140,7 @@ export function EditStockScheduleModal({ distribution, claimed, onSaved, onClose
                 maxLength={120}
                 placeholder="e.g. Brgy. Covered Court"
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={(e) => setLocation(addressText().format(e.target.value))}
                 className={box('location')}
               />
               {message('location')}

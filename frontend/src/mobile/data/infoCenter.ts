@@ -1,9 +1,15 @@
-import factEarthquake from '../../assets/info-center/fact-earthquake.jpg';
-import factFlood from '../../assets/info-center/fact-flood.jpg';
-import weatherVolcanic from '../../assets/info-center/weather-volcanic.jpg';
+import panelEarthquake from '../../assets/info-center/facts/earthquake.jpg';
+import panelFire from '../../assets/info-center/facts/fire.jpg';
+import panelFlood from '../../assets/info-center/facts/flood.jpg';
+import panelLandslide from '../../assets/info-center/facts/landslide.jpg';
+import panelTyphoon from '../../assets/info-center/facts/typhoon.jpg';
+import panelVolcanic from '../../assets/info-center/facts/volcanic.jpg';
+import slideEarthquake from '../../assets/info-center/mobile/fact-slide-earthquake.jpg';
+import slideFire from '../../assets/info-center/mobile/fact-slide-fire.jpg';
+import slideLandslide from '../../assets/info-center/mobile/fact-slide-landslide.jpg';
 import { GO_BAG_COLUMNS } from '../../data/informationCenter';
 import type { InfoTopic } from '../../routes';
-import type { GoBagItem } from '../../types/infoCenter';
+import type { GoBagItem, GuidePhase } from '../../types/infoCenter';
 
 interface MobileFactArticle {
   title: string;
@@ -15,21 +21,24 @@ interface MobileFactArticle {
 /** Text of a "… Facts" popup. */
 export interface MobileFacts {
   popupTitle: string;
+  /** Photo at the top of the popup (the desktop facts panel photo). */
+  image: string;
   articles: readonly MobileFactArticle[];
 }
 
 export interface MobileFactSlide {
   topic: InfoTopic;
   title: string;
-  /** Desktop photo used for the slide. Fire has no photo in the project yet. */
-  image?: string;
+  /** Slide photo, under a dark gradient. */
+  image: string;
   /** Popup opened by the slide. */
   facts?: MobileFacts;
 }
 
-/** Copied from Figma educFacts/pop-up 1661:14938. */
+/** Copied from the mobile Figma facts popup. */
 const TYPHOON_FACTS: MobileFacts = {
   popupTitle: 'Typhoon facts',
+  image: panelTyphoon,
   articles: [
     {
       title: 'What is the difference between a typhoon, cyclone, and hurricane?',
@@ -44,9 +53,10 @@ const TYPHOON_FACTS: MobileFacts = {
   ],
 };
 
-/** Copied from Figma educFacts/pop-up 1661:14955. */
+/** Copied from the mobile Figma facts popup. */
 const VOLCANIC_FACTS: MobileFacts = {
   popupTitle: 'Volcanic eruption facts',
+  image: panelVolcanic,
   articles: [
     {
       title: 'Introduction to Volcanoes',
@@ -54,16 +64,17 @@ const VOLCANIC_FACTS: MobileFacts = {
       text: 'Volcanic hazards indirectly associated with an eruption include lahar, flooding, debris avalanche, landslide, volcanic tsunami, and ground deformation such as subsidence and fissuring.',
     },
     {
-      title: 'Volcanoes - British Geological Survey',
-      url: 'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/',
+      title: 'Volcanic eruptions',
+      url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions',
       text: 'A volcanic eruption occurs when gas and/or lava are released from a volcano—sometimes explosively—though volcanoes also provide a number of environmental benefits.',
     },
   ],
 };
 
-/** Copied from Figma educFacts/pop-up 1661:14972. */
+/** Copied from the mobile Figma facts popup. */
 const LANDSLIDE_FACTS: MobileFacts = {
   popupTitle: 'Landslide facts',
+  image: panelLandslide,
   articles: [
     {
       title: 'Introduction to Landslide',
@@ -78,9 +89,10 @@ const LANDSLIDE_FACTS: MobileFacts = {
   ],
 };
 
-/** Copied from Figma educFacts/pop-up 1661:14989 (closing quote added after "stream."). */
+/** Copied from the mobile Figma facts popup (closing quote added after "stream."). */
 const FLOOD_FACTS: MobileFacts = {
   popupTitle: 'Flood facts',
+  image: panelFlood,
   articles: [
     {
       title: 'Floods',
@@ -88,16 +100,17 @@ const FLOOD_FACTS: MobileFacts = {
       text: 'Flood is "an abnormal progressive rise in the water level of a stream that may result in the overflowing by the water of the normal confines of the stream."',
     },
     {
-      title: 'Flood Safety Tips and Resources',
-      url: 'https://www.weather.gov/safety/flood',
+      title: 'Severe Weather 101: Flood Basics',
+      url: 'https://www.nssl.noaa.gov/education/svrwx101/floods',
       text: 'Flooding is an overflowing of water onto land that is normally dry. Floods can happen during heavy rains, when ocean waves come on shore, when snow melts.',
     },
   ],
 };
 
-/** Copied from Figma educFacts/pop-up 1661:15006. */
+/** Copied from the mobile Figma facts popup. */
 const EARTHQUAKE_FACTS: MobileFacts = {
   popupTitle: 'Earthquake facts',
+  image: panelEarthquake,
   articles: [
     {
       title: 'Introduction to Earthquake',
@@ -112,13 +125,14 @@ const EARTHQUAKE_FACTS: MobileFacts = {
   ],
 };
 
-/** Copied from Figma educFacts/pop-up 1661:15023. */
+/** Copied from the mobile Figma facts popup. */
 const FIRE_FACTS: MobileFacts = {
   popupTitle: 'Facts about fire',
+  image: panelFire,
   articles: [
     {
-      title: 'Home Fires | Ready.gov',
-      url: 'https://www.ready.gov/home-fires',
+      title: 'Dangers of Fire - Fire Department',
+      url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire',
       text: 'Skin can burn with permanent injuries at 160 degrees. The heat given off from a fire can kill, and if super heated air is inhaled, it can scorch lungs.',
     },
     {
@@ -129,25 +143,36 @@ const FIRE_FACTS: MobileFacts = {
   ],
 };
 
-/**
- * "Facts about …" slides after the title slide (Figma educ-facts/mobile, 1661:14438 variants).
- * TODO(assets): the Figma photos could not be exported, so these reuse the closest desktop photos.
- */
+/** "Facts about …" slides after the title slide (Figma educFacts/mobile 2554:10439), in the Figma order. */
 export const MOBILE_FACT_SLIDES: readonly MobileFactSlide[] = [
-  { topic: 'typhoon', title: 'Facts about Typhoon', image: '/info-center/fact-eye.jpg', facts: TYPHOON_FACTS },
-  { topic: 'volcanic', title: 'Facts about Volcanic Eruption', image: weatherVolcanic, facts: VOLCANIC_FACTS },
-  { topic: 'landslide', title: 'Facts about Landslide', image: '/info-center/fact-lahar.jpg', facts: LANDSLIDE_FACTS },
-  { topic: 'flood', title: 'Facts about Flood', image: factFlood, facts: FLOOD_FACTS },
-  { topic: 'earthquake', title: 'Facts about Earthquake', image: factEarthquake, facts: EARTHQUAKE_FACTS },
-  { topic: 'fire', title: 'Facts about Fire', facts: FIRE_FACTS },
+  { topic: 'typhoon', title: 'Facts about Typhoon', image: panelTyphoon, facts: TYPHOON_FACTS },
+  { topic: 'volcanic', title: 'Facts about Volcanic Eruption', image: panelVolcanic, facts: VOLCANIC_FACTS },
+  { topic: 'landslide', title: 'Facts about Landslide', image: slideLandslide, facts: LANDSLIDE_FACTS },
+  { topic: 'flood', title: 'Facts about Flood', image: panelFlood, facts: FLOOD_FACTS },
+  { topic: 'earthquake', title: 'Facts about Earthquake', image: slideEarthquake, facts: EARTHQUAKE_FACTS },
+  { topic: 'fire', title: 'Facts about Fire', image: slideFire, facts: FIRE_FACTS },
 ];
 
 const GO_BAG_ITEMS = new Map(GO_BAG_COLUMNS.flat().map((item) => [item.id, item]));
 const pick = (ids: readonly string[]): GoBagItem[] =>
   ids.map((id) => GO_BAG_ITEMS.get(id)).filter((item): item is GoBagItem => item !== undefined);
 
-/** Go-Bag checklist in two columns, in the mobile Figma order (gobag/mobile 1661:14683). */
+/** Go-Bag checklist in two columns of seven, in the mobile Figma order (gobag/mobile 2554:10928). */
 export const MOBILE_GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
-  pick(['water', 'documents', 'goggles', 'clothes', 'lighter', 'masks', 'first-aid-kit', 'whistle', 'batteries', 'blanket']),
-  pick(['cash', 'flashlight', 'power-bank', 'sanitation', 'medications', 'food', 'radio', 'multi-tool', 'contact-list']),
+  pick(['water', 'documents', 'goggles', 'clothes', 'lighter', 'masks', 'first-aid-kit']),
+  pick(['cash', 'flashlight', 'power-bank', 'sanitation', 'medications', 'food', 'radio']),
 ];
+
+/**
+ * Guide phases whose two pictures the mobile Figma (2554:10978-11282) stacks in the opposite
+ * order to desktop: the picture with the headline text goes first.
+ */
+export const MOBILE_GUIDE_SWAPPED_IMAGES: ReadonlySet<`${InfoTopic}-${GuidePhase}`> = new Set([
+  'typhoon-during',
+  'landslide-before',
+  'landslide-during',
+  'flood-before',
+  'flood-during',
+  'flood-after',
+  'earthquake-before',
+] as const);

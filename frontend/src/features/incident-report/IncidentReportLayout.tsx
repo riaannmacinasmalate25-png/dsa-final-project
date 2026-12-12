@@ -1,16 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
+import { formatDate } from '../../lib/dates';
 import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
 import { getReporterAccountPrefill } from '../auth/accountSession';
 import type { IncidentFormState } from './types';
 
 function currentDateString(): string {
-  return new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatDate(new Date());
 }
 
 function currentTimeString(): string {

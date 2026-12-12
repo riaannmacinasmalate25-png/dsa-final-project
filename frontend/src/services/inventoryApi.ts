@@ -10,6 +10,7 @@ import {
   type ItemStatus as UiItemStatus,
   type ReliefBundle as UiReliefBundle,
 } from '../data/admin/inventory';
+import { formatDate } from '../lib/dates';
 import { apiFetch, apiUrl } from './api';
 
 export type BackendItemCategory = BackendCategoryKey;
@@ -418,7 +419,7 @@ function formatActivityTime(iso: string | undefined): string {
   const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000);
   if (days === 0) return `Today, ${time}`;
   if (days === 1) return `Yesterday, ${time}`;
-  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${time}`;
+  return `${formatDate(date)}, ${time}`;
 }
 
 /**

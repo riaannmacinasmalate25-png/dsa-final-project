@@ -32,6 +32,7 @@ import com.barangay.drrm.repository.CategoryOptionRepository;
 import com.barangay.drrm.repository.ArchivedItemRecordRepository;
 import com.barangay.drrm.util.ExcelExportUtil;
 import com.barangay.drrm.util.NameFormatter;
+import com.barangay.drrm.util.FieldRules;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -105,7 +106,16 @@ public class InventoryService {
         }
     }
 
+    /** Same rules as the item form: the name and supplier have to be real text, and the numbers in range. */
+    private static void checkItemText(String name, String supplier, Integer quantity, Integer threshold) {
+        FieldRules.thingName("Item name", name, true, 120);
+        FieldRules.thingName("Supplier", supplier, false, 120);
+        if (quantity != null) FieldRules.wholeNumber("Stock", quantity, 0, 9_999_999);
+        if (threshold != null) FieldRules.wholeNumber("Low stock threshold", threshold, 0, 9_999_999);
+    }
+
     public InventoryItem createItem(ItemCreateRequest request) {
+        checkItemText(request.getName(), request.getSupplier(), request.getQuantity(), request.getLowStockThreshold());
         if (request.getCategory() == null) throw new IllegalArgumentException("Item category is required");
         if (request.getName() == null || request.getName().isBlank()) throw new IllegalArgumentException("Item name cannot be empty");
         ItemCategory category = normalizeLegacyCategory(request.getCategory(), request.getName(), request.getSubcategory(),
@@ -289,6 +299,7 @@ public class InventoryService {
     }
 
     public InventoryItem updateItem(Long id, ItemUpdateRequest request) {
+        checkItemText(request.getName() == null || request.getName().isBlank() ? "x" : request.getName(), request.getSupplier() == null || request.getSupplier().isBlank() ? "x" : request.getSupplier(), null, request.getLowStockThreshold());
         InventoryItem item = getItemForUpdate(id);
         ItemCategory previousCategory = item.getCategory();
         java.util.Map<String, String> before = describe(item);
@@ -407,6 +418,7 @@ public class InventoryService {
     }
 
     public InventoryItem adjustStock(Long id, StockAdjustmentRequest request) {
+        FieldRules.freeText("Reason", request.getRemarks(), false, 500);
         InventoryItem item = getItemForUpdate(id);
         int adjustment = request.getAdjustmentQuantity() != null ? request.getAdjustmentQuantity() : 0;
         if (adjustment == 0) throw new IllegalArgumentException("Stock adjustment must be nonzero");

@@ -22,6 +22,7 @@ import {
 import { ApiError, apiUrl } from '../../../../../services/api';
 import type { SponsorDto } from '../../../../../services/sponsors';
 import closeIcon from '../../../../../assets/admin/queue/relief/close.svg';
+import { freeText, thingName } from '../../../../../lib/fieldRules';
 
 const TITLE_ID = 'rq-sponsors-title';
 const INVENTORY_LIST_ID = 'rq-sponsors-inventory';
@@ -141,7 +142,10 @@ export function ManageSponsorsModal({ onClose }: { onClose: () => void }) {
 
   const validate = (d: Draft) => {
     const found: Record<string, string> = {};
-    if (!d.name.trim()) found.name = 'Sponsor / agency name is required.';
+    const nameProblem = thingName('Sponsor / agency name').error(d.name, { required: true, max: 80 });
+    if (nameProblem) found.name = nameProblem;
+    const descriptionProblem = freeText('Tagline').error(d.description, { max: 120 });
+    if (descriptionProblem) found.description = descriptionProblem;
     d.items.forEach((item, index) => {
       if (!item.name.trim()) found[`items.${index}.name`] = 'Item name is required.';
       else if (inventoryByName) {
@@ -386,11 +390,11 @@ export function ManageSponsorsModal({ onClose }: { onClose: () => void }) {
                     <div className="flex min-w-0 grow flex-col gap-2.25">
                       <label className="flex flex-col gap-0.75 font-heading text-caption font-semibold text-rq-sponsor-field">
                         Sponsor / Agency Name
-                        <input value={draft.name} maxLength={120} onChange={(e) => patch({ name: e.target.value })} className={input('name')} />
+                        <input value={draft.name} maxLength={80} onChange={(e) => patch({ name: thingName().format(e.target.value) })} className={input('name')} />
                       </label>
                       <label className="flex flex-col gap-0.75 font-heading text-caption font-semibold text-rq-sponsor-field">
                         Tagline / Contribution Summary
-                        <input value={draft.description} maxLength={200} onChange={(e) => patch({ description: e.target.value })} className={input('description')} />
+                        <input value={draft.description} maxLength={120} onChange={(e) => patch({ description: freeText().format(e.target.value) })} className={input('description')} />
                       </label>
                     </div>
                   </div>

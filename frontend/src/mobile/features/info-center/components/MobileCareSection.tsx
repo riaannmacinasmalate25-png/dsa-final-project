@@ -1,45 +1,57 @@
-import type { ReactNode } from 'react';
 import type { CareItem } from '../../../../types/infoCenter';
 
-interface MobileCareSectionProps {
+interface MobileCareAdviceProps {
   title: string;
-  /** DO's / DON'Ts icon from desktop; those sections use the larger extra-bold heading. */
-  icon?: string;
+  /** DO's / DON'Ts icon, shown before the heading. */
+  icon: string;
   items: readonly CareItem[];
-  /** Bold the lead phrase of each bullet (Figma bolds Step-by-Step Care and DO's, not DON'Ts). */
+  /** Bold the lead phrase of each bullet (Figma bolds DO's, not DON'Ts). */
   boldLabels?: boolean;
-  /** Bullet text size: step (14px) or advice (15px), both on 35px lines. */
-  text: 'step' | 'advice';
-  /** Number the items (Step-by-Step Care) instead of using bullets. */
-  ordered?: boolean;
 }
 
-/** Grey inset box in the first-aid popup (Figma stepbystep / do's / dont). */
-export function MobileCareSection({ title, icon, items, boldLabels = true, text, ordered = false }: MobileCareSectionProps) {
-  let heading: ReactNode = <h3 className="text-xl leading-8.75 font-bold">{title}</h3>;
-  if (icon) {
-    heading = (
-      <h3 className="flex items-center gap-2.5 text-xl leading-8.75 font-extrabold">
+/** Grey inset box in the first-aid popup with the DO's or DON'Ts list (Figma do's / dont). */
+export function MobileCareAdvice({ title, icon, items, boldLabels = true }: MobileCareAdviceProps) {
+  return (
+    <section className="rounded-info bg-surface px-3.75 pt-3.5 pb-5 font-heading text-ink shadow-mobile-info-inset">
+      <h3 className="flex items-center gap-2.5 text-mobile-info-care-title font-extrabold">
         <img src={icon} alt="" className="size-8.25" />
         {title}
       </h3>
-    );
-  }
-
-  const List = ordered ? 'ol' : 'ul';
-
-  return (
-    <section className="rounded-info bg-surface pt-2 pr-4 pb-5 pl-3.5 text-ink shadow-field">
-      {heading}
-      <List
-        className={`${ordered ? 'list-decimal' : 'list-disc'} pl-5 font-medium ${text === 'step' ? 'text-mobile-care-step' : 'text-advice'}`}
-      >
+      <ul className="list-disc pl-5.5 text-mobile-info-care font-medium">
         {items.map((item) => (
           <li key={item.label}>
             {boldLabels ? <strong className="font-bold">{item.label}:</strong> : `${item.label}:`} {item.text}
           </li>
         ))}
-      </List>
+      </ul>
     </section>
+  );
+}
+
+interface MobileCareStepsProps {
+  steps: readonly CareItem[];
+  /** One illustration per step, shown above it. */
+  images: readonly string[];
+}
+
+/**
+ * Step-by-step box in the first-aid popup (Figma stepbystep): each step is a 150px picture,
+ * then the numbered step title and its text, centred.
+ */
+export function MobileCareSteps({ steps, images }: MobileCareStepsProps) {
+  return (
+    <ol aria-label="Step-by-step care" className="flex flex-col gap-10 rounded-info bg-surface px-5 pt-8 pb-10 font-heading text-mobile-info-care text-ink shadow-mobile-info-inset">
+      {steps.map((step, index) => (
+        <li key={step.label} className="flex flex-col items-center text-center">
+          {images[index] && (
+            <img src={images[index]} alt="" className="size-mobile-aid-step-image object-cover shadow-inset" />
+          )}
+          <p className="mt-4 font-bold">
+            {index + 1}. {step.label}
+          </p>
+          <p className="font-medium">{step.text}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

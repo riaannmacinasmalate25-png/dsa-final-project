@@ -1,12 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '../../../components/PageHeader';
+import { resetEvacuationCenterPerimeter, updateEvacuationCenter } from '../../../lib/evacuationCenters';
 import { resetDefaultHazardZones, useHazardZones } from '../../../lib/hazardZones';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import type { DisasterHazardType, LatLng } from '../../../types/dashboard';
 import { DefaultHazardMapsModal } from '../../evacuation/components/DefaultHazardMapsModal';
 import { EvacuationMap } from '../../evacuation/components/EvacuationMap';
+import {
+  DEFAULT_EVAC_LAYERS,
+  type EvacLayerKey,
+  type EvacLayerVisibility,
+} from '../../evacuation/components/EvacMapLayersControl';
 import { useEvacuationRouting } from '../../evacuation/useEvacuationRouting';
 import { AddEvacuationCenterForm } from './components/AddEvacuationCenterForm';
 import { AddHazardZoneForm } from './components/AddHazardZoneForm';
@@ -20,7 +26,7 @@ const MAIN_HAZARDS: readonly DisasterHazardType[] = ['lahar', 'flood', 'storm-su
 
 /**
  * Admin Evacuation & Hazard Zone Management:
- * - Manage evacuation center capacity, evacuees, Full/Available toggles, and add new centers.
+ * - Manage evacuation center capacity, evacuees, Full/Available toggles, perimeters, and add new centers.
  * - Mark land zones as disaster hazards (Lahar, Flood, Storm Surge, etc.) and view official default maps.
  */
 export function AdminEvacuationPage() {
@@ -29,7 +35,7 @@ export function AdminEvacuationPage() {
   const withBase = useWithBase();
 
   const [tab, setTab] = useState<AdminTab>('centers');
-  const [showHazards, setShowHazards] = useState(true);
+  const [layers, setLayers] = useState<EvacLayerVisibility>(DEFAULT_EVAC_LAYERS);
   const [officialMapsOpen, setOfficialMapsOpen] = useState(false);
 
   // Add evacuation center state
@@ -37,12 +43,17 @@ export function AdminEvacuationPage() {
   const [pickingCenterPin, setPickingCenterPin] = useState(false);
   const [draftCenterPin, setDraftCenterPin] = useState<LatLng | null>(null);
 
+  // Edit evacuation center perimeter state
+  const [editingPerimeterId, setEditingPerimeterId] = useState<string | null>(null);
+  const [draftPerimeter, setDraftPerimeter] = useState<LatLng[]>([]);
+
   // Add hazard zone state
   const [addingHazard, setAddingHazard] = useState(false);
   const [drawingHazard, setDrawingHazard] = useState(false);
   const [draftPolygon, setDraftPolygon] = useState<LatLng[]>([]);
   const [hazardFilter, setHazardFilter] = useState<HazardFilter>('all');
   const [mapFocus, setMapFocus] = useState<LatLng | null>(null);
+
   const fullCount = centers.filter((c) => c.isFull).length;
   const availableCount = centers.length - fullCount;
   const activeHazardCount = hazardZones.filter((z) => z.active).length;
@@ -53,7 +64,13 @@ export function AdminEvacuationPage() {
     return hazardZones.filter((z) => z.hazardType === hazardFilter);
   }, [hazardFilter, hazardZones]);
 
+  const toggleLayer = (key: EvacLayerKey) => setLayers((curr) => ({ ...curr, [key]: !curr[key] }));
+
   const handleMapClick = (pos: LatLng) => {
+    if (tab === 'centers' && editingPerimeterId) {
+      setDraftPerimeter((prev) => [...prev, pos]);
+      return;
+    }
     if (tab === 'centers' && addingCenter && pickingCenterPin) {
       setDraftCenterPin(pos);
       setPickingCenterPin(false);
@@ -64,12 +81,15 @@ export function AdminEvacuationPage() {
     }
   };
 
+  const editingCenter = editingPerimeterId ? centers.find((c) => c.id === editingPerimeterId) : undefined;
   const interactionHint =
-    tab === 'centers' && addingCenter && pickingCenterPin
-      ? 'Click anywhere on the map to place the new evacuation center pin.'
-      : tab === 'hazards' && addingHazard && drawingHazard
-        ? `Click on the map to mark the hazard zone boundary (${draftPolygon.length} points placed).`
-        : null;
+    tab === 'centers' && editingCenter
+      ? `Editing ${editingCenter.name} perimeter (${draftPerimeter.length} corners): drag pins or click map to add points.`
+      : tab === 'centers' && addingCenter && pickingCenterPin
+        ? 'Click anywhere on the map to place the new evacuation center pin.'
+        : tab === 'hazards' && addingHazard && drawingHazard
+          ? `Click on the map to mark the hazard zone boundary (${draftPolygon.length} points placed).`
+          : null;
 
   const openCentersTab = () => {
     setTab('centers');
@@ -79,14 +99,15 @@ export function AdminEvacuationPage() {
   const openHazardsTab = () => {
     setTab('hazards');
     setPickingCenterPin(false);
-    setShowHazards(true);
+    setEditingPerimeterId(null);
+    setDraftPerimeter([]);
   };
 
   return (
     <>
       <PageHeader
         title="EVACUATION PLANS"
-        subtitle="Update evacuees, capacity and Full status. Residents see the changes right away."
+        subtitle="Update evacuees, capacity, Full status, center perimeters, and hazard zones. Residents see changes live."
       />
       <div className="flex gap-section page-gutter pt-canvas-top pb-canvas-bottom">
         <EvacuationMap
@@ -101,17 +122,21 @@ export function AdminEvacuationPage() {
           onPickLocation={handleMapClick}
           onLocate={locate}
           hazardZones={hazardZones}
-          showHazards={showHazards}
-          onToggleHazards={() => setShowHazards((v) => !v)}
+          layers={layers}
+          onToggleLayer={toggleLayer}
           onOpenOfficialMaps={() => setOfficialMapsOpen(true)}
           draftPin={addingCenter ? draftCenterPin : null}
           draftPolygon={addingHazard ? draftPolygon : []}
+          editingPerimeterId={tab === 'centers' ? editingPerimeterId : null}
+          draftPerimeter={tab === 'centers' ? draftPerimeter : []}
+          onMovePerimeterPoint={(idx, pos) =>
+            setDraftPerimeter((prev) => prev.map((pt, i) => (i === idx ? pos : pt)))
+          }
           interactionHint={interactionHint}
         />
 
         <div className="flex h-evac-h w-evac-side shrink-0 flex-col gap-4">
           <section className="flex min-h-0 flex-1 flex-col rounded-panel bg-white pt-4 pr-3 pb-4 pl-5 shadow-soft">
-            {/* Segmented Tab Switcher */}
             <div role="tablist" aria-label="Admin evacuation and hazard management" className="mr-2 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
               <button
                 type="button"
@@ -153,6 +178,8 @@ export function AdminEvacuationPage() {
                     onClick={() => {
                       setAddingCenter((v) => !v);
                       setPickingCenterPin(true);
+                      setEditingPerimeterId(null);
+                      setDraftPerimeter([]);
                     }}
                     className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:brightness-110"
                   >
@@ -189,6 +216,35 @@ export function AdminEvacuationPage() {
                             select(center.id);
                             setMapFocus(null);
                           }}
+                          isEditingPerimeter={editingPerimeterId === center.id}
+                          draftPerimeterCount={editingPerimeterId === center.id ? draftPerimeter.length : 0}
+                          onStartEditPerimeter={() => {
+                            setAddingCenter(false);
+                            setPickingCenterPin(false);
+                            setEditingPerimeterId(center.id);
+                            setDraftPerimeter([...center.coveragePolygon]);
+                            setLayers((curr) => ({ ...curr, perimeters: true }));
+                            select(center.id);
+                            setMapFocus(center.position);
+                          }}
+                          onUndoPerimeterPoint={() => setDraftPerimeter((prev) => prev.slice(0, -1))}
+                          onClearPerimeter={() => setDraftPerimeter([])}
+                          onResetPerimeter={() => {
+                            resetEvacuationCenterPerimeter(center.id);
+                            setEditingPerimeterId(null);
+                            setDraftPerimeter([]);
+                          }}
+                          onSavePerimeter={() => {
+                            if (draftPerimeter.length >= 3) {
+                              updateEvacuationCenter(center.id, { coveragePolygon: draftPerimeter });
+                            }
+                            setEditingPerimeterId(null);
+                            setDraftPerimeter([]);
+                          }}
+                          onCancelPerimeter={() => {
+                            setEditingPerimeterId(null);
+                            setDraftPerimeter([]);
+                          }}
                         />
                       </li>
                     ))}
@@ -207,7 +263,6 @@ export function AdminEvacuationPage() {
                     onClick={() => {
                       setAddingHazard((v) => !v);
                       setDrawingHazard(true);
-                      setShowHazards(true);
                     }}
                     className="cursor-pointer rounded-lg bg-danger px-3 py-1.5 text-xs font-bold text-white hover:brightness-110"
                   >
@@ -268,7 +323,6 @@ export function AdminEvacuationPage() {
                         setAddingHazard(false);
                         setDrawingHazard(false);
                         setDraftPolygon([]);
-                        setShowHazards(true);
                       }}
                     />
                   )}
@@ -280,7 +334,6 @@ export function AdminEvacuationPage() {
                           onFocus={() => {
                             if (zone.polygon.length > 0) {
                               setMapFocus(zone.polygon[0]);
-                              setShowHazards(true);
                             }
                           }}
                         />
@@ -291,14 +344,16 @@ export function AdminEvacuationPage() {
               </>
             )}
           </section>
+
           <Link
             to={withBase(hotlinesPath('police'))}
-            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-body font-bold text-card hover:brightness-110"
+            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-card hover:brightness-110"
           >
             Emergency Hotlines
           </Link>
         </div>
       </div>
+
       {officialMapsOpen && <DefaultHazardMapsModal onExit={() => setOfficialMapsOpen(false)} />}
     </>
   );

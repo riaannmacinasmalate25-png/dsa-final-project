@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { freeText } from '../../../../lib/fieldRules';
 import { HAZARD_RISK_META, HAZARD_TYPE_META } from '../../../../data/barangayMap';
 import { deleteHazardZone, toggleHazardZoneActive, updateHazardZone } from '../../../../lib/hazardZones';
 import type { HazardLandZone } from '../../../../types/dashboard';
@@ -55,7 +56,7 @@ export function HazardZoneCard({ zone, onFocus }: HazardZoneCardProps) {
           <textarea
             rows={2}
             value={draftDescription}
-            onChange={(e) => setDraftDescription(e.target.value)}
+            onChange={(e) => setDraftDescription(freeText().format(e.target.value).slice(0, 500))}
             className="w-full rounded-lg border border-black/15 bg-white p-2 text-xs text-ink focus:border-primary focus:outline-none"
           />
           <div className="flex justify-end gap-1.5">

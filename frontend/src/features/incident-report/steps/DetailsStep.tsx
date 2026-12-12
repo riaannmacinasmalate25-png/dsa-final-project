@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatNumberInput, freeText } from '../../../lib/fieldRules';
 import { useNavigate } from 'react-router';
 import { AUTO_INSERT_TAGS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
@@ -33,8 +34,13 @@ export function DetailsStep() {
       setError('Please describe what happened before continuing.');
       return;
     }
+    const textProblem = freeText('Description').error(form.description, { max: 2000 }) ?? freeText('Visible hazards').error(form.visibleHazards, { max: 300 });
+    if (textProblem) {
+      setError(textProblem);
+      return;
+    }
     const people = Number.parseInt(form.estimatedAffectedPeople, 10);
-    if (!Number.isFinite(people) || people < 0) {
+    if (!Number.isFinite(people) || people < 0 || people > 100_000) {
       setError('Please enter the estimated number of people affected.');
       return;
     }
@@ -65,7 +71,7 @@ export function DetailsStep() {
           value={form.description}
           onChange={(event) => {
             setError(null);
-            updateForm({ description: event.target.value });
+            updateForm({ description: freeText().format(event.target.value).slice(0, 2000) });
           }}
           placeholder="Describe what happened, visible hazards, and estimated number of people affected."
           className={`${FIELD} h-48 resize-none px-control-x py-control-y`}
@@ -79,7 +85,7 @@ export function DetailsStep() {
           type="text"
           aria-label="Visible hazards (optional)"
           value={form.visibleHazards}
-          onChange={(event) => updateForm({ visibleHazards: event.target.value })}
+          onChange={(event) => updateForm({ visibleHazards: freeText().format(event.target.value).slice(0, 300) })}
           placeholder="Visible hazards (Optional)"
           className={`${FIELD} h-control px-control-x py-control-y`}
         />
@@ -92,7 +98,7 @@ export function DetailsStep() {
             value={form.estimatedAffectedPeople}
             onChange={(event) => {
               setError(null);
-              updateForm({ estimatedAffectedPeople: event.target.value });
+              updateForm({ estimatedAffectedPeople: formatNumberInput(event.target.value).slice(0, 6) });
             }}
             placeholder="People Affected"
             className={`${FIELD} h-control pr-control-icon pl-control-x`}

@@ -1,5 +1,6 @@
-import { DateInput, IdUpload, PhoneInput, SelectInput, TextInput, VulnerableSectors } from './AuthFields';
-import { SEXES, priorityIdFor, type HouseholdMember, type MemberErrors } from '../household';
+import { AutoCategoryNote, DateInput, DisabilityFields, IdUpload, PhoneInput, SelectInput, TextInput, VulnerableSectors } from './AuthFields';
+import { SEX_OPTIONS } from '../disability';
+import { requiredMemberId, type HouseholdMember, type MemberErrors } from '../household';
 
 const RELATIONSHIPS = ['Spouse', 'Partner', 'Child', 'Parent', 'Sibling', 'Grandparent', 'Grandchild', 'Other relative', 'Non-relative'].map(
   (label) => ({ value: label, label }),
@@ -22,10 +23,11 @@ interface HouseholdMemberCardProps {
 }
 
 /** Auth/Household member (Figma 261:2400): numbered card with one member's details and ID. */
-export function HouseholdMemberCard({ number, member, errors = {}, onChange, savedIdName, forProfile, onBlurContact }: HouseholdMemberCardProps) {
+export function HouseholdMemberCard({ number, member, errors = {}, onChange, savedIdName, onBlurContact }: HouseholdMemberCardProps) {
   const set = <K extends keyof HouseholdMember>(key: K) => (value: HouseholdMember[K]) => onChange({ ...member, [key]: value });
-  // A senior (from the birthday) or PWD member must upload a valid ID.
-  const idFor = priorityIdFor(member.sectors, member.birthday);
+  const idRequired = requiredMemberId(member);
+  const onSectors = (sectors: HouseholdMember['sectors']) =>
+    onChange({ ...member, sectors, ...(sectors.includes('pwd') ? {} : { disabilityType: '', disabilityOther: '' }) });
 
   return (
     <section aria-label={`Household member ${number}`} className="flex w-full flex-col gap-form-row rounded-xl border border-auth-line bg-white p-card">
@@ -37,41 +39,44 @@ export function HouseholdMemberCard({ number, member, errors = {}, onChange, sav
       </div>
       <div className="flex gap-form-col">
         <TextInput label="First name" placeholder="Maria" value={member.firstName} onChange={set('firstName')} error={errors.firstName} className="flex-1" />
-        {forProfile && (
-          <TextInput label="Middle name" placeholder="Santos" value={member.middleName} onChange={set('middleName')} className="flex-1" />
-        )}
+        <TextInput label="Middle name (optional)" placeholder="Santos" value={member.middleName} onChange={set('middleName')} className="flex-1" />
         <TextInput label="Last name" placeholder="Dela Cruz" value={member.lastName} onChange={set('lastName')} error={errors.lastName} className="flex-1" />
       </div>
       <div className="flex gap-form-col">
         <SelectInput label="Relationship" placeholder="Select" options={RELATIONSHIPS} value={member.relationship} onChange={set('relationship')} error={errors.relationship} className="flex-1" />
-        <DateInput label={forProfile ? 'Birthday (MM/DD/YYYY)' : 'Birthday'} value={member.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
+        <SelectInput label="Sex" placeholder="Select" options={SEX_OPTIONS} value={member.sex} onChange={set('sex')} error={errors.sex} className="flex-1" />
       </div>
-      <div className="flex gap-form-col">
-        <SelectInput label="Sex" placeholder="Select" options={SEXES} value={member.sex} onChange={set('sex')} error={errors.sex} className="flex-1" />
-        <PhoneInput
-          label="Contact number (optional)"
-          value={member.contact}
-          onChange={(contact) => onChange({ ...member, contact })}
-          onBlur={() => onBlurContact?.()}
-          error={errors.contact}
-          className="flex-1"
+      <div className="flex flex-col gap-1">
+        <div className="flex gap-form-col">
+          <DateInput label="Birthday" value={member.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
+          <PhoneInput
+            label="Contact number (optional)"
+            value={member.contact}
+            onChange={(contact) => onChange({ ...member, contact })}
+            onBlur={() => onBlurContact?.()}
+            error={errors.contact}
+            className="flex-1"
+          />
+        </div>
+        <AutoCategoryNote birthday={member.birthday} />
+      </div>
+      <VulnerableSectors value={member.sectors} onChange={onSectors} />
+      {member.sectors.includes('pwd') && (
+        <DisabilityFields
+          type={member.disabilityType}
+          other={member.disabilityOther}
+          onType={set('disabilityType')}
+          onOther={set('disabilityOther')}
+          errors={errors}
         />
-      </div>
-      <VulnerableSectors
-        value={member.sectors}
-        onChange={set('sectors')}
-        birthday={member.birthday}
-        disabilityType={member.disabilityType}
-        onDisabilityTypeChange={set('disabilityType')}
-        disabilityError={errors.disabilityType}
-      />
+      )}
       <IdUpload
-        title={idFor ? 'Upload valid ID (required)' : 'Upload valid ID or birth certificate'}
+        title={idRequired ? `Upload ${idRequired}` : 'Upload valid ID or birth certificate'}
         hint={
           savedIdName && !member.idFile
             ? `On file: ${savedIdName}. Upload to replace.`
-            : idFor
-              ? `${idFor.prompt} JPG or PNG, up to 5 MB`
+            : idRequired
+              ? `Required. JPG or PNG, up to 5 MB`
               : 'Optional for minors. JPG or PNG, up to 5 MB'
         }
         file={member.idFile}

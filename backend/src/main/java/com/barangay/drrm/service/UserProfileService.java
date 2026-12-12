@@ -8,6 +8,8 @@ import com.barangay.drrm.dto.AuthDtos.LoginRequest;
 import com.barangay.drrm.dto.AuthDtos.ProfileUpdateRequest;
 import com.barangay.drrm.dto.AuthDtos.RegisterRequest;
 import com.barangay.drrm.dto.AuthDtos.UserProfileResponse;
+import com.barangay.drrm.model.DisabilityType;
+import com.barangay.drrm.security.DeactivatedAccounts;
 import com.barangay.drrm.model.FamilyMember;
 import com.barangay.drrm.model.UserProfile;
 import com.barangay.drrm.model.UserRole;
@@ -31,6 +33,7 @@ import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.Year;
+import com.barangay.drrm.util.FieldRules;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -48,6 +51,7 @@ public class UserProfileService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JdbcTemplate jdbcTemplate;
+    private final DeactivatedAccounts deactivatedAccounts;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Value("${app.security.admin-bootstrap-email:}")
@@ -60,7 +64,9 @@ public class UserProfileService {
                               FamilyMemberRepository familyMemberRepository,
                               PasswordEncoder passwordEncoder,
                               JwtService jwtService,
-                              JdbcTemplate jdbcTemplate) {
+                              JdbcTemplate jdbcTemplate,
+                              DeactivatedAccounts deactivatedAccounts) {
+        this.deactivatedAccounts = deactivatedAccounts;
         this.userProfileRepository = userProfileRepository;
         this.familyMemberRepository = familyMemberRepository;
         this.passwordEncoder = passwordEncoder;
@@ -136,6 +142,53 @@ public class UserProfileService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        // Public registration always creates a CITIZEN account; never trust client-supplied role.
+        UserProfile saved = createAccount(request, UserRole.CITIZEN);
+        String token = jwtService.generateToken(saved);
+        return new AuthResponse(token, "Bearer", UserProfileResponse.from(saved));
+    }
+
+    /** An account made by an admin in the Account Editor, with the role they chose. */
+    @Transactional
+    public UserProfileResponse createAccountForAdmin(RegisterRequest request, UserRole role) {
+        return UserProfileResponse.from(createAccount(request, role == null ? UserRole.CITIZEN : role));
+    }
+
+    @Transactional
+    public UserProfileResponse setActive(UUID userId, boolean active) {
+        UserProfile user = getUserWithFamilyOrThrow(userId);
+        user.setActive(active);
+        UserProfile saved = userProfileRepository.saveAndFlush(user);
+        deactivatedAccounts.set(userId, !active);
+        return UserProfileResponse.from(saved);
+    }
+
+    @Transactional
+    public UserProfileResponse setRole(UUID userId, UserRole role) {
+        if (role == null) {
+            throw badRequest("A role is required.");
+        }
+        UserProfile user = getUserWithFamilyOrThrow(userId);
+        user.setRole(role);
+        return UserProfileResponse.from(userProfileRepository.saveAndFlush(user));
+    }
+
+    @Transactional
+    public void resetPassword(UUID userId, String newPassword) {
+        validatePassword(newPassword);
+        UserProfile user = getUserWithFamilyOrThrow(userId);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userProfileRepository.save(user);
+    }
+
+    /** Refills the set of deactivated accounts, so their old tokens stop working after a restart too. */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional(readOnly = true)
+    public void loadDeactivatedAccounts() {
+        deactivatedAccounts.replaceAll(userProfileRepository.findByActiveFalse().stream().map(UserProfile::getId).toList());
+    }
+
+    private UserProfile createAccount(RegisterRequest request, UserRole role) {
         if (request == null) {
             throw badRequest("Registration payload is required.");
         }
@@ -184,10 +237,9 @@ public class UserProfileService {
         user.setAge(age);
         user.setAddress(address);
         user.setContactNumber(contact);
-        user.setPrimaryCategory(request.primaryCategory() != null ? request.primaryCategory() : VulnerabilityCategory.REGULAR);
-        user.setCategories(request.categories());
-        // Public registration always creates a CITIZEN account; never trust client-supplied role.
-        user.setRole(UserRole.CITIZEN);
+        applyDemographics(user, request.birthday(), request.sex(), true, request.categories(),
+                request.primaryCategory(), request.disabilityType(), request.disabilityOther());
+        user.setRole(role);
         user.setUrn(generateUniqueUrn(resolvePurokCode(request.purok(), address)));
 
         if (request.familyMembers() != null) {
@@ -197,9 +249,7 @@ public class UserProfileService {
             }
         }
 
-        UserProfile saved = userProfileRepository.saveAndFlush(user);
-        String token = jwtService.generateToken(saved);
-        return new AuthResponse(token, "Bearer", UserProfileResponse.from(saved));
+        return userProfileRepository.saveAndFlush(user);
     }
 
     @Transactional(readOnly = true)
@@ -213,6 +263,9 @@ public class UserProfileService {
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email/username or password.");
+        }
+        if (!user.isActive()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This account has been deactivated. Contact the barangay office.");
         }
 
         String token = jwtService.generateToken(user);
@@ -266,10 +319,11 @@ public class UserProfileService {
         }
         user.setAddress(requireAddress(request.address()));
         user.setContactNumber(normalizeAndValidatePhone(request.contactNumber()));
-        if (request.primaryCategory() != null) {
-            user.setPrimaryCategory(request.primaryCategory());
-            user.setCategories(request.categories());
-        }
+        List<VulnerabilityCategory> requested = request.categories() != null || request.primaryCategory() != null
+                ? request.categories() : user.getCategories();
+        applyDemographics(user, user.getBirthday(), request.sex() != null ? request.sex() : user.getSex(), false,
+                requested, request.primaryCategory() != null ? request.primaryCategory() : user.getPrimaryCategory(),
+                request.disabilityType(), request.disabilityOther());
         // Citizens cannot elevate or modify their role via profile update.
 
         UserProfile saved = userProfileRepository.saveAndFlush(user);
@@ -429,9 +483,6 @@ public class UserProfileService {
         if (request.birthday() == null) {
             throw badRequest("Family member birthday is required.");
         }
-        if (request.category() == null) {
-            throw badRequest("Family member category is required.");
-        }
         Integer age = resolveAndValidateAge(request.birthday(), request.age(), 0, 120, "Family member birthday");
         member.setFullName(names.fullName());
         member.setFirstName(names.firstName());
@@ -440,8 +491,98 @@ public class UserProfileService {
         member.setRelationship(relationship);
         member.setBirthday(request.birthday());
         member.setAge(age);
-        member.setCategory(request.category());
-        member.setCategories(request.categories());
+        List<VulnerabilityCategory> requested = request.categories() != null ? request.categories()
+                : request.category() != null ? List.of(request.category()) : List.of();
+        List<VulnerabilityCategory> categories = deriveCategories(request.birthday(), requested);
+        member.setCategory(primaryOf(categories));
+        member.setCategories(categories);
+        member.setSex(normalizeSex(request.sex(), false));
+        DisabilityDetail detail = disabilityDetail(categories, request.disabilityType(), request.disabilityOther());
+        member.setDisabilityType(detail.type());
+        member.setDisabilityOther(detail.other());
+    }
+
+    private static final int MINOR_BELOW_AGE = 18;
+    private static final int SENIOR_FROM_AGE = 60;
+
+    /**
+     * Child and Senior come from the birthday, never from what the client ticked. Only PWD and
+     * Pregnant are taken from the request. Highest priority first: PWD, Senior, Pregnant, Children.
+     */
+    static List<VulnerabilityCategory> deriveCategories(LocalDate birthday, List<VulnerabilityCategory> requested) {
+        boolean pwd = requested != null && requested.contains(VulnerabilityCategory.PWD);
+        boolean pregnant = requested != null && requested.contains(VulnerabilityCategory.PREGNANT);
+        int age = birthday == null ? -1 : Period.between(birthday, LocalDate.now()).getYears();
+        List<VulnerabilityCategory> out = new java.util.ArrayList<>();
+        if (pwd) out.add(VulnerabilityCategory.PWD);
+        if (age >= SENIOR_FROM_AGE) out.add(VulnerabilityCategory.SENIOR);
+        if (pregnant) out.add(VulnerabilityCategory.PREGNANT);
+        if (age >= 0 && age < MINOR_BELOW_AGE) out.add(VulnerabilityCategory.CHILDREN);
+        return out;
+    }
+
+    private static VulnerabilityCategory primaryOf(List<VulnerabilityCategory> categories) {
+        return categories.isEmpty() ? VulnerabilityCategory.REGULAR : categories.get(0);
+    }
+
+    private record DisabilityDetail(String type, String other) {
+    }
+
+    /** PWD needs a disability type (and text for OTHER); anyone else has none stored. */
+    private static DisabilityDetail disabilityDetail(List<VulnerabilityCategory> categories, String type, String other) {
+        if (!categories.contains(VulnerabilityCategory.PWD)) {
+            return new DisabilityDetail(null, null);
+        }
+        DisabilityType parsed;
+        try {
+            parsed = DisabilityType.parse(type);
+        } catch (IllegalArgumentException e) {
+            throw badRequest("Unknown disability type.");
+        }
+        if (parsed == null) {
+            throw badRequest("Choose the type of disability.");
+        }
+        String text = trimToNull(other);
+        if (parsed == DisabilityType.OTHER) {
+            if (text == null) {
+                throw badRequest("Describe the disability when you choose Other.");
+            }
+            if (text.length() > 120) {
+                throw badRequest("The disability description must be 120 characters or fewer.");
+            }
+            return new DisabilityDetail(parsed.name(), text);
+        }
+        return new DisabilityDetail(parsed.name(), null);
+    }
+
+    private static String normalizeSex(String sex, boolean required) {
+        String value = trimToNull(sex);
+        if (value == null) {
+            if (required) {
+                throw badRequest("Select your sex.");
+            }
+            return null;
+        }
+        String upper = value.toUpperCase(Locale.ROOT);
+        if (!upper.equals("MALE") && !upper.equals("FEMALE")) {
+            throw badRequest("Sex must be Male or Female.");
+        }
+        return upper;
+    }
+
+    /** Sets the sex, derived categories and disability detail shared by registering and editing a profile. */
+    private static void applyDemographics(UserProfile user, LocalDate birthday, String sex, boolean sexRequired,
+                                          List<VulnerabilityCategory> requested, VulnerabilityCategory primary,
+                                          String disabilityType, String disabilityOther) {
+        List<VulnerabilityCategory> base = requested != null ? requested
+                : primary != null ? List.of(primary) : List.of();
+        List<VulnerabilityCategory> categories = deriveCategories(birthday, base);
+        user.setSex(normalizeSex(sex, sexRequired));
+        user.setPrimaryCategory(primaryOf(categories));
+        user.setCategories(categories);
+        DisabilityDetail detail = disabilityDetail(categories, disabilityType, disabilityOther);
+        user.setDisabilityType(detail.type());
+        user.setDisabilityOther(detail.other());
     }
 
     private record NameParts(String firstName, String middleName, String middleInitial, String lastName, String fullName) {
@@ -453,10 +594,10 @@ public class UserProfileService {
                                           String middleInitial,
                                           String lastName,
                                           String label) {
-        String first = trimToNull(firstName);
-        String mid = trimToNull(middleName);
+        String first = FieldRules.personName("First name", firstName, false, 60);
+        String mid = FieldRules.personName("Middle name", middleName, false, 60);
         String midInit = trimToNull(middleInitial);
-        String last = trimToNull(lastName);
+        String last = FieldRules.personName("Last name", lastName, false, 60);
         String cleanFull = trimToNull(fullName);
 
         if (first != null && last != null) {

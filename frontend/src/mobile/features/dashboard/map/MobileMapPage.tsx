@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
-import { MAP_CENTER, MAP_ZOOM } from '../../../../data/barangayMap';
+import { DEFAULT_MAP_LAYERS, MAP_CENTER, MAP_ZOOM } from '../../../../data/barangayMap';
 import { MapLayersControl } from '../../../../features/dashboard/map/MapLayersControl';
 import { MapZoomControls } from '../../../../features/dashboard/map/MapZoomControls';
 import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
@@ -23,7 +23,7 @@ interface MobileMapPageProps {
 export function MobileMapPage({ onBack }: MobileMapPageProps) {
   useScrollToTop();
   const [layersOpen, setLayersOpen] = useState(false);
-  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ safe: true, danger: true, evacuation: false });
+  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ ...DEFAULT_MAP_LAYERS, evacuation: false });
   const toggleLayer = (key: MapLayerKey) => setVisible((current) => ({ ...current, [key]: !current[key] }));
 
   return (

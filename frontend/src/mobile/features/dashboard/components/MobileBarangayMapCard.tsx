@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import externalIcon from '../../../../assets/dashboard/external-page.svg';
 import { Card } from '../../../../components/Card';
-import { MAP_CENTER, MAP_ZOOM } from '../../../../data/barangayMap';
+import { DEFAULT_MAP_LAYERS, MAP_CENTER, MAP_ZOOM } from '../../../../data/barangayMap';
 import { MapLayersControl } from '../../../../features/dashboard/map/MapLayersControl';
 import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
 import '../../../../lib/map/leafletPatches';
@@ -23,7 +23,7 @@ interface MobileBarangayMapCardProps {
  */
 export function MobileBarangayMapCard({ base }: MobileBarangayMapCardProps) {
   const [layersOpen, setLayersOpen] = useState(false);
-  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ safe: true, danger: true, evacuation: false });
+  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ ...DEFAULT_MAP_LAYERS, evacuation: false });
   const toggleLayer = (key: MapLayerKey) => setVisible((current) => ({ ...current, [key]: !current[key] }));
 
   return (

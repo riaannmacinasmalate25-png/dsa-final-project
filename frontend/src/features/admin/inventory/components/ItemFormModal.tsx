@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { freeText, numberError, thingName, todayIso } from '../../../../lib/fieldRules';
 import calendarIcon from '../../../../assets/admin/inventory/calendar.svg';
 import { Button } from '../../../../components/Button';
 import { ExitTab } from '../../../../components/ExitTab';
@@ -57,11 +58,10 @@ const text = (value: string | null | undefined) => value ?? '';
 const numberText = (value: number | null | undefined) => (value == null ? '' : String(value));
 const parseNumber = (value: string) => (value.trim() === '' ? null : Number(value));
 
-/** Today as yyyy-mm-dd in local time, to compare with the date input. */
-function todayIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
+/** The most one item row may hold, and what the name and supplier boxes accept (same rules as the server). */
+const MAX_STOCK = 9_999_999;
+const ITEM_NAME_RULE = thingName('Item name');
+const SUPPLIER_RULE = thingName('Supplier');
 
 /** Reasons offered when stock is changed in Edit Item; any other reason can be typed. */
 const ADD_REASONS = ['Supply received', 'Returned to stock', 'Count correction'];
@@ -109,7 +109,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const [stockAction, setStockAction] = useState<'add' | 'remove'>('add');
   const [stockAmount, setStockAmount] = useState('');
   const [stockReason, setStockReason] = useState('');
-  const [today] = useState(todayIso);
+  const [today] = useState(() => todayIso());
   const [saving, setSaving] = useState<'save' | 'archive' | null>(null);
   const toast = useToast();
 
@@ -205,7 +205,8 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     const parsedQty = countByContainer ? totalUnits : Number.parseInt(quantity || '0', 10);
     const parsedThreshold = Number.parseInt(lowStockThreshold, 10);
 
-    if (!trimmedName) return setError('Item name is required.');
+    const nameProblem = ITEM_NAME_RULE.error(trimmedName, { required: true });
+    if (nameProblem) return setError(nameProblem);
     setName(trimmedName);
     if (countByContainer && fullContainers > 0 && perContainer <= 0) {
       return setError(`Enter how many ${unitLabel} are in one ${containerName}.`);
@@ -230,7 +231,12 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     if (needsExpiration && !expirationDate) {
       return setError(`Expiration date is required for ${categorySchema?.label ?? 'this category'} items.`);
     }
-    if (!trimmedSupplier) return setError('Supplier is required.');
+    const supplierProblem = SUPPLIER_RULE.error(trimmedSupplier, { required: true });
+    if (supplierProblem) return setError(supplierProblem);
+    const quantityProblem = numberError('Stock', String(Number.isNaN(parsedQty) ? 0 : parsedQty), { max: MAX_STOCK }) ?? numberError('Amount', String(changeAmount), { max: MAX_STOCK }) ?? numberError('Low stock threshold', String(parsedThreshold), { max: MAX_STOCK });
+    if (quantityProblem) return setError(quantityProblem);
+    const reasonProblem = freeText('Reason').error(stockReason, { max: 120 });
+    if (reasonProblem) return setError(reasonProblem);
     if (needs('CONTAINER') && !containerType) return setError('Pick a container, or No container if it came loose.');
     // An expired supply is allowed (it is counted as expired), but only on purpose.
     if (
@@ -396,7 +402,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
       <FormField label="Reason" required={Number(stockAmount) > 0}>
         <ComboPicker
           value={stockReason}
-          onChange={setStockReason}
+          onChange={(next) => setStockReason(freeText('Reason').format(next).slice(0, 120))}
           options={stockAction === 'add' ? ADD_REASONS : REMOVE_REASONS}
           placeholder="Select or type a reason"
         />
@@ -456,7 +462,8 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(ITEM_NAME_RULE.format(e.target.value))}
+                maxLength={120}
                 onBlur={() => setName((prev) => formatUniformName(prev))}
                 placeholder="Enter item name"
                 className={INPUT_BOX}
@@ -597,7 +604,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
 
           <div className="sm:col-span-2">
             <FormField label="Supplier" required>
-              <ComboPicker value={supplier} onChange={setSupplier} options={SUPPLIER_SUGGESTIONS} placeholder="Select or type a supplier" />
+              <ComboPicker value={supplier} onChange={(next) => setSupplier(SUPPLIER_RULE.format(next).slice(0, 120))} options={SUPPLIER_SUGGESTIONS} placeholder="Select or type a supplier" />
             </FormField>
           </div>
           <p className="sm:col-span-2 -mt-2 text-caption text-legend-ink/60">

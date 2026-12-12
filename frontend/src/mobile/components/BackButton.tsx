@@ -19,7 +19,7 @@ export function BackButton({ onClick, tone }: BackButtonProps) {
       type="button"
       onClick={onClick}
       aria-label="Back"
-      className={`flex size-mobile-back shrink-0 cursor-pointer items-center justify-center rounded-full ${TONE[tone]}`}
+      className={`m-btn-icon cursor-pointer ${TONE[tone]}`}
     >
       <BackArrowIcon />
     </button>

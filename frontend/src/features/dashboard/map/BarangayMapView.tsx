@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
-import { MAP_CENTER, MAP_ZOOM } from '../../../data/barangayMap';
+import { DEFAULT_MAP_LAYERS, MAP_CENTER, MAP_ZOOM } from '../../../data/barangayMap';
 import '../../../lib/map/leafletPatches';
 import { MAP_ATTRIBUTION, MAP_TILE_URL } from '../../../lib/map/mapConfig';
 import type { MapLayerKey, MapSize } from '../../../types/dashboard';
@@ -19,11 +19,7 @@ export function BarangayMapView({ size }: BarangayMapViewProps) {
   const mapViewRef = useRef<HTMLDivElement>(null);
   const [layersOpen, setLayersOpen] = useState(false);
   const [officialMapsOpen, setOfficialMapsOpen] = useState(false);
-  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({
-    safe: true,
-    danger: true,
-    evacuation: true,
-  });
+  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ ...DEFAULT_MAP_LAYERS });
 
   const toggleLayer = (key: MapLayerKey) => setVisible((current) => ({ ...current, [key]: !current[key] }));
 

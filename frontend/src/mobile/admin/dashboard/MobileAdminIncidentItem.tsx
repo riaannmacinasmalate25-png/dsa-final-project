@@ -67,7 +67,7 @@ export function MobileAdminIncidentItem({ incident, mode, onToggle }: MobileAdmi
       {expanded && (
         <Link
           to={adminReportPath(incident.ticketId)}
-          className="flex h-8.5 items-center justify-center rounded-lg bg-navy text-sm font-semibold text-white shadow-chip-sm hover:brightness-125"
+          className="m-btn-compact bg-navy text-white shadow-chip-sm hover:brightness-125"
         >
           View Report
         </Link>

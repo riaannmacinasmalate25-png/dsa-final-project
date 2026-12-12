@@ -21,6 +21,7 @@ interface CenterOverride {
   name?: string;
   address?: string;
   coverageArea?: string;
+  coveragePolygon?: readonly LatLng[];
   capacity?: number;
   evacuees?: number;
   isFull?: boolean;
@@ -87,6 +88,7 @@ function getSnapshot(): readonly EvacuationSite[] {
       name: override.name ?? center.name,
       address: override.address ?? center.address,
       coverageArea: override.coverageArea ?? center.coverageArea,
+      coveragePolygon: override.coveragePolygon ?? center.coveragePolygon,
       capacity: override.capacity ?? center.capacity,
       evacuees: override.evacuees ?? center.evacuees,
       isFull: override.isFull ?? center.isFull,
@@ -156,13 +158,14 @@ export function toggleEvacuationCenterFull(id: string) {
   });
 }
 
-/** Update name, address, coverage area, evacuees, capacity, or full status for a center. */
+/** Update name, address, coverage area, perimeter polygon, evacuees, capacity, or full status for a center. */
 export function updateEvacuationCenter(
   id: string,
   patch: {
     name?: string;
     address?: string;
     coverageArea?: string;
+    coveragePolygon?: readonly LatLng[];
     capacity?: number;
     evacuees?: number;
     isFull?: boolean;
@@ -188,10 +191,25 @@ export function updateEvacuationCenter(
       ...(patch.name !== undefined ? { name: patch.name } : {}),
       ...(patch.address !== undefined ? { address: patch.address } : {}),
       ...(patch.coverageArea !== undefined ? { coverageArea: patch.coverageArea } : {}),
+      ...(patch.coveragePolygon !== undefined && patch.coveragePolygon.length >= 3
+        ? { coveragePolygon: patch.coveragePolygon }
+        : {}),
       capacity: nextCapacity,
       evacuees: nextEvacuees,
       isFull: nextFull,
     },
+  });
+}
+
+/** Restore a center's perimeter polygon to its default boundary. */
+export function resetEvacuationCenterPerimeter(id: string) {
+  const { map } = readOverrides();
+  const existing = map[id];
+  if (!existing?.coveragePolygon) return;
+  const { coveragePolygon: _, ...rest } = existing;
+  writeOverrides({
+    ...map,
+    [id]: rest,
   });
 }
 

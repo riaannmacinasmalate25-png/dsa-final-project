@@ -62,6 +62,8 @@ export const ADMIN_ROUTES = {
   inventoryItems: '/admin/inventory/items',
   inventoryBundles: '/admin/inventory/bundles',
   inventoryLog: '/admin/inventory/log',
+  /** Account Editor: make, monitor and edit every account. */
+  accounts: '/admin/accounts',
   /** Profile menu pages, opened from the circular icon in the logged-in top bar. */
   editProfile: '/admin/account/profile',
   accountSettings: '/admin/account/settings',

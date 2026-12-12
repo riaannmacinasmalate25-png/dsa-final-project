@@ -22,8 +22,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
     private final JwtService jwtService;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    private final DeactivatedAccounts deactivated;
+
+    public JwtAuthenticationFilter(JwtService jwtService, DeactivatedAccounts deactivated) {
         this.jwtService = jwtService;
+        this.deactivated = deactivated;
     }
 
     @Override
@@ -34,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith(BEARER_PREFIX)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             String token = header.substring(BEARER_PREFIX.length()).trim();
-            jwtService.parseAndVerify(token).ifPresent(user -> {
+            jwtService.parseAndVerify(token).filter(user -> !deactivated.contains(user.userId())).ifPresent(user -> {
                 var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name()));
                 var auth = new UsernamePasswordAuthenticationToken(user, null, authorities);
                 auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

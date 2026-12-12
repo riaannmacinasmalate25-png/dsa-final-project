@@ -13,7 +13,7 @@ export const AUTH_DESCRIPTION =
  * Left half of the Sign In and Registration frames: the hero photo under a navy overlay and
  * bottom fade, the SINAG DRRM brand, and the portal badge and headline. Pinned while the form scrolls.
  */
-export function AuthHero() {
+export function AuthHero({ about = false }: { about?: boolean }) {
   return (
     <aside className="relative h-full min-w-0 flex-1 overflow-hidden bg-navy">
       <img src={heroPhoto} alt="" className="absolute inset-0 size-full object-cover" />
@@ -47,6 +47,13 @@ export function AuthHero() {
         <p className="max-w-160 font-heading text-[52px] leading-[1.1] font-bold tracking-[-0.02em] text-white">
           Guiding Communities Through Every Disaster.
         </p>
+        {about && (
+          <p className="max-w-150 type-subtitle text-white/85">
+            SINAG is the disaster risk reduction and management system of Barangay 1, Bacacay, Albay. It is made for the
+            residents of Barangay 1: register your household to receive evacuation plans, hazard and weather alerts, to
+            report incidents, and to line up for relief goods in a fair, priority-based queue.
+          </p>
+        )}
       </div>
     </aside>
   );

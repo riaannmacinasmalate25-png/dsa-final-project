@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { freeText, settle, thingName } from '../../../../lib/fieldRules';
 import { HAZARD_RISK_META, HAZARD_TYPE_META, MAP_CENTER } from '../../../../data/barangayMap';
 import { addHazardZone } from '../../../../lib/hazardZones';
 import type { DisasterHazardType, HazardRiskLevel, LatLng } from '../../../../types/dashboard';
@@ -55,8 +56,9 @@ export function AddHazardZoneForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError('Enter a zone name (e.g. Purok 1 Lahar Zone).');
+    const problem = thingName('Zone name').error(name, { required: true }) ?? freeText('Advisory').error(description, { max: 500 });
+    if (problem) {
+      setError(problem);
       return;
     }
     if (points.length < 3) {
@@ -64,10 +66,10 @@ export function AddHazardZoneForm({
       return;
     }
     addHazardZone({
-      name,
+      name: settle(name),
       hazardType,
       riskLevel,
-      description: description.trim() || HAZARD_TYPE_META[hazardType].defaultDescription,
+      description: settle(description) || HAZARD_TYPE_META[hazardType].defaultDescription,
       polygon: points,
     });
     onCreated();
@@ -170,7 +172,7 @@ export function AddHazardZoneForm({
           type="text"
           value={name}
           onChange={(e) => {
-            setName(e.target.value);
+            setName(thingName().format(e.target.value));
             if (error) setError('');
           }}
           placeholder="e.g. Purok 1 Lahar Susceptible Zone"
@@ -184,7 +186,7 @@ export function AddHazardZoneForm({
           rows={2}
           value={description}
           onChange={(e) => {
-            setDescription(e.target.value);
+            setDescription(freeText().format(e.target.value));
             setEditedDescription(true);
           }}
           placeholder="e.g. This zone is susceptible to lahar..."

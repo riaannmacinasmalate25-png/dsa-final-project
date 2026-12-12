@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useMatch } from 'react-router';
-import plusIcon from '../../../../assets/incident-report/plus.png';
-import clockIcon from '../../../../assets/incident-report/clock.png';
+import plusIcon from '../../../../assets/incident-report/tab-new-report.svg';
+import clockIcon from '../../../../assets/incident-report/tab-track-status.svg';
 import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
 import { reportStepPath } from '../../../../features/incident-report/steps';
 import { ROUTES } from '../../../../routes';
@@ -28,7 +28,7 @@ function MobileReportTab({ to, current, icon, children }: TabProps) {
   );
 }
 
-/** New Report / Track Status tabs under the app bar with live active count. */
+/** New Report / Track Status tabs (Figma "Incident Tabs" 1697:9686) with the live active count. */
 export function MobileReportTabs() {
   const onTrackStatus = useMatch(ROUTES.trackStatus) !== null;
   const { activeCount } = useIncidentReportForm();
@@ -44,7 +44,7 @@ export function MobileReportTabs() {
       <MobileReportTab to={ROUTES.trackStatus} current={onTrackStatus} icon={clockIcon}>
         <span>Track Status</span>
         {activeCount !== null && (
-          <span className="rounded-pill bg-primary px-1.5 py-0.5 text-2xs font-extrabold text-white tabular-nums">
+          <span className="rounded-pill bg-primary px-1.5 py-0.5 text-white tabular-nums m-type-pill">
             {activeCount}
           </span>
         )}

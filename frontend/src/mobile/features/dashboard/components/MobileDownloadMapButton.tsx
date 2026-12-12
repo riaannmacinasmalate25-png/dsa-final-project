@@ -8,8 +8,8 @@ interface MobileDownloadMapButtonProps {
 }
 
 const VARIANT = {
-  card: { wrap: 'right-3.25 bottom-4', button: 'h-7.5 w-34.25 gap-2 pl-3.25 text-xs' },
-  wide: { wrap: 'inset-x-9.25 bottom-5.75', button: 'h-10 w-full justify-center gap-3 text-sm' },
+  card: { wrap: 'right-3.25 bottom-4', button: 'm-btn-compact' },
+  wide: { wrap: 'inset-x-9.25 bottom-5.75', button: 'm-btn w-full' },
 } as const;
 
 /**
@@ -63,7 +63,7 @@ export function MobileDownloadMapButton({ variant = 'card' }: MobileDownloadMapB
         disabled={downloading}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        className={`flex cursor-pointer items-center rounded-card bg-primary font-extrabold text-white shadow-raised hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${look.button}`}
+        className={`cursor-pointer bg-primary text-white shadow-raised hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${look.button}`}
       >
         <img src={downloadIcon} alt="" className="h-3.75 w-4 object-contain" />
         {downloading ? 'Preparing…' : 'Download Map'}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { SearchInput } from '../../components/SearchInput';
+import { formatDateTime } from '../../lib/dates';
 import { listIncidents, subscribeToIncidentChanges } from '../../services/api';
 import { useSession } from '../auth/session';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../types/dashboard';
@@ -35,12 +36,7 @@ function formatCategoryLabel(category: string): string {
 function formatReportedTime(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatDateTime(parsed);
 }
 
 function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {

@@ -108,6 +108,18 @@ public class BarangayDemographic {
         this.infantsToddlers = infantsToddlers;
     }
 
+    /** Persons with disability by type, stored as "VISUAL=2,HEARING=1" (see {@link DisabilityType}). */
+    @Column(name = "disability_breakdown", length = 255)
+    private String disabilityBreakdown;
+
+    public String getDisabilityBreakdown() {
+        return disabilityBreakdown;
+    }
+
+    public void setDisabilityBreakdown(String disabilityBreakdown) {
+        this.disabilityBreakdown = disabilityBreakdown;
+    }
+
     public Integer getPregnantWomen() {
         return pregnantWomen;
     }

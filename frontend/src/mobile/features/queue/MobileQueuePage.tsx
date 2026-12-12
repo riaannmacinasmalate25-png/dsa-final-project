@@ -76,7 +76,7 @@ export function MobileQueuePage() {
         type="button"
         onClick={() => void openRequestSheet()}
         aria-busy={checking}
-        className="mt-6.5 mr-0.5 ml-2.5 flex h-15.25 cursor-pointer items-center justify-center gap-1.5 rounded-[13px] bg-success font-display text-xl text-white transition hover:bg-success-deep"
+        className="m-btn mt-6.5 mr-0.5 ml-2.5 cursor-pointer bg-success text-white transition hover:bg-success-deep"
       >
         <img src={plusIcon} alt="" className="size-6.75" />
         Request Relief Goods

@@ -18,7 +18,7 @@ export function NavAccount({ routes }: { routes?: AccountRoutes }) {
   return (
     <Link
       to={ROUTES.signIn}
-      className="flex h-control-compact shrink-0 items-center rounded-nav border border-white/70 px-compact-x type-button whitespace-nowrap text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="flex h-control-compact shrink-0 items-center rounded-nav border border-white/70 px-compact-x type-button whitespace-nowrap text-white max-md:m-btn-compact transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       Log in
     </Link>

@@ -70,7 +70,7 @@ export function MobileRecordsPage() {
             )}
           </div>
         </div>
-        <p className="mt-2 px-2 text-[10px] text-placeholder">
+        <p className="mt-2 px-2 m-type-caption text-placeholder">
           Some sources document Northern Albay events, not Bacacay-specific impacts.
         </p>
         <ul className="mt-6 flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto pb-4">

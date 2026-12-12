@@ -13,12 +13,12 @@ export function MobileNavRowContent({ label, active, expanded }: MobileNavRowCon
   return (
     <>
       <NavIndicator active={active} />
-      <span className="ml-2 min-w-0 flex-1 font-sans text-mobile-nav font-medium">{label}</span>
+      <span className={`min-w-0 flex-1 m-type-nav ${active ? 'font-bold' : ''}`}>{label}</span>
       {expanded !== undefined && (
         <img
           src={chevronDown}
           alt=""
-          className={`size-7.5 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          className={`size-6 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
         />
       )}
     </>

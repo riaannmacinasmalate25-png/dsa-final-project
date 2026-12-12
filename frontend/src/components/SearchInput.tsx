@@ -1,4 +1,5 @@
 import raisedSearchIcon from '../assets/hotlines/search.png';
+import { searchText } from '../lib/fieldRules';
 import insetSearchIcon from '../assets/records/search.svg';
 import pillSearchIcon from '../assets/admin/inventory/catalog-search.svg';
 
@@ -106,7 +107,7 @@ export function SearchInput({ placeholder, label, onSearch, value, variant = 'ra
         aria-label={label}
         placeholder={placeholder}
         value={value}
-        onChange={(event) => onSearch(event.target.value)}
+        onChange={(event) => onSearch(searchText.format(event.target.value))}
         className={`min-w-0 flex-1 bg-transparent outline-none ${styles.ink ?? 'text-ink'} ${styles.input}`}
       />
     </label>

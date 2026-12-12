@@ -38,11 +38,11 @@ export function MobileTyphoonDetailPopup({ record, onClose }: MobileTyphoonDetai
               type="button"
               onClick={close}
               aria-label="Close"
-              className="absolute top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/24 bg-ink/9"
+              className="m-btn-icon absolute top-4 right-4 cursor-pointer border border-white/24 bg-ink/9"
             >
               <CloseIcon tone="dark" />
             </button>
-            <h2 id="mobile-typhoon-title" className="px-14 text-center text-mobile-record-popup-title font-bold text-navy">
+            <h2 id="mobile-typhoon-title" className="px-14 text-center text-navy m-type-page-title">
               {record.name}
             </h2>
             <p className="mt-1 text-mobile-ticket-detail font-semibold text-primary">{DISASTER_TYPE_LABELS[record.disasterType]}</p>
@@ -79,7 +79,7 @@ export function MobileTyphoonDetailPopup({ record, onClose }: MobileTyphoonDetai
             <button
               type="button"
               onClick={handleViewAreas}
-              className="mt-10 flex h-10.75 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-tab bg-primary px-5 text-base font-bold text-white shadow-raised hover:brightness-110"
+              className="m-btn mt-10 shrink-0 cursor-pointer bg-primary text-white shadow-raised hover:brightness-110"
             >
               <img src={locationWhiteIcon} alt="" className="h-6 w-6.25" />
               View affected areas

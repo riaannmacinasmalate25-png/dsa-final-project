@@ -27,7 +27,7 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
         className="flex overflow-hidden"
         style={{ zoom: scale, width: `calc(100dvw / ${scale})`, height: `calc(100dvh / ${scale})` }}
       >
-        <AuthHero />
+        <AuthHero about={mode === 'register'} />
         <div ref={panel} className="h-full w-145 shrink-0 overflow-y-auto bg-white">
           <div className="flex min-h-full flex-col items-center justify-center p-auth">
             <div className={`flex w-full flex-col gap-form-row ${mode === 'sign-in' ? 'max-w-auth-login' : 'max-w-auth-signup'}`}>

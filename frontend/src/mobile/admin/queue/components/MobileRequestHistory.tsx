@@ -69,7 +69,7 @@ function RequestCard({ request, menuOpen, onToggleMenu, onOpenDetails, onMarkCla
   return (
     <article ref={ref} className="relative rounded-[11px] border border-[#9c9595] bg-white px-2 pt-2.5 pb-2">
       <div className="flex items-center gap-2">
-        <h3 className="min-w-0 flex-1 truncate text-inv-sm font-bold text-black">
+        <h3 className="min-w-0 flex-1 truncate text-black m-type-row-title font-bold">
           {request.queueNo} | {request.referenceNo}
         </h3>
         <span className={`flex h-5.5 w-18.25 shrink-0 items-center justify-center rounded-lg font-display text-mobile-footnote font-bold ${tag.className}`}>
@@ -92,9 +92,7 @@ function RequestCard({ request, menuOpen, onToggleMenu, onOpenDetails, onMarkCla
         onClick={onToggleMenu}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        className={`mt-2 flex h-6.5 w-full cursor-pointer items-center justify-center gap-0.5 rounded-[3px] border bg-white font-display text-inv-2xs font-bold text-aq-view ${
-          menuOpen ? 'border-aq-view' : 'border-[#becee2]'
-        }`}
+        className={`m-btn-compact mt-2 w-full cursor-pointer border bg-white text-aq-view ${ menuOpen ? 'border-aq-view' : 'border-[#becee2]' }`}
       >
         View Details
         <img src={viewChevronIcon} alt="" className={`size-4 transition ${menuOpen ? 'rotate-180' : ''}`} />
@@ -186,7 +184,7 @@ export function MobileRequestHistory({
 
   return (
     <section aria-labelledby="mobile-request-history" className="flex flex-col">
-      <h2 id="mobile-request-history" className="pl-1.25 text-xl font-bold text-black">
+      <h2 id="mobile-request-history" className="pl-1.25 text-black m-type-card-title">
         Household Request History
       </h2>
 
@@ -210,9 +208,7 @@ export function MobileRequestHistory({
             aria-label={`Date range: ${rangeLabel(range)}`}
             aria-expanded={calendarOpen}
             aria-haspopup="dialog"
-            className={`flex h-8.75 w-18 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white shadow-raised ${
-              calendarOpen || range.start ? 'ring-2 ring-aq-tab-active' : ''
-            }`}
+            className={`m-btn-compact cursor-pointer bg-white shadow-raised ${ calendarOpen || range.start ? 'ring-2 ring-aq-tab-active' : '' }`}
           >
             <img src={calendarIcon} alt="" className="size-5.5" />
             <img src={chevronIcon} alt="" className={`size-4 transition ${calendarOpen ? 'rotate-180' : ''}`} />
@@ -246,9 +242,7 @@ export function MobileRequestHistory({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`flex h-6.5 cursor-pointer items-center justify-center rounded-[14px] border border-black text-mobile-caption whitespace-nowrap transition ${
-                active ? 'bg-[#2f9bff] text-white' : 'bg-white text-black hover:bg-aq-tab'
-              }`}
+              className={`m-chip cursor-pointer border border-black transition ${ active ? 'bg-[#2f9bff] text-white' : 'bg-white text-black hover:bg-aq-tab' }`}
             >
               {item.label} ({counts[item.id].toLocaleString('en-US')})
             </button>

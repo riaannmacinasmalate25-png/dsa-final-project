@@ -6,7 +6,13 @@ import { AddHazardZoneForm } from '../../../features/admin/evacuation/components
 import { AdminEvacuationCenterCard } from '../../../features/admin/evacuation/components/AdminEvacuationCenterCard';
 import { HazardZoneCard } from '../../../features/admin/evacuation/components/HazardZoneCard';
 import { DefaultHazardMapsModal } from '../../../features/evacuation/components/DefaultHazardMapsModal';
+import {
+  DEFAULT_EVAC_LAYERS,
+  type EvacLayerKey,
+  type EvacLayerVisibility,
+} from '../../../features/evacuation/components/EvacMapLayersControl';
 import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
+import { resetEvacuationCenterPerimeter, updateEvacuationCenter } from '../../../lib/evacuationCenters';
 import { useHazardZones } from '../../../lib/hazardZones';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
@@ -15,19 +21,24 @@ import { MobileEvacuationMap } from '../../features/evacuation/components/Mobile
 
 type MobileAdminTab = 'centers' | 'hazards';
 
-/** Mobile Admin Evacuation & Hazard Plans: map with collapsible sheet to manage centers and hazard zones. */
+/** Mobile Admin Evacuation & Hazard Plans: map with collapsible sheet to manage centers, perimeters, and hazard zones. */
 export function MobileAdminEvacuationPage() {
   const { centers, selectedId, select, userLocation, locate, focus } = useEvacuationRouting();
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<MobileAdminTab>('centers');
+  const [layers, setLayers] = useState<EvacLayerVisibility>(DEFAULT_EVAC_LAYERS);
+  const [showHazards, setShowHazards] = useState(true);
+
   const [addingCenter, setAddingCenter] = useState(false);
   const [pickingPin, setPickingPin] = useState(false);
   const [draftPin, setDraftPin] = useState<LatLng | null>(null);
 
+  const [editingPerimeterId, setEditingPerimeterId] = useState<string | null>(null);
+  const [draftPerimeter, setDraftPerimeter] = useState<LatLng[]>([]);
+
   const [addingHazard, setAddingHazard] = useState(false);
   const [drawingHazard, setDrawingHazard] = useState(false);
   const [draftPolygon, setDraftPolygon] = useState<LatLng[]>([]);
-  const [showHazards, setShowHazards] = useState(true);
   const [officialMapsOpen, setOfficialMapsOpen] = useState(false);
   const [mapFocus, setMapFocus] = useState<LatLng | null>(null);
 
@@ -36,7 +47,13 @@ export function MobileAdminEvacuationPage() {
   const withBase = useWithBase();
   const fullCount = centers.filter((c) => c.isFull).length;
 
+  const toggleLayer = (key: EvacLayerKey) => setLayers((curr) => ({ ...curr, [key]: !curr[key] }));
+
   const handleMapClick = (pos: LatLng) => {
+    if (tab === 'centers' && editingPerimeterId) {
+      setDraftPerimeter((prev) => [...prev, pos]);
+      return;
+    }
     if (tab === 'centers' && addingCenter && pickingPin) {
       setDraftPin(pos);
       setPickingPin(false);
@@ -63,23 +80,28 @@ export function MobileAdminEvacuationPage() {
             onPickLocation={handleMapClick}
             hazardZones={hazardZones}
             showHazards={showHazards}
+            layers={layers}
+            onToggleLayer={toggleLayer}
             draftPin={addingCenter ? draftPin : null}
             draftPolygon={addingHazard ? draftPolygon : []}
+            editingPerimeterId={tab === 'centers' ? editingPerimeterId : null}
+            draftPerimeter={tab === 'centers' ? draftPerimeter : []}
+            onMovePerimeterPoint={(idx, pos) =>
+              setDraftPerimeter((prev) => prev.map((pt, i) => (i === idx ? pos : pt)))
+            }
           />
           <div className="absolute top-3 right-3 z-500 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setOfficialMapsOpen(true)}
-              className="cursor-pointer rounded-lg border border-navy/25 bg-white px-2.5 py-1.5 text-[11px] font-bold text-navy shadow-soft"
+              className="m-btn-compact cursor-pointer border border-navy/25 bg-white text-navy shadow-soft"
             >
               Official Barangay 1 Maps
             </button>
             <button
               type="button"
               onClick={() => setShowHazards((v) => !v)}
-              className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11px] font-bold shadow-soft ${
-                showHazards ? 'border-danger bg-danger text-white' : 'border-black/20 bg-white text-ink-soft'
-              }`}
+              className={`m-btn-compact cursor-pointer border shadow-soft ${ showHazards ? 'border-danger bg-danger text-white' : 'border-black/20 bg-white text-ink-soft' }`}
             >
               Hazards {showHazards ? 'On' : 'Off'}
             </button>
@@ -89,14 +111,14 @@ export function MobileAdminEvacuationPage() {
             <button
               type="button"
               onClick={locate}
-              className="flex h-10 w-mobile-evac-pill cursor-pointer items-center gap-3.5 rounded-xl border border-ink-soft/50 bg-card pl-3.5 text-sm font-bold text-ink-soft shadow-mobile-button"
+              className="m-btn-compact cursor-pointer border border-ink-soft/50 bg-card text-ink-soft shadow-mobile-button"
             >
               <span aria-hidden className="size-3 rounded-full bg-you" />
               Your location
             </button>
             <Link
               to={withBase(hotlinesPath('police'))}
-              className="flex h-10 w-mobile-evac-hotlines items-center justify-center rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
+              className="m-btn-compact bg-primary text-card shadow-mobile-button hover:brightness-110"
             >
               Emergency Hotlines
             </Link>
@@ -152,7 +174,8 @@ export function MobileAdminEvacuationPage() {
                     onClick={() => {
                       setTab('hazards');
                       setPickingPin(false);
-                      setShowHazards(true);
+                      setEditingPerimeterId(null);
+                      setDraftPerimeter([]);
                     }}
                     className={`cursor-pointer rounded-lg py-1.5 text-xs font-bold ${
                       tab === 'hazards' ? 'bg-navy text-white' : 'text-ink-soft'
@@ -169,8 +192,10 @@ export function MobileAdminEvacuationPage() {
                       onClick={() => {
                         setAddingCenter((v) => !v);
                         setPickingPin(true);
+                        setEditingPerimeterId(null);
+                        setDraftPerimeter([]);
                       }}
-                      className="w-full cursor-pointer rounded-lg bg-primary py-2 text-xs font-bold text-white"
+                      className="m-btn w-full cursor-pointer bg-primary text-white"
                     >
                       {addingCenter ? 'Close New Center Form' : '+ Add New Evacuation Center'}
                     </button>
@@ -202,6 +227,35 @@ export function MobileAdminEvacuationPage() {
                               select(center.id);
                               setMapFocus(null);
                             }}
+                            isEditingPerimeter={editingPerimeterId === center.id}
+                            draftPerimeterCount={editingPerimeterId === center.id ? draftPerimeter.length : 0}
+                            onStartEditPerimeter={() => {
+                              setAddingCenter(false);
+                              setPickingPin(false);
+                              setEditingPerimeterId(center.id);
+                              setDraftPerimeter([...center.coveragePolygon]);
+                              setLayers((curr) => ({ ...curr, perimeters: true }));
+                              select(center.id);
+                              setMapFocus(center.position);
+                            }}
+                            onUndoPerimeterPoint={() => setDraftPerimeter((prev) => prev.slice(0, -1))}
+                            onClearPerimeter={() => setDraftPerimeter([])}
+                            onResetPerimeter={() => {
+                              resetEvacuationCenterPerimeter(center.id);
+                              setEditingPerimeterId(null);
+                              setDraftPerimeter([]);
+                            }}
+                            onSavePerimeter={() => {
+                              if (draftPerimeter.length >= 3) {
+                                updateEvacuationCenter(center.id, { coveragePolygon: draftPerimeter });
+                              }
+                              setEditingPerimeterId(null);
+                              setDraftPerimeter([]);
+                            }}
+                            onCancelPerimeter={() => {
+                              setEditingPerimeterId(null);
+                              setDraftPerimeter([]);
+                            }}
                           />
                         </li>
                       ))}
@@ -214,9 +268,8 @@ export function MobileAdminEvacuationPage() {
                       onClick={() => {
                         setAddingHazard((v) => !v);
                         setDrawingHazard(true);
-                        setShowHazards(true);
                       }}
-                      className="w-full cursor-pointer rounded-lg bg-danger py-2 text-xs font-bold text-white"
+                      className="m-btn w-full cursor-pointer bg-danger text-white"
                     >
                       {addingHazard ? 'Close Hazard Form' : '+ Mark Hazard Land Zone'}
                     </button>
@@ -240,7 +293,6 @@ export function MobileAdminEvacuationPage() {
                           setAddingHazard(false);
                           setDrawingHazard(false);
                           setDraftPolygon([]);
-                          setShowHazards(true);
                         }}
                       />
                     )}
@@ -252,7 +304,6 @@ export function MobileAdminEvacuationPage() {
                             onFocus={() => {
                               if (zone.polygon.length > 0) {
                                 setMapFocus(zone.polygon[0]);
-                                setShowHazards(true);
                               }
                             }}
                           />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { QueueEntry } from '../../data/queue';
+import { formatDate } from '../../lib/dates';
 import type { QueueStatus } from '../../types/dashboard';
 import { toQueuePriority } from '../../services/adminQueue';
 import { fetchQueue, type QueueEntryDto } from '../../services/reliefRequests';
@@ -12,12 +13,12 @@ const TO_BE_ANNOUNCED = 'To be announced';
 /** HIGH -> "High", MEDIUM -> "Medium", LOW -> "Neutral" (the design's word for regular priority). */
 const PRIORITY_LABEL: Record<string, string> = { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Neutral' };
 
-/** "2026-11-20" -> "November 20, 2026" */
+/** "2026-11-20" -> "11/20/2026" */
 function formatScheduleDate(iso: string | null): string {
   if (!iso) return TO_BE_ANNOUNCED;
   const [year, month, day] = iso.split('-').map(Number);
   if (!year || !month || !day) return TO_BE_ANNOUNCED;
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return formatDate(iso);
 }
 
 /** "09:30:00" -> "9:30 AM" */

@@ -1,20 +1,16 @@
 import { useState } from 'react';
 import { PUROK_CLAIMS, type Dispatch, type EvacuationCenterRelief, type PurokClaim } from '../../../data/mayor/dashboard';
-import { buildXlsx, downloadBlob } from '../../../lib/xlsx';
+import { downloadClaimsExcel, type ClaimFilter } from '../claimsExcel';
 import { formatNumber, servedFill } from '../format';
 import { MayorModal } from './MayorModal';
 import { Note, PillButton, ProgressBar, StatTile, StatusPill } from './ui';
 
 /* ------------------------------------------------------------------ Claimed / not claimed list */
 
-type ClaimFilter = 'all' | 'claimed' | 'unclaimed';
-
 const CLAIM_COLS = 'grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] items-center gap-3';
 
 /** Rows per page in the claim list. */
 const CLAIM_PAGE_SIZE = 5;
-
-const FILTER_FILE: Record<ClaimFilter, string> = { all: 'all', claimed: 'claimed', unclaimed: 'not-claimed' };
 
 /** Households on the purok's relief list and whether each has claimed (sample data for now). */
 function ClaimsTable({ purok, rows }: { purok: string; rows: readonly PurokClaim[] }) {
@@ -34,14 +30,7 @@ function ClaimsTable({ purok, rows }: { purok: string; rows: readonly PurokClaim
   const last = current * CLAIM_PAGE_SIZE + visible.length;
 
   /** Every household in the current tab, not just this page. */
-  const downloadExcel = () => {
-    const sheet = [
-      ['Name', 'Reference', 'Household size', 'Status'],
-      ...filtered.map((row) => [row.name, row.reference, row.householdSize, row.claimed ? 'Claimed' : 'Not claimed']),
-    ];
-    const slug = purok.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    downloadBlob(buildXlsx(purok, sheet, [28, 14, 16, 14]), `${slug}-relief-${FILTER_FILE[filter]}.xlsx`);
-  };
+  const downloadExcel = () => downloadClaimsExcel(purok, filtered, filter);
 
   return (
     <section aria-label="Households that claimed relief" className="flex flex-col gap-3">

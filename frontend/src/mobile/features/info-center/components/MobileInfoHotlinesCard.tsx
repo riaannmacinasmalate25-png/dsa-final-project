@@ -5,7 +5,7 @@ import { hotlinesPath } from '../../../../routes';
 import { MobileHotlineItem } from '../../dashboard/components/MobileHotlineItem';
 import { useWithBase } from '../../../../lib/routeBase';
 
-/** Emergency Hotlines card (Figma emergencyHotlines 1661:14857). See More opens Hotlines - Police, like desktop. */
+/** Emergency Hotlines card (Figma emergencyHotlines 2554:11050). See More opens Hotlines - Police, like desktop. */
 export function MobileInfoHotlinesCard() {
   const barangayHotlines = useHotlineRows('barangay');
   const withBase = useWithBase();
@@ -18,7 +18,7 @@ export function MobileInfoHotlinesCard() {
         <img src={phoneIcon} alt="" className="size-8.25" />
         <h2
           id="mobile-info-hotlines-title"
-          className="max-w-44 font-display text-base leading-4.25 font-extrabold tracking-heading text-navy uppercase"
+          className="text-navy font-body text-mobile-info-header font-extrabold tracking-mobile-info uppercase"
         >
           Emergency Hotlines
         </h2>
@@ -32,7 +32,7 @@ export function MobileInfoHotlinesCard() {
       </ul>
       <Link
         to={withBase(hotlinesPath('police'))}
-        className="mx-3.25 mt-2.5 flex h-12 items-center justify-center rounded-full bg-ink text-sm font-bold text-white shadow-raised"
+        className="m-btn mx-3.25 mt-2.5 flex rounded-mobile-info-pill bg-ink font-heading font-bold text-white shadow-raised"
       >
         See More Hotlines →
       </Link>

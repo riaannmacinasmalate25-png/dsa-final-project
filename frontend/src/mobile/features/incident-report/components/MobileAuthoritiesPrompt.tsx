@@ -1,4 +1,3 @@
-import sirenIcon from '../../../../assets/incident-report/siren.png';
 import { MobileYesNoToggle } from './MobileYesNoToggle';
 
 interface MobileAuthoritiesPromptProps {
@@ -6,21 +5,16 @@ interface MobileAuthoritiesPromptProps {
   onChange?: (notified: boolean) => void;
 }
 
-/** "Authorities Notified (Police / 911 / BFP)" row with interactive YES / NO switch. */
+/** "Authorities Notified (Police / 911 / BFP)" box with the YES / NO switch (Figma 1197:6360 and 1399:7217). */
 export function MobileAuthoritiesPrompt({ notified, onChange }: MobileAuthoritiesPromptProps) {
   return (
-    <div className="flex gap-1.5">
-      <img src={sirenIcon} alt="" className="mt-0.5 size-mobile-siren shrink-0" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h2 className="text-mobile-field font-bold whitespace-nowrap text-navy">Authorities Notified (Police / 911 / BFP)</h2>
-        <div className="flex items-start gap-2">
-          <p className="flex-1 text-mobile-fine leading-tight text-placeholder">
-            Have you already contacted an emergency authority or rescue team?
-          </p>
-          <span className="mt-1">
-            <MobileYesNoToggle value={notified} onChange={onChange} />
-          </span>
-        </div>
+    <div className="flex flex-col gap-1 rounded-mobile-prompt border border-mobile-prompt-border bg-white px-4 py-2.5">
+      <h2 className="text-mobile-field font-bold text-navy">Authorities Notified (Police / 911 / BFP)</h2>
+      <div className="flex items-center gap-3">
+        <p className="flex-1 text-mobile-fine leading-tight text-placeholder">
+          Have you already contacted an emergency authority or rescue team?
+        </p>
+        <MobileYesNoToggle value={notified} onChange={onChange} />
       </div>
     </div>
   );

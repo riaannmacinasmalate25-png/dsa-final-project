@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { formatNumberInput, thingName } from '../../../../lib/fieldRules';
 import { describeApiError } from '../../../../services/api';
 import {
   fetchDemographicRecords,
@@ -7,6 +8,7 @@ import {
   type DemographicRecord,
 } from '../../../../services/demographics';
 import { refreshDemographics } from '../../demographicsStore';
+import { DisabilityBreakdown } from './DisabilityBreakdown';
 
 type CountField = Exclude<keyof DemographicInput, 'purokName'>;
 
@@ -146,7 +148,7 @@ export function DemographicRecordsManager() {
               <input
                 className={`${inputClass} mt-1`}
                 value={form.purokName}
-                onChange={(e) => setForm({ ...form, purokName: e.target.value })}
+                onChange={(e) => setForm({ ...form, purokName: thingName().format(e.target.value).slice(0, 60) })}
                 autoFocus
               />
             </label>
@@ -160,7 +162,7 @@ export function DemographicRecordsManager() {
                   step={1}
                   inputMode="numeric"
                   value={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  onChange={(e) => setForm({ ...form, [key]: formatNumberInput(e.target.value).slice(0, 7) })}
                 />
               </label>
             ))}
@@ -244,6 +246,16 @@ export function DemographicRecordsManager() {
           )}
         </table>
       </div>
+      <DisabilityBreakdown breakdown={sumBreakdowns(records)} className="mt-3" />
     </div>
   );
+}
+
+/** Persons with disability by type across every record. */
+function sumBreakdowns(records: readonly DemographicRecord[]): Record<string, number> {
+  const total: Record<string, number> = {};
+  for (const record of records) {
+    for (const [type, count] of Object.entries(record.disabilityBreakdown ?? {})) total[type] = (total[type] ?? 0) + count;
+  }
+  return total;
 }

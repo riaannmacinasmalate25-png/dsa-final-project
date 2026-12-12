@@ -5,6 +5,7 @@ import com.barangay.drrm.model.UserProfile;
 import com.barangay.drrm.repository.IncidentRepository;
 import com.barangay.drrm.repository.UserProfileRepository;
 import com.barangay.drrm.security.AuthenticatedUser;
+import com.barangay.drrm.util.FieldRules;
 import com.barangay.drrm.weather.WeatherReport;
 import com.barangay.drrm.weather.WeatherService;
 import org.slf4j.Logger;
@@ -220,6 +221,13 @@ public class IncidentService {
         if (request == null) {
             throw new IncidentValidationException("Incident report payload is required.");
         }
+        FieldRules.personName("First name", request.reporterFirstName(), false, 60);
+        FieldRules.personName("Middle name", request.reporterMiddleName(), false, 60);
+        FieldRules.personName("Last name", request.reporterLastName(), false, 60);
+        FieldRules.address("Street / landmark", request.streetLandmark(), false, 200);
+        FieldRules.freeText("Description", request.description(), false, 2000);
+        FieldRules.freeText("Visible hazards", request.visibleHazards(), false, 300);
+        if (request.estimatedAffectedPeople() != null) FieldRules.wholeNumber("People affected", request.estimatedAffectedPeople(), 0, 100_000);
 
         UserProfile owner = (userId != null && userProfileRepository != null)
                 ? userProfileRepository.findById(userId).orElse(null)

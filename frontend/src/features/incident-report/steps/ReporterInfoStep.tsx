@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { personName } from '../../../lib/fieldRules';
 import { useNavigate } from 'react-router';
 import { AFFILIATION_OPTIONS, SUFFIX_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
@@ -45,8 +46,12 @@ export function ReporterInfoStep() {
   };
 
   const handleContinue = () => {
-    if (!form.firstName.trim() || !form.lastName.trim()) {
-      setError('Please enter your first and last name.');
+    const nameProblem =
+      personName('First name').error(form.firstName, { required: true }) ??
+      personName('Middle name').error(form.middleName) ??
+      personName('Last name').error(form.lastName, { required: true });
+    if (nameProblem) {
+      setError(nameProblem);
       return;
     }
     if (!form.reporterAffiliation) {
@@ -75,7 +80,7 @@ export function ReporterInfoStep() {
             autoComplete="given-name"
             placeholder="ex. Juan"
             value={form.firstName}
-            onChange={(firstName) => update({ firstName })}
+            onChange={(firstName) => update({ firstName: personName().format(firstName) })}
           />
         </ReportField>
         <ReportField label="Middle Name" htmlFor="report-middle-name" note="(Optional)">
@@ -84,7 +89,7 @@ export function ReporterInfoStep() {
             autoComplete="additional-name"
             placeholder="Dela"
             value={form.middleName}
-            onChange={(middleName) => update({ middleName })}
+            onChange={(middleName) => update({ middleName: personName().format(middleName) })}
           />
         </ReportField>
         <ReportField label="Last Name" htmlFor="report-last-name" required>
@@ -93,7 +98,7 @@ export function ReporterInfoStep() {
             autoComplete="family-name"
             placeholder="Cruz"
             value={form.lastName}
-            onChange={(lastName) => update({ lastName })}
+            onChange={(lastName) => update({ lastName: personName().format(lastName) })}
           />
         </ReportField>
         <ReportField label="Suffix" htmlFor="report-suffix">

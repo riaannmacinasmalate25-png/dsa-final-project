@@ -45,14 +45,14 @@ export function MobileRequestSheet({ onCancel, onSubmit, onUnavailable }: Mobile
             type="button"
             onClick={close}
             aria-label="Close"
-            className="absolute top-7 right-5.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-panel-grey bg-white active:bg-request-placeholder"
+            className="m-btn-icon absolute top-7 right-5.5 cursor-pointer border border-panel-grey bg-white active:bg-request-placeholder"
           >
             <img src={closeIcon} alt="" className="size-3.5" />
           </button>
           <span className="mx-auto mt-6.25 flex h-6 w-34 items-center justify-center rounded-md bg-status-dispatched/27 text-mobile-caption font-bold text-request-chip-ink">
             RESIDENT VERIFICATION
           </span>
-          <h2 id="mobile-request-title" className="mt-2.5 text-center text-mobile-record-popup-title font-bold tracking-tight text-balance text-black">
+          <h2 id="mobile-request-title" className="mt-2.5 text-center text-balance text-black m-type-page-title">
             Request Relief Goods/ Queue Number
           </h2>
           <p className="text-center text-mobile-caption text-request-muted">
@@ -256,14 +256,14 @@ export function MobileRequestSheet({ onCancel, onSubmit, onUnavailable }: Mobile
             <button
               type="button"
               onClick={close}
-              className="flex h-8.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg border border-request-border bg-white text-xs font-bold text-black shadow-raised transition hover:bg-mobile-cancel-hover"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-request-border bg-white text-black shadow-raised transition hover:bg-mobile-cancel-hover"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex h-8.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-raised transition hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+              className="m-btn min-w-0 flex-1 basis-0 cursor-pointer bg-primary text-white shadow-raised transition hover:bg-navy disabled:cursor-wait disabled:opacity-70"
             >
               {submitting ? 'Submitting…' : 'Submit Request'}
             </button>

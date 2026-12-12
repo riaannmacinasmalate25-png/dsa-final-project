@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { thingName } from '../../../lib/fieldRules';
 import { useNavigate } from 'react-router';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
@@ -124,7 +125,7 @@ export function IncidentPriorityStep() {
               value={form.customIssue}
               onChange={(customIssue) => {
                 setError(null);
-                updateForm({ customIssue });
+                updateForm({ customIssue: thingName().format(customIssue).slice(0, 120) });
               }}
             />
           </ReportField>

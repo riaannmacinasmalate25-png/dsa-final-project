@@ -1,4 +1,5 @@
 import type { IncidentCategory, IncidentResponseDto } from '../../features/incident-report/types';
+import { formatDateTime as formatMdyTime } from '../../lib/dates';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../types/dashboard';
 import { findSubCategory, PRIORITY_CRITERIA, PRIORITY_META } from '../incidentTriage';
 
@@ -237,13 +238,7 @@ function formatDateTime(iso: string | null): string {
   if (!iso) return 'Not specified';
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatMdyTime(parsed);
 }
 
 function formatShortTime(iso: string): string {

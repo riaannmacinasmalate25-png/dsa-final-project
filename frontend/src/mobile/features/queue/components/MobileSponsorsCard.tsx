@@ -32,7 +32,7 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: Mobil
       >
         View All Goods
       </button>
-      <h2 id="mobile-sponsors-title" className="absolute inset-x-0 top-10.75 text-center text-mobile-sponsors leading-[normal] font-bold text-black">
+      <h2 id="mobile-sponsors-title" className="absolute inset-x-0 top-10.75 text-center text-black m-type-card-title">
         SPONSORS
       </h2>
       <div className="absolute inset-x-0 top-23.75 flex h-28 items-center justify-center">

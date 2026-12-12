@@ -20,7 +20,7 @@ export function MobileStockCard({ categories }: MobileStockCardProps) {
   return (
     <section aria-labelledby="inv-stock-title" className="flex flex-col gap-2.5 rounded-[14px] border border-mobile-tab-border bg-white p-3">
       <div className="flex flex-col gap-0.75">
-        <h2 id="inv-stock-title" className="text-inv-heading font-bold text-inv-ink">
+        <h2 id="inv-stock-title" className="text-inv-ink m-type-card-title">
           Stock distribution
         </h2>
         <p className="text-inv-xs text-mobile-tab-text">Stock levels by category</p>

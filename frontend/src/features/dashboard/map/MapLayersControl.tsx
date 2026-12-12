@@ -16,7 +16,7 @@ interface MapLayersControlProps {
 export function MapLayersControl({ open, onToggleOpen, visible, onToggleLayer, size }: MapLayersControlProps) {
   const classes = MAP_SIZES[size];
   return (
-    <div className={`absolute z-500 w-52 text-ink ${classes.layers}`}>
+    <div className={`absolute z-500 w-64 text-ink ${classes.layers}`}>
       <button
         type="button"
         onClick={onToggleOpen}

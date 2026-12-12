@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
+import { formatDateTime } from '../../../../lib/dates';
+import searchIcon from '../../../../assets/records/search.svg';
+import { ReportSelect } from '../../../../features/incident-report/components/ReportSelect';
+import { useSession } from '../../../../features/auth/session';
 import { listIncidents, subscribeToIncidentChanges } from '../../../../services/api';
 import type { IncidentResponseDto } from '../../../../features/incident-report/types';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../../../types/dashboard';
-import { MobileTicketCard } from './MobileTicketCard';
+import { MobilePublicTicketCard } from './MobilePublicTicketCard';
 
+/** Status dropdown (Figma 2638:11952), same values as desktop. "Hold / Escalated" lists VERIFIED tickets. */
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Statuses' },
-  { value: 'ACTIVE', label: 'Active Reports' },
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'VERIFIED', label: 'Verified' },
+  { value: 'PENDING', label: 'Pending Review' },
   { value: 'DISPATCHED', label: 'Dispatched' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'IN_PROGRESS', label: 'On-Going' },
   { value: 'RESOLVED', label: 'Resolved' },
-  { value: 'REJECTED', label: 'Rejected' },
-] as const;
+  { value: 'REJECTED', label: 'Rejected / Invalid' },
+  { value: 'VERIFIED', label: 'Hold / Escalated' },
+];
+
+const CONTROL =
+  'h-mobile-search w-full rounded-search border border-ticket-control-border bg-ticket-control text-mobile-input text-navy outline-none focus-within:border-primary';
 
 function formatCategoryLabel(category: string): string {
   const lower = category.toLowerCase();
@@ -25,12 +31,7 @@ function formatCategoryLabel(category: string): string {
 function formatReportedTime(iso: string): string {
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatDateTime(parsed);
 }
 
 function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
@@ -61,11 +62,13 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
   };
 }
 
-/** Incident Report - Track Status on mobile. Live-synced with /api/incidents and Home category links. */
+/** Incident Report - Track Status on mobile (Figma 2637:18602). Live-synced with /api/incidents and Home category links. */
 export function MobileTrackStatusPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFilter = searchParams.get('category')?.toUpperCase() || undefined;
+  const session = useSession();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
   const [tickets, setTickets] = useState<IncidentTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +85,7 @@ export function MobileTrackStatusPage() {
         scope,
         status,
         category: categoryFilter,
+        q: searchQuery.trim() || undefined,
         view: 'public',
       });
       setTickets(data.map(mapDtoToTicket));
@@ -90,12 +94,12 @@ export function MobileTrackStatusPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, categoryFilter]);
+  }, [statusFilter, categoryFilter, searchQuery]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void loadTickets();
-    }, 0);
+    }, 250);
     const unsubscribe = subscribeToIncidentChanges(() => {
       void loadTickets();
     });
@@ -106,10 +110,34 @@ export function MobileTrackStatusPage() {
   }, [loadTickets]);
 
   return (
-    <section aria-label="Active and recent incident tickets" className="-mx-1 flex flex-col pt-6">
-      <p className="pr-12 text-sm text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
-      <div className="mt-3.5 flex items-center justify-between gap-2">
-        {categoryFilter ? (
+    <section aria-labelledby="mobile-track-status-title" className="flex flex-col pt-3">
+      <h1 id="mobile-track-status-title" className="font-heading text-mobile-step-title font-black text-navy">
+        Active &amp; Recent Incident Tickets
+      </h1>
+      <p className="text-mobile-priority font-light text-ticket-ink">Live dispatch updates from Barangay 1 Action Center</p>
+      <label className={`mt-3 flex items-center gap-3 px-6 ${CONTROL}`}>
+        <img src={searchIcon} alt="" className="size-5 shrink-0" />
+        <input
+          type="search"
+          aria-label="Search Ticket ID or Purok"
+          placeholder="Search Ticket ID or Purok"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
+        />
+      </label>
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        <ReportSelect
+          ariaLabel="Filter reports by status"
+          value={statusFilter}
+          options={STATUS_OPTIONS}
+          placeholder="All Statuses"
+          onChange={setStatusFilter}
+          className="w-mobile-status-filter"
+          controlClass="h-mobile-status-filter-h w-full rounded-search border border-ticket-control-border bg-ticket-control px-6 text-lg text-navy outline-none"
+          optionClass="px-5 py-2 text-mobile-field text-black"
+        />
+        {categoryFilter && (
           <button
             type="button"
             onClick={() => {
@@ -117,30 +145,13 @@ export function MobileTrackStatusPage() {
               next.delete('category');
               setSearchParams(next, { replace: true });
             }}
-            className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-1 text-xs font-bold text-primary"
+            className="m-btn-compact cursor-pointer border border-primary/40 bg-white text-primary"
           >
             {formatCategoryLabel(categoryFilter)} ×
           </button>
-        ) : (
-          <span />
         )}
-        <div className="relative">
-          <select
-            aria-label="Filter reports by status"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-mobile-filter-h w-mobile-filter cursor-pointer appearance-none rounded-search bg-card pr-8 pl-2.5 text-sm font-bold text-ink-soft shadow-raised outline-none"
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          <img src={arrowDownIcon} alt="" className="pointer-events-none absolute top-1/2 right-1.5 size-6 -translate-y-1/2" />
-        </div>
       </div>
-      <div className="mt-3 flex flex-col gap-5">
+      <div className="mt-4 flex flex-col gap-6">
         {loading && tickets.length === 0 ? (
           <p className="rounded-mobile-report bg-card px-4 py-6 text-center text-sm font-semibold text-placeholder shadow-raised">
             Loading incident tickets...
@@ -151,10 +162,10 @@ export function MobileTrackStatusPage() {
           </p>
         ) : tickets.length === 0 ? (
           <p className="rounded-mobile-report bg-card px-4 py-6 text-center text-sm font-semibold text-placeholder shadow-raised">
-            No incident tickets found matching your filter.
+            {session ? 'No incident tickets found matching your filter.' : 'Sign in to see the reports you filed.'}
           </p>
         ) : (
-          tickets.map((ticket) => <MobileTicketCard key={ticket.id} ticket={ticket} />)
+          tickets.map((ticket) => <MobilePublicTicketCard key={ticket.id} ticket={ticket} onUpdated={() => void loadTickets()} />)
         )}
       </div>
     </section>

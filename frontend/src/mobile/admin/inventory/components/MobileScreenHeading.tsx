@@ -16,7 +16,7 @@ export function MobileScreenHeading({ eyebrow, title, subtitle, action, titleId 
     <header className="flex items-center gap-2">
       <div className="flex min-w-0 flex-1 flex-col gap-1.25">
         {eyebrow && <p className="text-inv-2xs font-bold tracking-[1.05px] text-mobile-tab-text">{eyebrow}</p>}
-        <h1 id={titleId} className="text-inv-title font-bold tracking-[-0.7px] text-inv-ink">
+        <h1 id={titleId} className="text-inv-ink m-type-page-title">
           {title}
         </h1>
         {subtitle && <p className="text-inv-base text-mobile-tab-text">{subtitle}</p>}

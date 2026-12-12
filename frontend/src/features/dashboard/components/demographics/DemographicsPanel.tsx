@@ -2,6 +2,7 @@ import { countFor, formatShare } from '../../../../data/demographics';
 import type { DemographicView } from '../../../../types/dashboard';
 import { DEMOGRAPHIC_APPEARANCE } from '../../demographicAppearance';
 import { useDemographics } from '../../demographicsStore';
+import { DisabilityBreakdown } from './DisabilityBreakdown';
 import { PopulationDonut } from './PopulationDonut';
 import { StatTile } from './StatTile';
 
@@ -46,6 +47,7 @@ export function DemographicsPanel({ view }: DemographicsPanelProps) {
         </div>
       </div>
 
+      {view.key === 'pwd' && <DisabilityBreakdown breakdown={data.disabilityBreakdown} className="border-t border-black pt-3" />}
       <p className="border-t border-black pt-3 text-center text-caption">{view.description}</p>
     </div>
   );

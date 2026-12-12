@@ -10,7 +10,7 @@ interface MobileEvidenceDropzoneProps {
   onRemoveFile?: (index: number) => void;
 }
 
-/** Interactive photo/video dropzone on mobile step 03.4. */
+/** Interactive photo/video dropzone on mobile step 03.4 (Figma 2637:18440, Frame 75). */
 export function MobileEvidenceDropzone({ files = [], onAddFiles, onRemoveFile }: MobileEvidenceDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -49,12 +49,20 @@ export function MobileEvidenceDropzone({ files = [], onAddFiles, onRemoveFile }:
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="flex h-mobile-evidence w-full cursor-pointer flex-col items-center justify-center rounded-mobile-report border-2 border-dashed border-outline bg-white px-6 text-center hover:border-primary"
+        className="flex h-76.5 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-input-placeholder bg-white px-4 text-center hover:border-primary"
       >
-        <img src={uploadIcon} alt="" className="size-mobile-upload" />
-        <span className="mt-4 text-mobile-upload font-bold text-navy">Take Photo, Record Video, or Upload</span>
-        <span className="mt-3 text-mobile-upload-note text-placeholder">
+        <img src={uploadIcon} alt="" className="size-10" />
+        <span className="mt-4 text-mobile-priority font-bold text-navy">Take Photo, Record Video, or Upload</span>
+        <span className="mt-1 text-2xs leading-tight text-subtitle-ink">
           Supports JPG, PNG, MP4, MOV (Max 50MB) • Helps dispatch verify faster
+        </span>
+        <span className="mt-3 flex h-7 items-center gap-1.5 rounded-pill border border-stepper-border bg-surface px-3 text-2xs font-bold text-primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-none stroke-primary stroke-2">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="M21 16l-5-5-9 9" strokeLinejoin="round" />
+          </svg>
+          Choose File or Drag &amp; Drop Here
         </span>
       </button>
       {validationError && (

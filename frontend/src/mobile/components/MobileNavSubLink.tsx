@@ -19,7 +19,7 @@ export function MobileNavSubLink({ item, active, onNavigate }: MobileNavSubLinkP
       className={`${NAV_SUB_ROW} ${rowState(active)}`}
     >
       <NavIndicator active={active} size="sub" />
-      <span className="ml-2 min-w-0 flex-1 font-sans text-mobile-nav-sub font-medium">{item.label}</span>
+      <span className={`min-w-0 flex-1 m-type-nav ${active ? 'font-bold' : ''}`}>{item.label}</span>
     </Link>
   );
 }

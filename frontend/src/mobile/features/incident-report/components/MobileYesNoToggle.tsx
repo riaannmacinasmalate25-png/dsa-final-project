@@ -1,5 +1,5 @@
 const OPTIONS = [
-  { value: true, text: 'YES', selected: 'bg-yes text-white' },
+  { value: true, text: 'YES', selected: 'bg-success text-white' },
   { value: false, text: 'NO', selected: 'bg-ink-soft text-white' },
 ] as const;
 

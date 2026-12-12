@@ -11,18 +11,40 @@ interface AdminEvacuationCenterCardProps {
   center: ManagedCenter;
   selected: boolean;
   onSelect: () => void;
+  isEditingPerimeter?: boolean;
+  draftPerimeterCount?: number;
+  onStartEditPerimeter?: () => void;
+  onUndoPerimeterPoint?: () => void;
+  onClearPerimeter?: () => void;
+  onResetPerimeter?: () => void;
+  onSavePerimeter?: () => void;
+  onCancelPerimeter?: () => void;
 }
 
-/** Admin-only evacuation center card with Full toggle and evacuee/capacity controls. */
-export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminEvacuationCenterCardProps) {
+/** Admin-only evacuation center card with Full toggle, evacuee/capacity controls, and perimeter editor. */
+export function AdminEvacuationCenterCard({
+  center,
+  selected,
+  onSelect,
+  isEditingPerimeter = false,
+  draftPerimeterCount = 0,
+  onStartEditPerimeter,
+  onUndoPerimeterPoint,
+  onClearPerimeter,
+  onResetPerimeter,
+  onSavePerimeter,
+  onCancelPerimeter,
+}: AdminEvacuationCenterCardProps) {
   return (
     <article
       className={`flex flex-col gap-2.5 rounded-xl border p-3 transition-colors ${
-        selected
-          ? 'border-primary/45 bg-primary/10'
-          : center.isFull
-            ? 'border-danger/30 bg-danger/5'
-            : 'border-black/8 bg-surface/60'
+        isEditingPerimeter
+          ? 'border-primary bg-primary/10 ring-1 ring-primary/40'
+          : selected
+            ? 'border-primary/45 bg-primary/10'
+            : center.isFull
+              ? 'border-danger/30 bg-danger/5'
+              : 'border-black/8 bg-surface/60'
       }`}
     >
       <div className="flex items-start gap-2">
@@ -78,7 +100,7 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
               value={center.evacuees}
               onChange={(e) => {
                 const val = Number.parseInt(e.target.value, 10);
-                if (!Number.isNaN(val)) updateEvacuationCenter(center.id, { evacuees: val });
+                if (!Number.isNaN(val) && val >= 0 && val <= 100_000) updateEvacuationCenter(center.id, { evacuees: val });
               }}
               aria-label={`Evacuees at ${center.name}`}
               className="w-full min-w-0 border-x border-black/10 py-1 text-center text-xs font-bold text-ink tabular-nums focus:outline-none"
@@ -102,13 +124,81 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
             value={center.capacity}
             onChange={(e) => {
               const val = Number.parseInt(e.target.value, 10);
-              if (!Number.isNaN(val) && val > 0) updateEvacuationCenter(center.id, { capacity: val });
+              if (!Number.isNaN(val) && val > 0 && val <= 100_000) updateEvacuationCenter(center.id, { capacity: val });
             }}
             aria-label={`Capacity at ${center.name}`}
             className="w-full rounded-lg border border-black/12 bg-white px-2.5 py-1 text-xs font-bold text-ink tabular-nums focus:border-primary focus:outline-none"
           />
         </label>
       </div>
+
+      {isEditingPerimeter ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-primary/35 bg-white p-2.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-bold text-navy">
+              Editing Perimeter ({draftPerimeterCount} corners)
+            </span>
+            <span className="text-muted">{draftPerimeterCount < 3 ? 'Min 3 points' : 'Ready'}</span>
+          </div>
+          <p className="text-[11px] leading-snug text-ink-soft">
+            Drag corner handles on the map or click the map to add new boundary points.
+          </p>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={onUndoPerimeterPoint}
+              disabled={draftPerimeterCount === 0}
+              className="cursor-pointer rounded-md bg-surface px-2 py-1 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              onClick={onClearPerimeter}
+              disabled={draftPerimeterCount === 0}
+              className="cursor-pointer rounded-md bg-surface px-2 py-1 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              Clear &amp; Redraw
+            </button>
+            {!center.isCustom && onResetPerimeter && (
+              <button
+                type="button"
+                onClick={onResetPerimeter}
+                className="ml-auto cursor-pointer font-semibold text-primary hover:underline"
+              >
+                Reset Default
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={onCancelPerimeter}
+              className="cursor-pointer rounded-lg border border-black/15 bg-white py-1.5 text-xs font-bold text-ink-soft hover:bg-surface"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={draftPerimeterCount < 3}
+              onClick={onSavePerimeter}
+              className="cursor-pointer rounded-lg bg-primary py-1.5 text-xs font-bold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Save Perimeter
+            </button>
+          </div>
+        </div>
+      ) : (
+        onStartEditPerimeter && (
+          <button
+            type="button"
+            onClick={onStartEditPerimeter}
+            className="w-full cursor-pointer rounded-lg border border-primary/30 bg-white px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+          >
+            Edit Perimeter ({center.coveragePolygon.length} corners)
+          </button>
+        )
+      )}
 
       <button
         type="button"

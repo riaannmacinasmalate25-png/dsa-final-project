@@ -15,7 +15,7 @@ export function MobileHotlinesHeader({ query, onQueryChange }: MobileHotlinesHea
           <img src={phoneIcon} alt="" className="h-14.25 w-14" />
         </span>
         <div className="flex flex-col">
-          <h1 className="text-mobile-hotlines-title font-extrabold tracking-mobile-hotlines-title text-white">
+          <h1 className="text-white m-type-page-title">
             Emergency Hotlines
           </h1>
           <p className="text-mobile-field text-mobile-mist">Tap Copy to copy a number.</p>

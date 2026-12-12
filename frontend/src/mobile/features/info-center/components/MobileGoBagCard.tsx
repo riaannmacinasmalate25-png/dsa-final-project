@@ -9,7 +9,7 @@ const MOBILE_RING_CENTER = 54.5;
 const MOBILE_RING_RADIUS = 46.25;
 const MOBILE_RING_STROKE = 16.5;
 
-/** Emergency Go-Bag checklist (Figma gobag/mobile 1661:14683). Checkboxes are local state only, like desktop; the ring shows how many are ticked. */
+/** Emergency Go-Bag checklist (Figma gobag/mobile 2554:10928). Checkboxes are local state only, like desktop; the ring shows how many are ticked. */
 export function MobileGoBagCard() {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const progress = TOTAL_ITEMS === 0 ? 0 : (checked.size / TOTAL_ITEMS) * 100;
@@ -26,7 +26,7 @@ export function MobileGoBagCard() {
     <section aria-labelledby="mobile-go-bag-title" className="shrink-0 overflow-hidden rounded-info bg-white shadow-raised">
       <header className="flex h-10.25 items-center gap-2.5 bg-navy pl-3.25">
         <img src={schoolBagIcon} alt="" className="size-5.5" />
-        <h2 id="mobile-go-bag-title" className="leading-4.5 font-semibold text-white">
+        <h2 id="mobile-go-bag-title" className="text-white font-body text-mobile-info-header font-extrabold tracking-mobile-info uppercase">
           Emergency Go-Bag Checklist
         </h2>
       </header>
@@ -58,9 +58,9 @@ export function MobileGoBagCard() {
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 rounded-full shadow-inset" aria-hidden="true" />
-        <div className="relative flex size-mobile-gobag-ring-inner flex-col items-center justify-center rounded-full bg-white font-display text-black">
-          <span className="text-2xl leading-4.5 font-extrabold tabular-nums">{goBagReadiness(checked.size, TOTAL_ITEMS)}</span>
-          <span className="mt-1.5 text-xs leading-4.5 font-medium">Ready</span>
+        <div className="relative flex size-mobile-gobag-ring-inner flex-col items-center justify-center rounded-full bg-white text-black">
+          <span className="font-body text-2xl leading-4.5 font-extrabold tabular-nums">{goBagReadiness(checked.size, TOTAL_ITEMS)}</span>
+          <span className="mt-1.5 font-body text-xs leading-4.5 font-medium">Ready</span>
         </div>
       </div>
       <div className="mt-1 grid grid-cols-2 pr-2 pb-2.5 pl-7.5">

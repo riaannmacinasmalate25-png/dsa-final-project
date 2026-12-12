@@ -21,7 +21,7 @@ export function MobileDocumentsPopup({ documents, onClose }: { documents: readon
               <button
                 type="button"
                 onClick={close}
-                className="flex h-9.75 w-19 cursor-pointer items-center justify-center rounded-lg border border-aq-close-border bg-aq-close text-base text-aq-close-ink transition hover:bg-aq-menu-hover"
+                className="m-btn cursor-pointer border border-aq-close-border bg-aq-close text-aq-close-ink transition hover:bg-aq-menu-hover"
               >
                 Close
               </button>

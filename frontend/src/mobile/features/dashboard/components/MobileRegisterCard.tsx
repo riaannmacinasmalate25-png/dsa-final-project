@@ -8,7 +8,7 @@ export function MobileRegisterCard({ queueTo = ROUTES.queue }: { queueTo?: strin
       aria-label="Relief distribution registration"
       className="flex h-mobile-banner flex-col rounded-card bg-white px-5 pt-7 pb-6.5 font-display shadow-card"
     >
-      <h2 className="text-center text-display leading-[normal] font-semibold text-black">
+      <h2 className="text-center text-black m-type-card-title">
         Relief Distribution
         <br />
         is Now Ready
@@ -17,7 +17,7 @@ export function MobileRegisterCard({ queueTo = ROUTES.queue }: { queueTo?: strin
       <p className="mt-3.25 text-center text-mobile-register leading-[normal] text-queue-muted">Register Now</p>
       <Link
         to={queueTo}
-        className="mt-auto flex items-center justify-center rounded-nav bg-navy py-2.5 text-xl leading-[normal] font-medium text-white hover:brightness-125"
+        className="m-btn w-full mt-auto bg-navy text-white hover:brightness-125"
       >
         See more
       </Link>

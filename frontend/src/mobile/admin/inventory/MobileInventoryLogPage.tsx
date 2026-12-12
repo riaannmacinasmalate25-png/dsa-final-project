@@ -81,7 +81,7 @@ export function MobileInventoryLogPage() {
               <button
                 type="button"
                 onClick={() => setShown((prev) => prev + PAGE_SIZE)}
-                className="min-h-11 w-full cursor-pointer rounded-card border border-mobile-tab-border bg-white text-inv-sm font-semibold text-navy"
+                className="m-btn w-full cursor-pointer border border-mobile-tab-border bg-white text-navy"
               >
                 Show more ({logs.length - shown} left)
               </button>

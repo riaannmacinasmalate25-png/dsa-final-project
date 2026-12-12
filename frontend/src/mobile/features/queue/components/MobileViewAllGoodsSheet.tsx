@@ -22,7 +22,7 @@ export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor, sponsors }: Mo
               <img src={donationBoxIcon} alt="" className="size-5" />
             </span>
             <div className="min-w-0 font-sans">
-              <h2 id="mobile-goods-title" className="text-mobile-lead leading-[normal] font-bold text-black">
+              <h2 id="mobile-goods-title" className="text-black m-type-card-title">
                 Sponsor Donations &amp; Relief Inventory
               </h2>
               <p className="text-mobile-caption leading-[normal] text-donation-muted">
@@ -40,7 +40,7 @@ export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor, sponsors }: Mo
               >
                 <div className="mx-px border-b border-sponsor-border pt-2.5 pb-1.5">
                   <button type="button" onClick={() => onOpenSponsor(sponsor.id)} className="cursor-pointer text-left hover:underline">
-                    <h3 className="text-mobile-sponsor-name leading-[normal] font-bold text-black">{sponsor.name}</h3>
+                    <h3 className="text-black m-type-row-title font-bold">{sponsor.name}</h3>
                   </button>
                   <p className="truncate text-mobile-small leading-[normal] text-donation-muted">{sponsor.description}</p>
                 </div>
@@ -75,7 +75,7 @@ export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor, sponsors }: Mo
             <button
               type="button"
               onClick={close}
-              className="flex h-8.75 w-27.75 cursor-pointer items-center justify-center rounded-[14px] bg-primary text-mobile-small font-bold text-white transition hover:bg-navy"
+              className="m-btn-compact cursor-pointer bg-primary text-white transition hover:bg-navy"
             >
               Close
             </button>

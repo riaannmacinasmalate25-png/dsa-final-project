@@ -18,7 +18,7 @@ export function MobileLogCard({ activity }: { activity: StockActivity }) {
         <p className="text-inv-base font-bold text-inv-ink">{activity.item}</p>
         <p className="text-inv-xs text-mobile-tab-text">{activity.detail}</p>
       </div>
-      <span className={`shrink-0 rounded-full px-2 py-1 text-inv-2xs font-semibold whitespace-nowrap ${tone.pill}`}>{activity.change}</span>
+      <span className={`shrink-0 rounded-full px-2 py-1 whitespace-nowrap ${tone.pill} m-type-pill`}>{activity.change}</span>
     </article>
   );
 }

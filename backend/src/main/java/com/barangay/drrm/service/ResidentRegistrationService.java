@@ -3,6 +3,7 @@ package com.barangay.drrm.service;
 import com.barangay.drrm.dto.RegistrationCountRequest;
 import com.barangay.drrm.dto.RegistrationCountResponse;
 import com.barangay.drrm.model.BarangayDemographic;
+import com.barangay.drrm.model.DisabilityType;
 import com.barangay.drrm.model.ResidentRegistration;
 import com.barangay.drrm.repository.BarangayDemographicRepository;
 import com.barangay.drrm.repository.ResidentRegistrationRepository;
@@ -65,6 +66,7 @@ public class ResidentRegistrationService {
         int pwd = 0;
         int minors = 0;
         int pregnant = 0;
+        java.util.Map<String, Integer> byDisability = DisabilityType.parseBreakdown(null);
         for (var person : people) {
             Set<String> ticked = person.sectors() == null ? Set.of() : new HashSet<>(person.sectors());
             int age = Period.between(person.birthday(), today).getYears();
@@ -76,6 +78,7 @@ public class ResidentRegistrationService {
             }
             if (ticked.contains("pwd")) {
                 pwd++;
+                byDisability.merge(disabilityName(person.disabilityType()), 1, Integer::sum);
             }
             if (ticked.contains("pregnant")) {
                 pregnant++;
@@ -94,6 +97,11 @@ public class ResidentRegistrationService {
             throw alreadyCounted();
         }
         demographics.addCounts(target.getId(), people.size(), seniors, pwd, minors, pregnant, OffsetDateTime.now());
+        if (pwd > 0) {
+            java.util.Map<String, Integer> merged = DisabilityType.parseBreakdown(target.getDisabilityBreakdown());
+            byDisability.forEach((type, count) -> merged.merge(type, count, Integer::sum));
+            demographics.updateDisabilityBreakdown(target.getId(), DisabilityType.formatBreakdown(merged));
+        }
         return new RegistrationCountResponse(people.size(), seniors, pwd, minors, pregnant);
     }
 
@@ -136,6 +144,16 @@ public class ResidentRegistrationService {
             }
         }
         return people;
+    }
+
+    /** A valid disability type name, or OTHER when none or an unknown one was given. */
+    private static String disabilityName(String value) {
+        try {
+            DisabilityType type = DisabilityType.parse(value);
+            return type == null ? DisabilityType.OTHER.name() : type.name();
+        } catch (IllegalArgumentException e) {
+            return DisabilityType.OTHER.name();
+        }
     }
 
     static String hashEmail(String email) {
