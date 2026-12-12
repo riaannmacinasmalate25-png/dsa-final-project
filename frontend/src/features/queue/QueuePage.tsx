@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { FamilyHeadNotice } from '../../components/FamilyHeadNotice';
+import { useSession } from '../auth/session';
 import searchIcon from '../../assets/queue/public/search.svg';
 import { PageHeader } from '../../components/PageHeader';
 import type { SponsorId } from '../../data/queue';
@@ -24,6 +26,7 @@ export function QueuePage() {
   const [query, setQuery] = useState('');
   const sponsors = useSponsors();
   const queue = useQueue();
+  const session = useSession();
   const closePopup = () => {
     setPopup(null);
     setSponsorId(null);
@@ -34,6 +37,17 @@ export function QueuePage() {
     setSponsorId(id);
   };
   const openSponsor = sponsors.find((sponsor) => sponsor.id === sponsorId);
+
+  if (session?.user.familyHead === false) {
+    return (
+      <div className="flex min-h-full flex-col bg-surface">
+        <PageHeader title="RELIEF GOODS DISTRIBUTION" subtitle="Prioritization and Scheduling" />
+        <div className="page-canvas">
+          <FamilyHeadNotice />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-full flex-col bg-surface">

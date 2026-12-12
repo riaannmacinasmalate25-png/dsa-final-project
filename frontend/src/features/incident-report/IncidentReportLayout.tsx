@@ -1,10 +1,56 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
 import { formatDate } from '../../lib/dates';
 import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
 import { getReporterAccountPrefill } from '../auth/accountSession';
 import type { IncidentFormState } from './types';
+
+const DRAFT_STORAGE_KEY = 'sinag.incidentDraft';
+const RETURN_TO_STORAGE_KEY = 'sinag.incidentReturnTo';
+let cachedEvidenceFiles: File[] = [];
+
+type SerializableDraft = Omit<IncidentFormState, 'evidenceFiles'>;
+
+function readSavedDraft(): Partial<SerializableDraft> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Partial<SerializableDraft>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedDraft(form: IncidentFormState): void {
+  const { evidenceFiles, ...rest } = form;
+  cachedEvidenceFiles = evidenceFiles;
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(rest));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function saveIncidentReturnTo(path: string): void {
+  if (typeof window === 'undefined' || !path) return;
+  try {
+    window.sessionStorage.setItem(RETURN_TO_STORAGE_KEY, path);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getIncidentReturnTo(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const value = window.sessionStorage.getItem(RETURN_TO_STORAGE_KEY);
+    return value || null;
+  } catch {
+    return null;
+  }
+}
 
 function currentDateString(): string {
   return formatDate(new Date());
@@ -18,7 +64,7 @@ function currentTimeString(): string {
   });
 }
 
-function createInitialFormState(): IncidentFormState {
+function createFreshFormState(): IncidentFormState {
   const prefill = getReporterAccountPrefill();
   return {
     firstName: prefill?.firstName ?? '',
@@ -26,7 +72,7 @@ function createInitialFormState(): IncidentFormState {
     lastName: prefill?.lastName ?? '',
     suffix: 'None',
     reporterName: prefill?.reporterName ?? '',
-    reporterAffiliation: '',
+    reporterAffiliation: prefill?.reporterAffiliation ?? '',
     reporterContact: prefill?.reporterContact ?? '',
     keepConfidential: false,
     category: null,
@@ -47,6 +93,26 @@ function createInitialFormState(): IncidentFormState {
     visibleHazards: '',
     estimatedAffectedPeople: '',
     evidenceFiles: [],
+  };
+}
+
+function createInitialFormState(): IncidentFormState {
+  const fresh = createFreshFormState();
+  const saved = readSavedDraft();
+  if (!saved) {
+    return fresh;
+  }
+  return {
+    ...fresh,
+    ...saved,
+    firstName: saved.firstName || fresh.firstName,
+    middleName: saved.middleName || fresh.middleName,
+    lastName: saved.lastName || fresh.lastName,
+    reporterName: saved.reporterName || fresh.reporterName,
+    reporterAffiliation: fresh.reporterAffiliation || saved.reporterAffiliation || '',
+    reporterContact: saved.reporterContact || fresh.reporterContact,
+    hazardTags: Array.isArray(saved.hazardTags) ? saved.hazardTags : fresh.hazardTags,
+    evidenceFiles: cachedEvidenceFiles,
   };
 }
 
@@ -77,23 +143,42 @@ export function useIncidentReportForm(): IncidentReportContextValue {
 
 /** Clears saved draft state on submit or reset (shared with mobile flow). */
 export function clearIncidentDraft(): void {
-  // No-op when using in-memory layout state
+  cachedEvidenceFiles = [];
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    window.sessionStorage.removeItem(RETURN_TO_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 /** Shared provider for desktop and mobile Incident Report flows. */
 export function IncidentReportProvider({ children }: { children: ReactNode }) {
+  const location = useLocation();
   const [form, setForm] = useState<IncidentFormState>(createInitialFormState);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'pinned' | 'unavailable'>('idle');
   const [gpsError, setGpsError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!location.pathname.endsWith('/track-status')) {
+      saveIncidentReturnTo(location.pathname);
+    }
+  }, [location.pathname]);
+
   const updateForm = useCallback((patch: Partial<IncidentFormState>) => {
-    setForm((prev) => ({ ...prev, ...patch }));
+    setForm((prev) => {
+      const next = { ...prev, ...patch };
+      writeSavedDraft(next);
+      return next;
+    });
   }, []);
 
   const resetForm = useCallback(() => {
+    clearIncidentDraft();
     setForm((prev) => ({
-      ...createInitialFormState(),
+      ...createFreshFormState(),
       latitude: prev.latitude,
       longitude: prev.longitude,
       gpsAccuracyMeters: prev.gpsAccuracyMeters,

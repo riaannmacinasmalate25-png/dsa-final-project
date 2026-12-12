@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import userCircle from '../assets/admin/user-circle.svg';
 import { displayName, signOut, useSession } from '../features/auth/session';
-import { ROUTES, type AccountRoutes } from '../routes';
+import { ADMIN_ROUTES, ROUTES, type AccountRoutes } from '../routes';
 
 /** How long the menu waits before closing after the pointer leaves, so crossing the gap doesn't close it. */
 const CLOSE_DELAY_MS = 150;
@@ -12,11 +12,12 @@ const ITEM =
 
 /**
  * Circular profile icon at the right of the logged-in top bar. Opens the Admin or Mayor Dashboard, Edit Profile,
- * Account Settings (of the view it sits in) and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
+ * Account Settings (of the view it sits in), Change to public view (admins in the admin view) and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
  */
 export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   const session = useSession();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -98,6 +99,9 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
 
   if (!session) return null;
   const { user } = session;
+  // Admins in the admin view can switch to the public pages while staying logged in.
+  // From there this menu's Admin Dashboard item brings them back.
+  const inAdminView = session.role === 'ADMIN' && (pathname === ADMIN_ROUTES.root || pathname.startsWith(`${ADMIN_ROUTES.root}/`));
 
   return (
     <div
@@ -165,6 +169,12 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
               Account Settings
             </Link>
             <div className="my-1 h-px bg-auth-line" role="none" />
+            {inAdminView && (
+              <Link role="menuitem" to={ROUTES.dashboard} onClick={() => close()} className={ITEM}>
+                <MenuIcon d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                Change to public view
+              </Link>
+            )}
             <button type="button" role="menuitem" onClick={logOut} className={`${ITEM} text-danger`}>
               <MenuIcon d="M15 17l5-5-5-5M20 12H9M12 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h7" />
               Log out

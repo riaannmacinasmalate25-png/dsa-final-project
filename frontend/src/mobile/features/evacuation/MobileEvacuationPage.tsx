@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import {
   DEFAULT_EVAC_LAYERS,
   type EvacLayerKey,
   type EvacLayerVisibility,
 } from '../../../features/evacuation/components/EvacMapLayersControl';
 import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
+import { getIncidentReturnTo } from '../../../features/incident-report/IncidentReportLayout';
 import { useHazardZones } from '../../../lib/hazardZones';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
@@ -19,6 +20,7 @@ import { MobileEvacuationMap } from './components/MobileEvacuationMap';
  */
 export function MobileEvacuationPage() {
   const withBase = useWithBase();
+  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo ?? getIncidentReturnTo();
   const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
   const hazardZones = useHazardZones();
   const [layers, setLayers] = useState<EvacLayerVisibility>(DEFAULT_EVAC_LAYERS);
@@ -43,6 +45,14 @@ export function MobileEvacuationPage() {
             onToggleLayer={toggleLayer}
             showHazards={showHazards}
           />
+          {returnTo && (
+            <Link
+              to={returnTo}
+              className="absolute top-3 left-3 z-500 flex h-8 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-[11px] font-bold text-card shadow-soft hover:brightness-110"
+            >
+              <span aria-hidden="true">←</span> Back to Incident Report
+            </Link>
+          )}
           <div className="absolute top-3 right-3 z-500 flex items-center gap-1.5">
             <button
               type="button"
@@ -71,6 +81,7 @@ export function MobileEvacuationPage() {
             </button>
             <Link
               to={withBase(hotlinesPath('police'))}
+            state={returnTo ? { returnTo } : undefined}
               className="m-btn-compact cursor-pointer bg-primary text-card shadow-mobile-button hover:brightness-110"
             >
               Emergency Hotlines

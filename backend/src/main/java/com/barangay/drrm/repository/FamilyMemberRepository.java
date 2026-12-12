@@ -14,4 +14,8 @@ public interface FamilyMemberRepository extends JpaRepository<FamilyMember, UUID
     List<FamilyMember> findByUserProfileIdOrderByCreatedAtAsc(UUID userId);
 
     Optional<FamilyMember> findByIdAndUserProfileId(UUID id, UUID userId);
+
+    Optional<FamilyMember> findFirstByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(String firstName, String lastName, java.time.LocalDate birthday);
+
+    boolean existsByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(String firstName, String lastName, java.time.LocalDate birthday);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { personName } from '../../../lib/fieldRules';
 import { useNavigate } from 'react-router';
-import { AFFILIATION_OPTIONS, SUFFIX_OPTIONS } from '../../../data/incidentTriage';
+import { SUFFIX_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
 import { getReporterAccountPrefill } from '../../auth/accountSession';
 import { useIncidentReportForm } from '../IncidentReportLayout';
@@ -24,20 +24,46 @@ export function ReporterInfoStep() {
   const [error, setError] = useState<string | null>(null);
   const prefilledOnMount = useRef(false);
 
+  const prefill = getReporterAccountPrefill();
+  const lockedAffiliation = prefill?.reporterAffiliation ?? '';
+  const affiliationLocked = Boolean(lockedAffiliation);
+
   useEffect(() => {
     if (prefilledOnMount.current) return;
     prefilledOnMount.current = true;
-    const prefill = getReporterAccountPrefill();
-    if (!prefill) return;
-    if (form.firstName || form.middleName || form.lastName || form.reporterContact) return;
+    const initialPrefill = getReporterAccountPrefill();
+    if (!initialPrefill) return;
+    const nextFirst = form.firstName || initialPrefill.firstName;
+    const nextMiddle = form.middleName || initialPrefill.middleName;
+    const nextLast = form.lastName || initialPrefill.lastName;
+    const nextAffiliation = initialPrefill.reporterAffiliation || form.reporterAffiliation;
+    const nextContact = form.reporterContact || initialPrefill.reporterContact;
+    if (
+      nextFirst === form.firstName &&
+      nextMiddle === form.middleName &&
+      nextLast === form.lastName &&
+      nextAffiliation === form.reporterAffiliation &&
+      nextContact === form.reporterContact
+    ) {
+      return;
+    }
     updateForm({
-      firstName: prefill.firstName,
-      middleName: prefill.middleName,
-      lastName: prefill.lastName,
-      reporterName: prefill.reporterName,
-      reporterContact: prefill.reporterContact,
+      firstName: nextFirst,
+      middleName: nextMiddle,
+      lastName: nextLast,
+      reporterName: fullReporterName({ firstName: nextFirst, middleName: nextMiddle, lastName: nextLast, suffix: form.suffix }),
+      reporterAffiliation: nextAffiliation,
+      reporterContact: nextContact,
     });
-  }, [form.firstName, form.lastName, form.middleName, form.reporterContact, updateForm]);
+  }, [
+    form.firstName,
+    form.lastName,
+    form.middleName,
+    form.reporterAffiliation,
+    form.reporterContact,
+    form.suffix,
+    updateForm,
+  ]);
 
   const update = (patch: Partial<IncidentFormState>) => {
     setError(null);
@@ -54,8 +80,8 @@ export function ReporterInfoStep() {
       setError(nameProblem);
       return;
     }
-    if (!form.reporterAffiliation) {
-      setError('Please choose your affiliation or role.');
+    if (!form.reporterAffiliation.trim()) {
+      setError('Please enter your affiliation or role.');
       return;
     }
     if (!/^09\d{2}-\d{3}-\d{4}$/.test(form.reporterContact)) {
@@ -113,12 +139,16 @@ export function ReporterInfoStep() {
       </div>
       <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
         <ReportField label="Affiliation / Role" htmlFor="report-affiliation" required>
-          <ReportSelect
+          <ReportInput
             id="report-affiliation"
-            value={form.reporterAffiliation || null}
-            options={toOptions(AFFILIATION_OPTIONS)}
-            placeholder="Choose your Affiliation"
-            onChange={(reporterAffiliation) => update({ reporterAffiliation })}
+            placeholder="ex. Barangay Resident"
+            value={lockedAffiliation || form.reporterAffiliation}
+            readOnly={affiliationLocked}
+            aria-readonly={affiliationLocked}
+            className={affiliationLocked ? 'cursor-not-allowed bg-surface text-ink-soft' : ''}
+            onChange={(reporterAffiliation) => {
+              if (!affiliationLocked) update({ reporterAffiliation });
+            }}
           />
         </ReportField>
         <ReportField label="Mobile Number" htmlFor="report-mobile" required>

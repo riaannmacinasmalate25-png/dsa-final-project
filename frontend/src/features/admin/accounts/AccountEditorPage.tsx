@@ -8,6 +8,7 @@ import {
   fetchAccounts,
   resetAccountPassword,
   setAccountActive,
+  setAccountFamilyHead,
   setAccountRole,
 } from '../../../services/adminAccounts';
 import { composeAddress, PUROK_OPTIONS, type UserProfileDto, type UserRole } from '../../../services/auth';
@@ -157,7 +158,7 @@ export function AccountEditorPage() {
         <table className="w-full text-left text-caption">
           <thead className="bg-slate-100 text-slate-600">
             <tr>
-              {['Name', 'URN', 'Role', 'Household', 'Registered', 'Status', 'Actions'].map((h) => (
+              {['Name', 'URN', 'Role', 'Family head', 'Household', 'Registered', 'Status', 'Actions'].map((h) => (
                 <th key={h} className="px-cell-x py-cell-y font-semibold">
                   {h}
                 </th>
@@ -167,7 +168,7 @@ export function AccountEditorPage() {
           <tbody>
             {shown.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-cell-x py-8 text-center text-slate-500">
+                <td colSpan={8} className="px-cell-x py-8 text-center text-slate-500">
                   {loading ? 'Loading accounts…' : 'No accounts match.'}
                 </td>
               </tr>
@@ -194,6 +195,16 @@ export function AccountEditorPage() {
                           </option>
                         ))}
                       </select>
+                    </td>
+                    <td className="px-cell-x py-cell-y">
+                      <input
+                        type="checkbox"
+                        aria-label={`${a.fullName} is the family head`}
+                        checked={a.familyHead !== false}
+                        onChange={(e) =>
+                          void run(() => setAccountFamilyHead(a.id, e.target.checked), `${a.fullName} is ${e.target.checked ? 'now' : 'no longer'} the family head.`)
+                        }
+                      />
                     </td>
                     <td className="px-cell-x py-cell-y tabular-nums">{a.householdSummary?.totalFamilySize ?? 1}</td>
                     <td className="px-cell-x py-cell-y tabular-nums">{formatDate(a.createdAt)}</td>

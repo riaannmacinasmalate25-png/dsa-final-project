@@ -163,6 +163,11 @@ public class ReliefRequestSubmitController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "message", "Create an account or sign in to be listed for relief goods."));
         }
+        if (currentProfile.getRole() == UserRole.CITIZEN && !currentProfile.isFamilyHead()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                    "code", "NOT_FAMILY_HEAD",
+                    "message", "Only your family head can take part in relief distribution. Please talk to your family head."));
+        }
         if (currentProfile.getRole() == UserRole.CITIZEN) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "code", "DUPLICATE",

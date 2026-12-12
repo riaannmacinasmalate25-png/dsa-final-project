@@ -6,12 +6,13 @@ import { useWithBase } from '../../../lib/routeBase';
 
 interface HotlineTabsProps {
   active: HotlineAgency;
+  returnTo?: string | null;
 }
 
 const TAB = 'flex h-hotline-tab flex-1 items-center justify-center gap-3.5 rounded-pill type-button shadow-card';
 
 /** Police / Medical / Fire / Rescue / Barangay. Other tabs link to their route; the current tab has no action. */
-export function HotlineTabs({ active }: HotlineTabsProps) {
+export function HotlineTabs({ active, returnTo }: HotlineTabsProps) {
   const withBase = useWithBase();
   return (
     <nav aria-label="Hotline categories" className="flex gap-4.5">
@@ -28,7 +29,12 @@ export function HotlineTabs({ active }: HotlineTabsProps) {
             {content}
           </span>
         ) : (
-          <Link key={agency.key} to={withBase(hotlinesPath(agency.key))} className={`${TAB} bg-white text-primary hover:bg-card`}>
+          <Link
+            key={agency.key}
+            to={withBase(hotlinesPath(agency.key))}
+            state={returnTo ? { returnTo } : undefined}
+            className={`${TAB} bg-white text-primary hover:bg-card`}
+          >
             {content}
           </Link>
         );

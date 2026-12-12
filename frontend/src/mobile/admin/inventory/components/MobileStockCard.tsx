@@ -35,7 +35,7 @@ export function MobileStockCard({ categories }: MobileStockCardProps) {
           <li key={category.key} className="flex items-center gap-1.25 text-inv-2xs">
             <span className={`size-1.75 shrink-0 rounded-full ${COLOR[category.key]}`} />
             <span className="flex-1 font-medium text-mobile-tab-text">{category.label}</span>
-            <span className="font-bold text-inv-ink tabular-nums">{category.percent}%</span>
+            <span className="font-bold text-inv-ink tabular-nums">{category.percent.toFixed(1)}%</span>
           </li>
         ))}
       </ul>

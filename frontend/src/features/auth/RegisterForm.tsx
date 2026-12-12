@@ -4,8 +4,6 @@ import { useNavigate } from 'react-router';
 import { ROUTES } from '../../routes';
 import { describeApiError } from '../../services/api';
 import { composeAddress, PUROK_OPTIONS } from '../../services/auth';
-import { countRegistration } from '../../services/demographics';
-import { refreshDemographics } from '../dashboard/demographicsStore';
 import { AuthHeading } from './components/AuthChrome';
 import { disabilityErrors, SEX_OPTIONS } from './disability';
 import {
@@ -15,7 +13,6 @@ import {
   DisabilityFields,
   FormSection,
   IdUpload,
-  NumberInput,
   PasswordInput,
   PhoneInput,
   PrimaryButton,
@@ -24,9 +21,8 @@ import {
   VulnerableSectors,
   type VulnerableSector,
 } from './components/AuthFields';
-import { HouseholdMemberCard } from './components/HouseholdMemberCard';
-import { emptyMember, memberErrors, priorityIdFor, requiredMemberId, savedDisabilityType, type HouseholdMember, type MemberErrors } from './household';
-import { registerUser, toSavedMember } from './session';
+import { priorityIdFor, requiredMemberId, savedDisabilityType } from './household';
+import { registerUser } from './session';
 import { emailError, phoneError } from './validation';
 
 const ID_TYPES = [
@@ -42,13 +38,11 @@ const ID_TYPES = [
   'PWD ID',
 ].map((label) => ({ value: label, label }));
 
-/** Members besides the person registering. */
-const MAX_MEMBERS = 20;
-
 interface Account {
   firstName: string;
   middleName: string;
   lastName: string;
+  affiliation: string;
   email: string;
   password: string;
   birthday: string;
@@ -72,6 +66,7 @@ const EMPTY_ACCOUNT: Account = {
   firstName: '',
   middleName: '',
   lastName: '',
+  affiliation: '',
   email: '',
   password: '',
   birthday: '',
@@ -124,7 +119,6 @@ function accountErrors(account: Account, consent: boolean): AccountErrors {
 export function RegisterForm() {
   const navigate = useNavigate();
   const [account, setAccount] = useState<Account>(EMPTY_ACCOUNT);
-  const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [consent, setConsent] = useState(false);
   // Fields are checked when left (email, contact numbers) and every field once Create Account is pressed;
   // after that the messages update while typing, so a fix clears its message straight away.
@@ -135,11 +129,6 @@ export function RegisterForm() {
   const errors: AccountErrors = submitted
     ? allErrors
     : Object.fromEntries(Object.entries(allErrors).filter(([field]) => left.has(field)));
-  const membersErrors: MemberErrors[] = members.map((member) => {
-    const all = memberErrors(member);
-    if (submitted) return all;
-    return left.has(`${member.key}.contact`) && all.contact ? { contact: all.contact } : {};
-  });
   const idFor = priorityIdFor(account.sectors, account.birthday);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -147,28 +136,16 @@ export function RegisterForm() {
   const set = <K extends keyof Account>(key: K) => (value: Account[K]) =>
     setAccount((prev) => ({ ...prev, [key]: value }));
 
-  const resize = (count: number) =>
-    setMembers((prev) =>
-      count <= prev.length ? prev.slice(0, count) : [...prev, ...Array.from({ length: count - prev.length }, emptyMember)],
-    );
-
-  const updateMember = (index: number, member: HouseholdMember) =>
-    setMembers((prev) => prev.map((current, i) => (i === index ? member : current)));
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     setSubmitted(true);
     setSubmitError(null);
-    const valid =
-      Object.keys(allErrors).length === 0 && members.every((member) => Object.keys(memberErrors(member)).length === 0);
+    const valid = Object.keys(allErrors).length === 0;
     if (valid && !submitting) {
       setSubmitting(true);
       try {
-        // Child and Senior citizen come from each birthday on the server, never from a tick box.
-        const savedMembers = members.map((member) =>
-          toSavedMember({ ...member, disabilityType: savedDisabilityType(member.sectors, member.disabilityType) }),
-        );
+        // Child and Senior citizen come from the birthday on the server, never from a tick box.
         await registerUser(
           {
             firstName: titleCaseName(account.firstName).trim(),
@@ -182,19 +159,11 @@ export function RegisterForm() {
             sex: account.sex,
             disabilityType: savedDisabilityType(account.sectors, account.disabilityType),
             disabilityOther: account.sectors.includes('pwd') ? account.disabilityOther : '',
-            household: savedMembers,
+            household: [],
           },
           account.password,
         );
-        // The disability type rides along with each PWD so the Demographics PWD count can break it down.
-        const everyone = [account, ...savedMembers].map(({ birthday, sectors, disabilityType }) => ({
-          birthday,
-          sectors,
-          disabilityType: disabilityType || undefined,
-        }));
-        void countRegistration(account.email.trim(), everyone)
-          .then(() => refreshDemographics())
-          .catch(() => undefined);
+        // Registering does not touch the Demographics counts; an admin updates those by hand.
         void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
       } catch (error) {
         setSubmitError(describeApiError(error));
@@ -299,25 +268,7 @@ export function RegisterForm() {
         />
       )}
 
-      <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
-      <NumberInput
-        label="Number of household members"
-        min={0}
-        max={MAX_MEMBERS}
-        value={members.length}
-        onChange={resize}
-      />
-      <p className="type-caption text-auth-muted">A form appears below for each member you add, not counting yourself.</p>
-      {members.map((member, index) => (
-        <HouseholdMemberCard
-          key={member.key}
-          number={index + 1}
-          member={member}
-          errors={membersErrors[index]}
-          onChange={(next) => updateMember(index, next)}
-          onBlurContact={leave(`${member.key}.contact`)}
-        />
-      ))}
+      <FormSection title="Household" note="If a family head has already listed you in their household, your account joins that family automatically. Family heads add their household members after signing in." />
 
       <div className="flex flex-col gap-1">
         <AuthCheckbox checked={consent} onChange={setConsent} className="items-start">

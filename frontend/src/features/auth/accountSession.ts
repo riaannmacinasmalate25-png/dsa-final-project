@@ -5,6 +5,7 @@ export interface AccountProfile {
   firstName: string;
   middleName: string;
   lastName: string;
+  affiliation?: string;
   contact: string;
 }
 
@@ -77,6 +78,7 @@ function normalizeProfile(profile: AccountProfile): AccountProfile {
     firstName: profile.firstName.trim(),
     middleName: profile.middleName.trim(),
     lastName: profile.lastName.trim(),
+    affiliation: profile.affiliation?.trim() ?? '',
     contact: profile.contact ? formatMobileNumber(profile.contact) : '',
   };
 }
@@ -102,6 +104,7 @@ export function signInWithAccount(email: string): AccountProfile {
     : {
         email: key,
         ...inferNameFromEmail(key),
+        affiliation: '',
         contact: '',
       };
   writeJson(ACTIVE_SESSION_KEY, session);
@@ -130,7 +133,7 @@ export function getActiveOrRegisteredAccount(): AccountProfile | null {
     }
   }
   const active = readJson<AccountProfile>(ACTIVE_SESSION_KEY);
-  if (active && (active.firstName || active.lastName || active.contact)) {
+  if (active && (active.firstName || active.lastName || active.affiliation || active.contact)) {
     return normalizeProfile(active);
   }
   const registered = readJson<AccountProfile>(LAST_REGISTERED_KEY);
@@ -146,6 +149,7 @@ export function getReporterAccountPrefill(): {
   middleName: string;
   lastName: string;
   reporterName: string;
+  reporterAffiliation: string;
   reporterContact: string;
 } | null {
   const profile = getActiveOrRegisteredAccount();
@@ -156,12 +160,14 @@ export function getReporterAccountPrefill(): {
     lastName: profile.lastName,
     suffix: 'None',
   });
-  if (!reporterName && !profile.contact) return null;
+  const reporterAffiliation = profile.affiliation ?? '';
+  if (!reporterName && !reporterAffiliation && !profile.contact) return null;
   return {
     firstName: profile.firstName,
     middleName: profile.middleName,
     lastName: profile.lastName,
     reporterName,
+    reporterAffiliation,
     reporterContact: profile.contact,
   };
 }

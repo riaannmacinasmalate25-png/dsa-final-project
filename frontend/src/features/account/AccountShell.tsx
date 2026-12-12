@@ -30,7 +30,10 @@ export function AccountShell({
   const routes = base === MAYOR_ROUTES.root ? MAYOR_ROUTES : base === ADMIN_ROUTES.root ? ADMIN_ROUTES : ROUTES;
   return (
     <>
-      <PageHeader title={title} subtitle={subtitle} />
+      {/* On mobile the sticky page header from MobileLayout shows the title instead. */}
+      <div className="max-md:hidden md:contents">
+        <PageHeader title={title} subtitle={subtitle} />
+      </div>
       <div className="relative isolate">
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy">
           <img src={heroPhoto} alt="" className="size-full object-cover" />

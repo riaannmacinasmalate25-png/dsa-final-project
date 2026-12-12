@@ -194,6 +194,8 @@ public final class AuthDtos {
             String disabilityType,
             String disabilityOther,
             boolean active,
+            boolean familyHead,
+            java.util.UUID householdHeadId,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt) {
 
@@ -224,6 +226,8 @@ public final class AuthDtos {
                     user.getDisabilityType(),
                     user.getDisabilityOther(),
                     user.isActive(),
+                    user.isFamilyHead(),
+                    user.getHouseholdHeadId(),
                     user.getCreatedAt(),
                     user.getUpdatedAt()
             );

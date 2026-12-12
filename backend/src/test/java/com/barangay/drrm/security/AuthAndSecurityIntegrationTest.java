@@ -77,11 +77,7 @@ class AuthAndSecurityIntegrationTest {
                 "address", rawAddress,
                 "contactNumber", rawContact,
                 "sex", "FEMALE",
-                "primaryCategory", "PREGNANT",
-                "familyMembers", List.of(
-                        Map.of("fullName", "Lolo Jose Santos", "relationship", "Relative", "birthday", "1958-05-10", "category", "SENIOR"),
-                        Map.of("fullName", "Baby Ana Santos", "relationship", "Child", "birthday", "2023-03-15", "category", "CHILDREN")
-                )
+                "primaryCategory", "PREGNANT"
         );
 
         MvcResult regResult = mockMvc.perform(post("/api/auth/register")
@@ -93,11 +89,11 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(jsonPath("$.user.role").value("CITIZEN"))
                 .andExpect(jsonPath("$.user.address").value(rawAddress))
                 .andExpect(jsonPath("$.user.contactNumber").value(rawContact))
-                .andExpect(jsonPath("$.user.householdSummary.totalFamilySize").value(3))
+                .andExpect(jsonPath("$.user.householdSummary.totalFamilySize").value(1))
                 .andExpect(jsonPath("$.user.householdSummary.hasPregnant").value(true))
-                .andExpect(jsonPath("$.user.householdSummary.hasSenior").value(true))
-                .andExpect(jsonPath("$.user.householdSummary.hasChildren").value(true))
-                .andExpect(jsonPath("$.user.householdSummary.recommendedPriority").value("HIGH"))
+                .andExpect(jsonPath("$.user.householdSummary.hasSenior").value(false))
+                .andExpect(jsonPath("$.user.householdSummary.hasChildren").value(false))
+                .andExpect(jsonPath("$.user.householdSummary.recommendedPriority").value("MEDIUM"))
                 .andReturn();
 
         String regBody = regResult.getResponse().getContentAsString();
@@ -244,7 +240,9 @@ class AuthAndSecurityIntegrationTest {
         String userBEmail = "userb-" + UUID.randomUUID() + "@barangay.ph";
 
         String tokenA = registerAndGetToken(userAEmail, "User A");
+        makeFamilyHead(userAEmail);
         String tokenB = registerAndGetToken(userBEmail, "User B");
+        makeFamilyHead(userBEmail);
 
         MvcResult createdMember = mockMvc.perform(post("/api/profile/family")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenA)
@@ -258,6 +256,13 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(delete("/api/profile/family/" + memberId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenB))
                 .andExpect(status().isNotFound());
+    }
+
+    /** What an admin does in the Account Editor: only family heads add members and join relief. */
+    private void makeFamilyHead(String email) {
+        var user = userProfileRepository.findByEmailIgnoreCase(email).orElseThrow();
+        user.setFamilyHead(true);
+        userProfileRepository.saveAndFlush(user);
     }
 
     private String registerAndGetToken(String email, String fullName) throws Exception {
@@ -331,6 +336,7 @@ class AuthAndSecurityIntegrationTest {
                                 + "\"primaryCategory\":\"PWD\",\"categories\":[\"PWD\"],\"disabilityType\":\"VISUAL\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String urn = com.jayway.jsonpath.JsonPath.read(body, "$.user.urn");
+        makeFamilyHead("v-" + id + "@barangay.ph");
 
         mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());
         mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());

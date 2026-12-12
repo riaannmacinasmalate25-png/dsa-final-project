@@ -2,6 +2,7 @@ package com.barangay.drrm.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -12,6 +13,7 @@ import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 
 @Entity
+@EntityListeners(StockTransactionActorListener.class)
 @Table(name = "stock_transactions")
 public class StockTransaction {
 
@@ -55,6 +57,10 @@ public class StockTransaction {
 
     @Column(name = "timestamp", nullable = false, updatable = false)
     private OffsetDateTime timestamp;
+
+    /** Name of the logged-in admin who made this stock movement (user_profiles); null for system moves. */
+    @Column(name = "performed_by", length = 255)
+    private String performedBy;
 
     public StockTransaction() {
     }
@@ -186,5 +192,13 @@ public class StockTransaction {
 
     public void setTimestamp(OffsetDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String getPerformedBy() {
+        return performedBy;
+    }
+
+    public void setPerformedBy(String performedBy) {
+        this.performedBy = performedBy;
     }
 }

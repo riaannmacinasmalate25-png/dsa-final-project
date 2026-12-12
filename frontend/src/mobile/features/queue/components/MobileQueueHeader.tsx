@@ -29,7 +29,7 @@ export function MobileQueueHeader({ onSearch }: MobileQueueHeaderProps) {
       <div className="-mr-4 flex items-center gap-3.5 pl-0.25">
         <img src={boxIcon} alt="" className="size-11 shrink-0" />
         <div>
-          <h1 className="m-type-page-title">Relief Goods Distribution</h1>
+          <h2 className="m-type-page-title">Relief Goods Distribution</h2>
           <p className="text-mobile-small leading-[normal]">Prioritization and Scheduling</p>
         </div>
       </div>

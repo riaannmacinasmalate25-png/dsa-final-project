@@ -116,7 +116,7 @@ export function MobileTicketExtras({ ticket, onUpdated }: MobileTicketExtrasProp
 
   return (
     <>
-      <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ticket-rule pt-3 px-0.5">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ticket-rule pt-3">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
@@ -148,13 +148,13 @@ export function MobileTicketExtras({ ticket, onUpdated }: MobileTicketExtrasProp
       </div>
 
       {followUpError && (
-        <p role="alert" className="mt-2 px-0.5 text-xs font-semibold text-exit">
+        <p role="alert" className="mt-2 text-xs font-semibold text-exit">
           {followUpError}
         </p>
       )}
 
       {followUpOpen && (
-        <div className="mt-2.5 flex gap-2 px-0.5">
+        <div className="mt-2.5 flex gap-2">
           <input
             type="text"
             value={followUpMessage}
@@ -208,33 +208,38 @@ interface MobileTicketCardProps {
 /** Ticket summary on mobile Track Status with timeline, follow-up, evidence, or admin View Report action. */
 export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCardProps) {
   const longPlace = ticket.location.length > LONG_PLACE;
+  // "Utility • Burst Water Main / Major Pipe Leak": the chip keeps the category, the specific incident goes under the row.
+  const [mainCategory, ...rest] = ticket.category.split(' • ');
+  const subCategory = rest.join(' • ');
   return (
     <article
       aria-labelledby={`mobile-ticket-${ticket.id}`}
-      className="flex min-h-mobile-ticket flex-col rounded-mobile-report bg-card px-2.5 pt-5 pb-4 shadow-raised"
+      className="flex min-h-mobile-ticket flex-col rounded-mobile-report bg-card px-4 pt-5 pb-4 shadow-raised"
     >
-      <h2 id={`mobile-ticket-${ticket.id}`} className="pl-1.5 text-mobile-ticket-id font-bold text-ink-soft">
+      {/* One 16px inset for every block, and 12px between blocks, so the card reads evenly. */}
+      <h2 id={`mobile-ticket-${ticket.id}`} className="text-mobile-ticket-id font-bold text-ink-soft">
         {ticket.id}
       </h2>
-      <p className={`mt-0.5 pl-1.5 font-bold text-navy ${longPlace ? 'text-mobile-ticket-place-long' : 'text-mobile-ticket-place'}`}>
+      <p className={`mt-1 font-bold text-navy ${longPlace ? 'text-mobile-ticket-place-long' : 'text-mobile-ticket-place'}`}>
         {ticket.location}
       </p>
       {ticket.weatherSummary && (
-        <p className="mt-1 ml-1.5 w-fit rounded-pill bg-surface px-2.5 py-0.5 text-2xs font-semibold text-primary">
+        <p className="mt-2 w-fit max-w-full rounded-search bg-surface px-2.5 py-0.5 text-2xs font-semibold break-words text-primary">
           Weather Linked: {ticket.weatherSummary}
         </p>
       )}
       {/* Priority, category and status share one line; on narrow phones the category and status shrink. */}
-      <div className="mt-2.5 flex items-center gap-1.5 pl-1.5">
+      <div className="mt-3 flex items-center gap-1.5">
         <MobileTicketPriority priority={ticket.priority} />
-        <MobileTicketCategory label={ticket.category} width="min-w-0 max-w-mobile-ticket-chip flex-[87_1_0]" />
+        <MobileTicketCategory label={mainCategory} width="min-w-0 max-w-mobile-ticket-chip flex-[87_1_0]" />
         <span aria-hidden className="flex-1" />
         <MobileTicketStatus status={ticket.status} width="min-w-0 max-w-mobile-ticket-status flex-[118_1_0]" />
       </div>
-      <hr className="mt-2.5 border-ticket-rule" />
-      <p className="mt-3.5 px-0.5 text-sm tracking-tight text-ticket-ink">{ticket.summary}</p>
+      {subCategory && <p className="mt-2 text-xs font-semibold break-words text-primary">{subCategory}</p>}
       <hr className="mt-3 border-ticket-rule" />
-      <div className="mt-2.5 grid grid-cols-[minmax(0,192px)_minmax(0,1fr)] gap-x-2 gap-y-3 px-0.5">
+      <p className="mt-3 text-sm tracking-tight text-ticket-ink">{ticket.summary}</p>
+      <hr className="mt-3 border-ticket-rule" />
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-3">
         <Detail label="Assigned Response Unit" value={ticket.responseUnit} valueClass="font-bold text-ink-soft" subtext={ticket.responder} />
         <Detail label="Authorities Notified" value={ticket.authoritiesNotified} valueClass="font-semibold text-success" />
         <Detail label={`Reported By (${ticket.reportedAt})`} value={ticket.reportedBy} valueClass="font-semibold text-black" />
@@ -242,7 +247,7 @@ export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCard
       </div>
 
       {!action && <MobileTicketExtras ticket={ticket} onUpdated={onUpdated} />}
-      {action && <div className="mt-4 px-2.5">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </article>
   );
 }

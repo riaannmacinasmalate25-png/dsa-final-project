@@ -56,6 +56,69 @@ public final class ProductPool {
         return key.toString();
     }
 
+    /**
+     * Pool key for bundles. Rice (Food, Type "Rice") is bundled by weight: rice items of the same Product and
+     * Variant whose weight per unit is a whole number of kg (a 3 kg or 50 kg sack, loose kg) share one pool
+     * counted in kg, whatever their brand, supplier or sack size. A different Product or Variant is its own
+     * pool. Everything else uses {@link #keyOf}.
+     */
+    public static String bundleKeyOf(InventoryItem item) {
+        if (kgPerUnit(item) == null) return keyOf(item);
+        return RICE_POOL_PREFIX + text(item.getProductType()) + "|" + text(item.getProductVariant());
+    }
+
+    public static final String RICE_POOL_PREFIX = "FOOD|rice|kg|";
+
+    /** True when the item is bundled in a rice pool, counted in kg. */
+    public static boolean isRicePool(InventoryItem item) {
+        return kgPerUnit(item) != null;
+    }
+
+    /** Bundle pool name: "Well-Milled Rice Medium Grain" for a rice pool, else {@link #labelOf}. */
+    public static String bundleLabelOf(InventoryItem item) {
+        if (kgPerUnit(item) == null) return labelOf(item);
+        StringBuilder label = new StringBuilder(item.getProductType() != null ? item.getProductType() : "Rice");
+        if (item.getProductVariant() != null) label.append(' ').append(item.getProductVariant());
+        return label.toString();
+    }
+
+    /** Unit bundle quantities and pool stock are counted in: kg for rice, else the item's unit. */
+    public static String bundleUnitOf(InventoryItem item) {
+        return kgPerUnit(item) != null ? "kg" : item.getUnit();
+    }
+
+    /** How many bundle units one item unit is: its kg for rice (50 for a 50 kg sack), else 1. */
+    public static int bundleUnitsPer(InventoryItem item) {
+        Integer kg = kgPerUnit(item);
+        return kg != null ? kg : 1;
+    }
+
+    /**
+     * Whole kg in one unit of a rice item (1 for loose kg, 50 for a 50 kg sack); null when the item is not
+     * rice, is missing required fields, or its weight is not a whole number of kg.
+     */
+    public static Integer kgPerUnit(InventoryItem item) {
+        if (item.getCategory() != com.barangay.drrm.model.ItemCategory.FOOD) return null;
+        if (!"rice".equals(text(item.getSubcategory()))) return null;
+        if (!ItemSpecValidator.check(item).isEmpty()) return null;
+        String unit = CategorySchema.normalizeUnit(item.getUnit());
+        if ("kg".equals(unit)) return 1;
+        BigDecimal size = item.getPackageSize();
+        if (size == null || size.signum() <= 0) return null;
+        String sizeUnit = text(item.getPackageSizeUnit());
+        BigDecimal kg = switch (sizeUnit) {
+            case "kg" -> size;
+            case "g" -> size.movePointLeft(3);
+            default -> null;
+        };
+        if (kg == null) return null;
+        try {
+            return kg.stripTrailingZeros().intValueExact();
+        } catch (ArithmeticException notWhole) {
+            return null;
+        }
+    }
+
     /** Display name of the pool, e.g. "Corned Beef Regular 150 g (can)"; brand-free. */
     public static String labelOf(InventoryItem item) {
         if (keyOf(item).startsWith("item:")) return item.getName();

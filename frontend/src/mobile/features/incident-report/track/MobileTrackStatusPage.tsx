@@ -111,9 +111,9 @@ export function MobileTrackStatusPage() {
 
   return (
     <section aria-labelledby="mobile-track-status-title" className="flex flex-col pt-3">
-      <h1 id="mobile-track-status-title" className="font-heading text-mobile-step-title font-black text-navy">
+      <h2 id="mobile-track-status-title" className="font-heading text-mobile-step-title font-black text-navy">
         Active &amp; Recent Incident Tickets
-      </h1>
+      </h2>
       <p className="text-mobile-priority font-light text-ticket-ink">Live dispatch updates from Barangay 1 Action Center</p>
       <label className={`mt-3 flex items-center gap-3 px-6 ${CONTROL}`}>
         <img src={searchIcon} alt="" className="size-5 shrink-0" />

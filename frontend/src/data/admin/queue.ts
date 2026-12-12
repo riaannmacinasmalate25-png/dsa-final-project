@@ -38,6 +38,16 @@ export interface HouseholdRequest {
   packageContents?: string | null;
   /** Uploaded IDs from the backend. Sample rows leave this out and use VULNERABILITY_DOCUMENTS. */
   documents?: readonly UploadedDocument[];
+  /** Family members besides the head (mobile Household Details, Figma 2577:27681). The backend does not send these yet. */
+  members?: readonly HouseholdMember[];
+}
+
+export interface HouseholdMember {
+  name: string;
+  /** "1956-09-20"; null when not recorded. */
+  birthday: string | null;
+  age: number | null;
+  vulnerability: Vulnerability | null;
 }
 
 export type Vulnerability = 'senior' | 'pwd' | 'single-parent' | 'pregnant' | 'children';

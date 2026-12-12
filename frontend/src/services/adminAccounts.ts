@@ -19,6 +19,9 @@ export const createAccount = (payload: RegisterPayload, role: UserRole) =>
 export const updateAccount = (id: string, payload: ProfileUpdatePayload) =>
   apiFetch<UserProfileDto>(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
 
+export const setAccountFamilyHead = (id: string, familyHead: boolean) =>
+  apiFetch<UserProfileDto>(`/admin/users/${id}/family-head`, { method: 'PUT', body: JSON.stringify({ familyHead }) });
+
 export const setAccountActive = (id: string, active: boolean) =>
   apiFetch<UserProfileDto>(`/admin/users/${id}/active`, { method: 'PUT', body: JSON.stringify({ active }) });
 

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { CUSTOM_SUB_CATEGORY, findSubCategory } from '../../../data/incidentTriage';
 import { createIncident } from '../../../services/api';
 import { useWithBase } from '../../../lib/routeBase';
-import { useIncidentReportForm } from '../IncidentReportLayout';
+import { clearIncidentDraft, useIncidentReportForm } from '../IncidentReportLayout';
 import { EvidenceDropzone } from '../components/EvidenceDropzone';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
 import { SubmittedReportModal } from '../components/SubmittedReportModal';
@@ -89,6 +89,7 @@ export function EvidenceStep() {
         form.evidenceFiles,
       );
 
+      clearIncidentDraft();
       setSubmittedReport(created);
       await refreshSummary();
     } catch (err) {

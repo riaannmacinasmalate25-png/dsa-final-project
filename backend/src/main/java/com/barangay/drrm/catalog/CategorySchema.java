@@ -113,7 +113,9 @@ public final class CategorySchema {
                         rule("bottle", CONTAINER_AND_CONTENT, "Volume per bottle", VOLUME, FOOD_CONTAINERS),
                         rule("piece", CONTAINER_AND_CONTENT, "Net weight per piece", WEIGHT, FOOD_CONTAINERS),
                         // A sack is its own container: no box level.
-                        rule("sack", List.of(PackagingField.CONTENT), "Weight per sack", List.of("kg"), List.of())));
+                        rule("sack", List.of(PackagingField.CONTENT), "Weight per sack", List.of("kg"), List.of()),
+                        // Loose rice by weight, e.g. what is left of a sack opened to fill bundles.
+                        rule("kg", List.of(), "Weight", List.of(), List.of())));
 
         put(ItemCategory.BEVERAGES,
                 List.of(new Level(1, LevelField.SUBCATEGORY, "Type", 0),

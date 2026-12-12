@@ -5,6 +5,7 @@ import { NAV_LINK_CLASS, NavMenu } from '../../components/TopNav';
 import { ProfileMenu } from '../../components/ProfileMenu';
 import { MAYOR_INVENTORY_MENU, MAYOR_TOP_NAV_LINKS } from '../../data/navigation';
 import { MAYOR_ROUTES } from '../../routes';
+import { BarangayLabel } from '../../components/BarangayLabel';
 
 /** Same chevron as the admin bar's Inventory menu: points down, flips up while open. */
 const CHEVRON = { src: chevron, className: 'mx-1 rotate-90', openClassName: 'mx-1 -rotate-90' };
@@ -20,6 +21,7 @@ export function MayorTopNav() {
         <Link to={MAYOR_ROUTES.dashboard} className="flex items-center" aria-label="SINAG Mayor's Command Center">
           <img src={logo} alt="" className="size-8.75 object-cover" />
           <span className="font-brand text-2xl leading-normal text-white">SINAG</span>
+          <BarangayLabel />
         </Link>
         <ul className="flex items-center gap-8">
           {MAYOR_TOP_NAV_LINKS.map((item) => (

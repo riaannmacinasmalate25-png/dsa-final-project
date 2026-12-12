@@ -409,8 +409,9 @@ export function MobileAddBundle({ bundle, onClose, onSaved }: MobileAddBundlePro
                     {pick.checked && <img src={checkIcon} alt="" className="size-3.5" />}
                   </button>
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <p className={`text-inv-base font-bold ${unavailable ? 'text-mobile-tab-text' : 'text-inv-ink'}`}>{item.name}</p>
-                    <p className="text-inv-2xs whitespace-pre text-mobile-tab-text">
+                    {/* Long names end in "…"; the full name shows on hover or long-press. */}
+                    <p title={item.name} className={`truncate text-inv-base font-bold ${unavailable ? 'text-mobile-tab-text' : 'text-inv-ink'}`}>{item.name}</p>
+                    <p className="truncate text-inv-2xs whitespace-pre text-mobile-tab-text">
                       {item.supplies}  ·  {item.categoryLabel}
                     </p>
                     <p className="text-inv-2xs text-mobile-tab-text">

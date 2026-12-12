@@ -31,6 +31,10 @@ public class BundleItem {
     @Column(name = "quantity_required", nullable = false)
     private Integer quantityRequired;
 
+    /** "kg" for rice lines (rice is bundled by weight); null otherwise, or for rice lines not yet converted. */
+    @Column(name = "quantity_unit", length = 16)
+    private String quantityUnit;
+
     public BundleItem() {
     }
 
@@ -38,6 +42,15 @@ public class BundleItem {
         this.bundle = bundle;
         this.item = item;
         this.quantityRequired = quantityRequired;
+        this.quantityUnit = com.barangay.drrm.catalog.ProductPool.kgPerUnit(item) != null ? "kg" : null;
+    }
+
+    public String getQuantityUnit() {
+        return quantityUnit;
+    }
+
+    public void setQuantityUnit(String quantityUnit) {
+        this.quantityUnit = quantityUnit;
     }
 
     // Getters and Setters

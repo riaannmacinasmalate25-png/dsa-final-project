@@ -5,6 +5,7 @@ import { NAV_LINK_CLASS, NavMenu } from '../../components/TopNav';
 import { ProfileMenu } from '../../components/ProfileMenu';
 import { ADMIN_TOP_NAV_LINKS, INVENTORY_MENU } from '../../data/navigation';
 import { ADMIN_ROUTES } from '../../routes';
+import { BarangayLabel } from '../../components/BarangayLabel';
 
 /** Figma's 13x8 chevron is the 8x13 arrow turned to point down; it flips up while the menu is open. */
 const CHEVRON = { src: chevron, className: 'mx-1 rotate-90', openClassName: 'mx-1 -rotate-90' };
@@ -22,6 +23,7 @@ export function AdminTopNav() {
         <Link to={ADMIN_ROUTES.dashboard} className="flex items-center" aria-label="SINAG admin home">
           <img src={logo} alt="" className="size-8.75 object-cover" />
           <span className="font-brand text-2xl leading-normal text-white">SINAG</span>
+          <BarangayLabel />
         </Link>
         <ul className="flex items-center gap-8">
           {ADMIN_TOP_NAV_LINKS.map((item) => (

@@ -26,11 +26,12 @@ export function MobileReporterInfoStep() {
     if (!prefill) return;
     if (form.firstName || form.middleName || form.lastName || form.reporterContact) return;
     updateForm({
-      firstName: prefill.firstName,
-      middleName: prefill.middleName,
-      lastName: prefill.lastName,
-      reporterName: prefill.reporterName,
-      reporterContact: prefill.reporterContact,
+      firstName: form.firstName || prefill.firstName,
+      middleName: form.middleName || prefill.middleName,
+      lastName: form.lastName || prefill.lastName,
+      reporterName: form.reporterName || prefill.reporterName,
+      reporterAffiliation: form.reporterAffiliation || prefill.reporterAffiliation,
+      reporterContact: form.reporterContact || prefill.reporterContact,
     });
   }, [form.firstName, form.middleName, form.lastName, form.reporterContact, updateForm]);
 

@@ -143,7 +143,7 @@ public class UserProfileService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         // Public registration always creates a CITIZEN account; never trust client-supplied role.
-        UserProfile saved = createAccount(request, UserRole.CITIZEN);
+        UserProfile saved = createAccount(request, UserRole.CITIZEN, false);
         String token = jwtService.generateToken(saved);
         return new AuthResponse(token, "Bearer", UserProfileResponse.from(saved));
     }
@@ -151,7 +151,7 @@ public class UserProfileService {
     /** An account made by an admin in the Account Editor, with the role they chose. */
     @Transactional
     public UserProfileResponse createAccountForAdmin(RegisterRequest request, UserRole role) {
-        return UserProfileResponse.from(createAccount(request, role == null ? UserRole.CITIZEN : role));
+        return UserProfileResponse.from(createAccount(request, role == null ? UserRole.CITIZEN : role, true));
     }
 
     @Transactional
@@ -161,6 +161,21 @@ public class UserProfileService {
         UserProfile saved = userProfileRepository.saveAndFlush(user);
         deactivatedAccounts.set(userId, !active);
         return UserProfileResponse.from(saved);
+    }
+
+    /** Only a family head adds, edits or removes the members of a household. */
+    @Transactional(readOnly = true)
+    public void requireFamilyHead(UUID userId) {
+        if (!getUserWithFamilyOrThrow(userId).isFamilyHead()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a family head can manage family members.");
+        }
+    }
+
+    @Transactional
+    public UserProfileResponse setFamilyHead(UUID userId, boolean familyHead) {
+        UserProfile user = getUserWithFamilyOrThrow(userId);
+        user.setFamilyHead(familyHead);
+        return UserProfileResponse.from(userProfileRepository.saveAndFlush(user));
     }
 
     @Transactional
@@ -188,7 +203,7 @@ public class UserProfileService {
         deactivatedAccounts.replaceAll(userProfileRepository.findByActiveFalse().stream().map(UserProfile::getId).toList());
     }
 
-    private UserProfile createAccount(RegisterRequest request, UserRole role) {
+    private UserProfile createAccount(RegisterRequest request, UserRole role, boolean byAdmin) {
         if (request == null) {
             throw badRequest("Registration payload is required.");
         }
@@ -241,10 +256,23 @@ public class UserProfileService {
                 request.primaryCategory(), request.disabilityType(), request.disabilityOther());
         user.setRole(role);
         user.setUrn(generateUniqueUrn(resolvePurokCode(request.purok(), address)));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        // The account holder may be someone a family head already listed: they then belong to that family.
+        claimPerson(user.getFirstName(), user.getLastName(), user.getBirthday(), seen, false);
+        // Already listed by a family head? Then this account is a member of that family.
+        if (user.getFirstName() != null && user.getLastName() != null && user.getBirthday() != null) {
+            familyMemberRepository.findFirstByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(
+                    user.getFirstName(), user.getLastName(), user.getBirthday())
+                    .ifPresent(listed -> user.setHouseholdHeadId(listed.getUserProfile().getId()));
+        }
 
+        if (!byAdmin && request.familyMembers() != null && !request.familyMembers().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a family head can add family members.");
+        }
         if (request.familyMembers() != null) {
             for (FamilyMemberRequest memberReq : request.familyMembers()) {
                 FamilyMember member = buildFamilyMember(memberReq);
+                claimPerson(member.getFirstName(), member.getLastName(), member.getBirthday(), seen, true);
                 user.addFamilyMember(member);
             }
         }
@@ -586,6 +614,26 @@ public class UserProfileService {
     }
 
     private record NameParts(String firstName, String middleName, String middleInitial, String lastName, String fullName) {
+    }
+
+    /**
+     * One person (same first name, last name and birthday) can be in the system once: as an account or as a
+     * member of a household. A repeat is refused, whether it is saved already or listed twice in this form.
+     */
+    private void claimPerson(String first, String last, java.time.LocalDate birthday, java.util.Set<String> seen,
+                             boolean alsoCheckHouseholds) {
+        if (first == null || last == null || birthday == null) {
+            return;
+        }
+        String key = (first + "|" + last + "|" + birthday).toLowerCase(Locale.ROOT);
+        boolean taken = !seen.add(key)
+                || userProfileRepository.existsByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(first, last, birthday)
+                || (alsoCheckHouseholds
+                && familyMemberRepository.existsByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(first, last, birthday));
+        if (taken) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, first + " " + last + " (born " + birthday
+                    + ") is already registered, either with their own account or in a household. Ask your family head to manage this household.");
+        }
     }
 
     private static NameParts resolveNames(String fullName,

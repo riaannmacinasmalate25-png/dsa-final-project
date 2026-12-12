@@ -104,7 +104,7 @@ export function StockDistributionCard({ categories, itemsTo = ADMIN_ROUTES.inven
           >
             <span className={`size-2.75 shrink-0 ${COLOR[category.key]}`} />
             <span className="truncate">{category.label}</span>
-            <span className="shrink-0 tabular-nums">{category.percent ?? 0}%</span>
+            <span className="shrink-0 tabular-nums">{(category.percent ?? 0).toFixed(1)}%</span>
           </li>
         ))}
       </ul>

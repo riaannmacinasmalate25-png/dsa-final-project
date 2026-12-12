@@ -27,7 +27,9 @@ export function ActivityCard({ activity, size = 'overview' }: ActivityCardProps)
         <img src={activity.icon} alt="" className="h-9 w-10" />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className={`${look.meta} leading-tight font-semibold text-legend-ink/56`}>{activity.time}</p>
+        <p className={`${look.meta} leading-tight font-semibold text-legend-ink/56`}>{activity.time}
+          {activity.performedBy && ` · by ${activity.performedBy}`}
+        </p>
         <p className={`${look.item} leading-tight font-semibold text-legend-ink/86`}>{activity.item}</p>
         <p className={`${look.meta} leading-tight font-semibold text-legend-ink/56`}>{activity.detail}</p>
       </div>

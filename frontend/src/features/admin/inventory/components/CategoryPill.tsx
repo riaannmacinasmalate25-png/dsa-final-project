@@ -1,3 +1,5 @@
+import { ITEM_PILL_SIZE } from './pillSize';
+
 interface CategoryPillProps {
   label: string;
 }
@@ -5,8 +7,11 @@ interface CategoryPillProps {
 /** Navy category tag in an item row. */
 export function CategoryPill({ label }: CategoryPillProps) {
   return (
-    <span className="inline-flex h-9.75 min-w-25 items-center justify-center rounded-info bg-navy px-1.5 text-label font-medium whitespace-nowrap text-white">
-      {label}
+    <span
+      title={label}
+      className={`inline-flex ${ITEM_PILL_SIZE} items-center justify-center rounded-info bg-navy px-2 text-label font-medium whitespace-nowrap text-white`}
+    >
+      <span className="truncate">{label}</span>
     </span>
   );
 }

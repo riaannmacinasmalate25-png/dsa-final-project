@@ -116,6 +116,8 @@ export interface UserProfileDto {
   disabilityType?: string | null;
   disabilityOther?: string | null;
   active?: boolean;
+  /** Only family heads join relief distribution; an admin sets it. */
+  familyHead?: boolean;
   createdAt: string;
   updatedAt: string;
 }

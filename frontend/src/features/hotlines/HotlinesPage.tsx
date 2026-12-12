@@ -1,6 +1,7 @@
-import { Navigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { HotlineCard } from '../../components/HotlineCard';
 import { HOTLINE_AGENCIES, isHotlineAgency } from '../../data/hotlines';
+import { getIncidentReturnTo } from '../incident-report/IncidentReportLayout';
 import { hotlinesPath } from '../../routes';
 import { HotlinesHeader } from './components/HotlinesHeader';
 import { HotlineTabs } from './components/HotlineTabs';
@@ -14,22 +15,33 @@ import { useWithBase } from '../../lib/routeBase';
  * Typing in the search box lists matching hotlines from every tab; choosing a tab clears the search.
  */
 export function HotlinesPage() {
- const { agency } = useParams();
-const withBase = useWithBase();
-const { query, setQuery, results } = useHotlineSearch(agency);
-const tabHotlines = useHotlines(agency);
-if (!isHotlineAgency(agency)) return <Navigate to={withBase(hotlinesPath('police'))} replace />;
+  const { agency } = useParams();
+  const withBase = useWithBase();
+  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo ?? getIncidentReturnTo();
+  const { query, setQuery, results } = useHotlineSearch(agency);
+  const tabHotlines = useHotlines(agency);
+  if (!isHotlineAgency(agency)) return <Navigate to={withBase(hotlinesPath('police'))} replace />;
 
-const label = HOTLINE_AGENCIES.find((item) => item.key === agency)?.label ?? '';
-const hotlines = results ? results.map((match) => match.hotline) : tabHotlines;
+  const label = HOTLINE_AGENCIES.find((item) => item.key === agency)?.label ?? '';
+  const hotlines = results ? results.map((match) => match.hotline) : tabHotlines;
   const heading = results ? `Search results (${results.length})` : `${label} Hotlines`;
 
   return (
     <>
       <HotlinesHeader query={query} onSearch={setQuery} />
       <div className="flex flex-col gap-section page-canvas">
+      {returnTo && (
         <div>
-          <HotlineTabs active={agency} />
+          <Link
+            to={returnTo}
+            className="inline-flex h-control-compact items-center gap-2 rounded-xl bg-primary px-compact-x type-button text-card shadow-raised hover:brightness-110"
+          >
+            <span aria-hidden="true">←</span> Back to Incident Report
+          </Link>
+        </div>
+      )}
+        <div>
+          <HotlineTabs active={agency} returnTo={returnTo} />
         </div>
         <div>
           <SectionHeading>{heading}</SectionHeading>

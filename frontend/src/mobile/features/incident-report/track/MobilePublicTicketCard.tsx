@@ -48,7 +48,7 @@ export function MobilePublicTicketCard({ ticket, onUpdated }: { ticket: Incident
         </span>
       </div>
       {ticket.weatherSummary && (
-        <p className="mt-1.5 w-fit rounded-pill bg-surface px-2.5 py-0.5 text-2xs font-semibold text-primary">
+        <p className="mt-1.5 w-fit max-w-full rounded-search bg-surface px-2.5 py-0.5 text-2xs font-semibold break-words text-primary">
           Weather Linked: {ticket.weatherSummary}
         </p>
       )}

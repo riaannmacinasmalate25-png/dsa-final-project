@@ -106,6 +106,8 @@ export interface StockActivity {
   /** "out" is a dispatch (amber), "in" is a delivery received (green). */
   direction: 'out' | 'in';
   icon: string;
+  /** Admin responsible for the movement, when known. */
+  performedBy?: string;
 }
 
 export const LIVE_ACTIVITY: readonly StockActivity[] = [

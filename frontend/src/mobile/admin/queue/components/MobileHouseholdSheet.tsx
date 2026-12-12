@@ -1,17 +1,5 @@
-import { useState } from 'react';
-import arrowUpRightIcon from '../../../../assets/admin/queue/arrow-up-right.svg';
-import calendarIcon from '../../../../assets/admin/queue/calendar-grey.svg';
-import checkIcon from '../../../../assets/admin/queue/check-white.svg';
-import elderlyIcon from '../../../../assets/admin/queue/elderly.svg';
-import familyIcon from '../../../../assets/admin/queue/family-group.svg';
-import uploadIcon from '../../../../assets/admin/queue/file-upload.svg';
-import heartIcon from '../../../../assets/admin/queue/heart-pulse.svg';
-import houseIcon from '../../../../assets/admin/queue/house.svg';
-import starLow from '../../../../assets/admin/queue/star-low.svg';
-import starMid from '../../../../assets/admin/queue/star-mid.svg';
-import starHigh from '../../../../assets/admin/queue/star-small.svg';
-import wheelchairIcon from '../../../../assets/admin/queue/wheelchair.svg';
-import closeIcon from '../../../../assets/close.svg';
+import { useState, type ReactNode } from 'react';
+import checkGreenIcon from '../../../../assets/admin/queue/check-green.svg';
 import {
   VULNERABILITY_DOCUMENTS,
   type ClaimStatus,
@@ -19,51 +7,29 @@ import {
   type QueuePriority,
   type Vulnerability,
 } from '../../../../data/admin/queue';
-import { DocumentCard } from '../../../../features/admin/queue/components/DocumentCard';
-import { clockLabel, dateParts } from '../../../../features/admin/queue/requestFilters';
 import { MobileBottomSheet } from '../../../features/queue/components/MobileBottomSheet';
+import { MobileStatusBadge, type StatusTone } from '../../shared';
 import { MobileDocumentsPopup } from './MobileDocumentsPopup';
+import { PRIORITY_TAG } from './priorityTag';
+import { batchName, shortScheduleDate } from './requestLabels';
 
 const TITLE_ID = 'mobile-household-title';
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const PRIORITY_CHIP: Record<QueuePriority, { label: string; star: string; className: string }> = {
-  high: { label: 'High Priority', star: starHigh, className: 'border-aq-chip-high-border bg-aq-chip-high text-aq-high-title' },
-  mid: { label: 'Mid Priority', star: starMid, className: 'border-aq-mid bg-aq-mid/40 text-aq-mid-title' },
-  low: { label: 'Low Priority', star: starLow, className: 'border-aq-low-card bg-aq-low-card/40 text-aq-low-title' },
+const PRIORITY_TONE: Record<QueuePriority, StatusTone> = { high: 'danger', mid: 'ready', low: 'dispatched' };
+
+const VULNERABILITY_BADGE: Record<Vulnerability, { label: string; tone: StatusTone }> = {
+  senior: { label: 'Senior Citizen', tone: 'pending' },
+  pwd: { label: 'PWD', tone: 'danger' },
+  'single-parent': { label: 'Single Parent', tone: 'dispatched' },
+  pregnant: { label: 'Pregnant / Lactating', tone: 'dispatched' },
+  children: { label: 'Children', tone: 'dispatched' },
 };
 
-const VULNERABILITY_CHIP: Record<Vulnerability, { label: string; icon: string; className: string; iconClass: string }> = {
-  senior: { label: 'Senior Citizen', icon: elderlyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
-  pwd: { label: 'Person with Disability (PWD)', icon: wheelchairIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
-  'single-parent': { label: 'Single Parent', icon: familyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
-  pregnant: { label: 'Pregnant / Lactating', icon: heartIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
-  children: { label: 'Children', icon: familyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
-};
-
-/** "Dec 9, 2026 | 08:15 AM" from 2026-12-09T08:15. */
-function submittedLabel(at: string) {
-  const [date, time] = at.split('T');
-  const { y, m, d } = dateParts(date);
-  return `${MONTHS[m]} ${d}, ${y} | ${clockLabel(time).replace(/(AM|PM)$/, ' $1')}`;
-}
-
-function SectionTitle({ icon, iconClass, children }: { icon: string; iconClass: string; children: string }) {
+function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <h3 className="flex items-center gap-1.5 text-aq-section m-type-section-header">
-      <img src={icon} alt="" className={iconClass} />
-      {children}
-    </h3>
-  );
-}
-
-function Field({ label, value, bold = false }: { label: string; value: string; bold?: boolean }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-sm text-aq-section">{label}</span>
-      <span className={`flex min-h-8 items-center rounded-md border border-aq-field-border bg-dropzone px-3.75 py-1 text-sm text-black ${bold ? 'font-bold' : ''}`}>
-        {value}
-      </span>
+    <div className={`flex min-w-0 flex-col gap-0.5 px-3 py-2.5 ${className}`}>
+      <span className="text-muted m-type-caption">{label}</span>
+      <span className="break-words text-ink tabular-nums m-type-label">{children}</span>
     </div>
   );
 }
@@ -76,133 +42,165 @@ interface MobileHouseholdSheetProps {
 }
 
 /**
- * Household Details sheet (Figma 1925:22134): request summary, household information, declared vulnerabilities
- * and the uploaded IDs. View All Documents (1925:22376) opens the IDs full size (1925:22378);
- * Close and Mark as Claimed (1925:22331 / 1925:22334) sit at the bottom, the same width.
+ * Household Distribution Details sheet (Figma 2577:27681): navy header, request summary, the head of household,
+ * the family members, the assigned relief package and Mark as Claimed (2537:12831) at the bottom.
+ * Only fields the backend sends are shown; a field it does not send shows a dash. The uploaded IDs keep their
+ * button under the package, which opens the full-size viewer as before.
  */
 export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }: MobileHouseholdSheetProps) {
   const [documentsOpen, setDocumentsOpen] = useState(false);
-  const priority = PRIORITY_CHIP[request.priority];
+  const claimed = status === 'claimed';
   // Live requests carry their uploaded IDs; the sample rows fall back to the sample images.
   const documents =
     request.documents ??
     request.vulnerabilities.flatMap((item) => (VULNERABILITY_DOCUMENTS[item] ? [VULNERABILITY_DOCUMENTS[item]] : []));
-  const claimed = status === 'claimed';
+  const scheduled = shortScheduleDate(request.scheduleIso);
+  const headcount = request.householdSize ?? null;
+  const memberCount = headcount != null ? Math.max(headcount - 1, 0) : null;
+  const members = request.members ?? [];
 
   return (
     <>
-      <MobileBottomSheet labelledBy={TITLE_ID} onClose={onClose} className="h-[calc(100dvh-24px)] font-sans">
+      <MobileBottomSheet labelledBy={TITLE_ID} onClose={onClose} className="h-[calc(100dvh-24px)] overflow-hidden font-sans">
         {(close) => (
           <>
-            <header className="relative flex shrink-0 items-center gap-2.5 border-b border-aq-rule px-5.5 pt-7.5 pb-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-aq-avatar">
-                <img src={familyIcon} alt="" className="size-8.5" />
-              </span>
-              <div>
-                <h2 id={TITLE_ID} className="text-black m-type-card-title">
-                  Household Details
-                </h2>
-                <p className="font-display text-sm leading-none text-black">
-                  <strong>REF: </strong>
-                  {request.referenceNo}
-                </p>
-              </div>
+            <header className="relative shrink-0 bg-navy px-6 pt-8 pb-4 text-white">
+              <h2 id={TITLE_ID} className="pr-10 m-type-card-title">
+                Household Distribution Details
+              </h2>
+              <p className="mt-0.5 pr-10 text-white/90 m-type-caption">Registered Head of Household &amp; Family Members Profile</p>
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close household details"
-                className="m-btn-icon absolute top-6 right-5 cursor-pointer border border-aq-box-border bg-white hover:bg-black/5"
+                className="m-btn-icon absolute top-5 right-4 cursor-pointer text-white hover:bg-white/15"
               >
-                <img src={closeIcon} alt="" className="size-3" />
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pt-3 pb-4">
-              <div className="rounded-md border border-aq-box-border bg-dropzone px-3 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className={`flex h-6 items-center gap-1 rounded-full border px-1.5 ${priority.className} m-type-pill`}>
-                    <img src={priority.star} alt="" className="h-3.5 w-3.75" />
-                    {priority.label}
-                  </span>
-                  <span className="flex h-6 items-center rounded-full border border-aq-chip-queue-border bg-aq-chip-queue px-1.75 text-primary m-type-pill">
-                    Queue No. {request.queueNo}
-                  </span>
-                  <span
-                    className={`ml-auto flex h-6.5 w-17.5 items-center justify-center rounded-card font-display text-xs ${
-                      claimed ? 'bg-aq-claimed text-aq-claimed-ink' : 'bg-aq-unclaimed text-black'
-                    }`}
-                  >
-                    {claimed ? 'Claimed' : 'Unclaimed'}
-                  </span>
+            <div className="m-page-x flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-4">
+              <div className="flex items-center gap-3 rounded-xl border border-catalog-border bg-card p-3">
+                <span className="flex h-7.5 shrink-0 items-center rounded-lg bg-navy px-2 text-white tabular-nums m-type-row-title font-bold">
+                  {request.queueNo}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-ink tabular-nums m-type-row-title font-bold">{request.referenceNo}</p>
+                  <p className="text-muted tabular-nums m-type-caption">
+                    {[request.batchNumber != null ? batchName(request.batchNumber) : null, scheduled]
+                      .filter((part): part is string => Boolean(part))
+                      .join(' • ')}
+                  </p>
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-aq-submitted">
-                  <img src={calendarIcon} alt="" className="size-5" />
-                  Submitted {submittedLabel(request.submittedAt)}
-                </p>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  {headcount != null && <span className="text-navy tabular-nums m-type-caption font-medium">Total Headcount: {headcount}</span>}
+                  <MobileStatusBadge
+                    label={claimed ? 'Claimed' : 'Unclaimed'}
+                    tone={claimed ? 'success' : 'pending'}
+                    icon={claimed ? checkGreenIcon : undefined}
+                  />
+                </div>
               </div>
 
-              <SectionTitle icon={houseIcon} iconClass="size-4.5">HOUSEHOLD INFORMATION</SectionTitle>
-              <div className="flex flex-col gap-2.5 px-1">
-                <Field label="Representative Name" value={request.representative} bold />
-                <Field label="Contact Number" value={request.contact} />
-                <Field label="Address" value={request.address} />
-              </div>
+              <section aria-label="Head of household" className="overflow-hidden rounded-xl border border-catalog-border bg-white">
+                <div className="flex items-center justify-between gap-2 bg-card px-3 py-2.5">
+                  <h3 className="text-navy m-type-section-header">Head of Household Information</h3>
+                  {request.age != null && <span className="shrink-0 text-ink tabular-nums m-type-caption">{request.age} yrs old</span>}
+                </div>
+                <div className="grid grid-cols-3 divide-x divide-catalog-border border-t border-catalog-border">
+                  <Field label="Surname">{request.lastName ?? '—'}</Field>
+                  <Field label="First Name">{request.firstName ?? '—'}</Field>
+                  <Field label="Middle Name">{request.middleInitial ?? '—'}</Field>
+                </div>
+                <div className="grid grid-cols-3 divide-x divide-catalog-border border-t border-catalog-border">
+                  <Field label="Age">{request.age != null ? `${request.age} yrs old` : '—'}</Field>
+                  <Field label="Contact Number" className="col-span-2">
+                    {request.contact}
+                  </Field>
+                </div>
+                <div className="border-t border-catalog-border">
+                  <Field label="Address">{request.address}</Field>
+                </div>
+                <div className="flex flex-col gap-1.5 border-t border-catalog-border px-3 py-2.5">
+                  <span className="text-muted m-type-caption">Vulnerabilities</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {request.vulnerabilities.length === 0 ? (
+                      <span className="text-ink m-type-label">None declared</span>
+                    ) : (
+                      request.vulnerabilities.map((item) => (
+                        <MobileStatusBadge key={item} label={VULNERABILITY_BADGE[item].label} tone={VULNERABILITY_BADGE[item].tone} />
+                      ))
+                    )}
+                  </div>
+                </div>
+              </section>
 
-              <SectionTitle icon={heartIcon} iconClass="size-5">DECLARED VULNERABILITIES</SectionTitle>
-              <div className="flex flex-wrap gap-1.5 px-1">
-                {request.vulnerabilities.length === 0 ? (
-                  <span className="text-xs text-aq-section">None declared</span>
-                ) : (
-                  request.vulnerabilities.map((item) => {
-                    const chip = VULNERABILITY_CHIP[item];
-                    return (
-                      <span key={item} className={`flex h-7.5 items-center gap-1.5 rounded-md border px-2 text-sm ${chip.className}`}>
-                        <img src={chip.icon} alt="" className={chip.iconClass} />
-                        {chip.label}
-                      </span>
-                    );
-                  })
+              <section aria-label="Household members" className="rounded-xl border border-catalog-border bg-white p-3">
+                <h3 className="text-navy m-type-section-header">Household Members Information</h3>
+                {memberCount != null && headcount != null && (
+                  <p className="mt-0.5 text-muted tabular-nums m-type-caption font-bold">
+                    {memberCount} Member(s) - {headcount} Total Headcount
+                  </p>
                 )}
-              </div>
+                {members.length > 0 ? (
+                  <ul className="mt-3 flex flex-col gap-2">
+                    {members.map((member, index) => {
+                      const tag = member.vulnerability ? VULNERABILITY_BADGE[member.vulnerability] : null;
+                      return (
+                        <li key={`${member.name}-${index}`} className="flex items-center gap-2 rounded-xl border border-catalog-border bg-card p-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-navy m-type-row-title font-bold">
+                              #{index + 1} {member.name}
+                            </p>
+                            <p className="text-muted tabular-nums m-type-caption">
+                              Birthday : {member.birthday ?? '—'}
+                              {member.age != null ? ` | ${member.age} yrs old` : ''}
+                            </p>
+                          </div>
+                          <MobileStatusBadge label={tag?.label ?? 'None'} tone={tag?.tone ?? 'dispatched'} />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-muted m-type-label">Member details have not been recorded.</p>
+                )}
+              </section>
 
-              <div className="flex items-center justify-between">
-                <SectionTitle icon={uploadIcon} iconClass="size-5">UPLOADED DOCUMENTATION</SectionTitle>
+              <section aria-label="Assigned relief package" className="rounded-xl border border-catalog-border bg-card p-3">
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-muted m-type-caption">Assigned Relief Package</p>
+                    <p className="mt-0.5 text-ink m-type-row-title font-bold">{request.packageName || 'No package assigned yet'}</p>
+                    {request.packageContents && <p className="mt-1 text-ticket-ink m-type-caption">Includes: {request.packageContents}</p>}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-center gap-1">
+                    <span className="text-muted m-type-caption">Priority Level</span>
+                    <MobileStatusBadge label={PRIORITY_TAG[request.priority].label} tone={PRIORITY_TONE[request.priority]} />
+                  </div>
+                </div>
                 {documents.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setDocumentsOpen(true)}
                     aria-haspopup="dialog"
-                    className={`m-btn-compact cursor-pointer border border-aq-box-border text-black transition ${ documentsOpen ? 'bg-aq-tab' : 'bg-dropzone hover:bg-aq-tab' }`}
+                    className="m-btn-compact mt-3 w-full cursor-pointer border border-ink bg-white text-ink hover:bg-surface"
                   >
-                    View All Documents (Full Size)
-                    <img src={arrowUpRightIcon} alt="" className="size-3" />
+                    View Uploaded Documents ({documents.length})
                   </button>
                 )}
-              </div>
-              <div className="flex flex-col gap-3.5 px-1.5">
-                {documents.length === 0 ? (
-                  <span className="text-xs text-aq-section">No documents uploaded</span>
-                ) : (
-                  documents.map((document) => <DocumentCard key={document.name} document={document} size="small" />)
-                )}
-              </div>
+              </section>
             </div>
 
-            <footer className="flex shrink-0 gap-3 border-t border-aq-rule bg-white px-5 pt-3 pb-4">
-              <button
-                type="button"
-                onClick={close}
-                className="m-btn min-w-0 flex-1 basis-0 cursor-pointer border border-aq-close-border bg-aq-close text-aq-close-ink transition hover:bg-aq-menu-hover"
-              >
-                Close
-              </button>
+            <footer className="m-page-x shrink-0 border-t border-catalog-border bg-white pt-3 pb-4">
               <button
                 type="button"
                 onClick={onMarkClaimed}
                 disabled={claimed}
-                className={`m-btn min-w-0 flex-1 basis-0 text-white transition ${ claimed ? 'cursor-default bg-aq-claim-pressed' : 'cursor-pointer bg-aq-claim hover:bg-aq-claim-pressed active:bg-aq-claim-pressed' }`}
+                className="m-btn w-full cursor-pointer bg-navy text-white transition hover:brightness-125 disabled:cursor-default disabled:opacity-60 disabled:hover:brightness-100"
               >
-                <img src={checkIcon} alt="" className="size-6" />
                 {claimed ? 'Claimed' : 'Mark as Claimed'}
               </button>
             </footer>

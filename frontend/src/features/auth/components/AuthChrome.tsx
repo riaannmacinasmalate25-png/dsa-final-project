@@ -35,7 +35,7 @@ export function AuthHero({ about = false }: { about?: boolean }) {
           <img src={logo} alt="" className="size-12 object-contain" />
           <span className="flex flex-col font-heading">
             <span className="text-display">SINAG</span>
-            <span className="max-w-110 font-sans type-caption text-white/85">{AUTH_DESCRIPTION}</span>
+            <span className="mt-1 max-w-140 font-sans text-[17px] leading-[1.5] font-normal text-white/85">{AUTH_DESCRIPTION}</span>
           </span>
         </Link>
       </div>

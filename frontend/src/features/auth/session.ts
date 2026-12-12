@@ -45,6 +45,8 @@ export interface Profile {
   disabilityOther: string;
   /** Household members besides the account holder. */
   household: SavedMember[];
+  /** False only when an admin marked this account as not the family head (treated as true when missing). */
+  familyHead?: boolean;
 }
 
 export interface Session {
@@ -167,6 +169,7 @@ export function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
     sex: dto.sex ?? cached?.sex ?? '',
     disabilityType: dto.disabilityType ?? '',
     disabilityOther: dto.disabilityOther ?? '',
+    familyHead: dto.familyHead ?? true,
     household: dto.familyMembers.map((member, index) => {
       const prev = cachedMembers.find((m) => m.id && m.id === member.id) ?? cachedMembers[index];
       return dtoMemberToSaved(member, prev);

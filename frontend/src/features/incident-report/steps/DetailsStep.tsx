@@ -6,7 +6,7 @@ import { useWithBase } from '../../../lib/routeBase';
 import { useIncidentReportForm } from '../IncidentReportLayout';
 import { HazardTag } from '../components/HazardTag';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
-import { appendToDescription } from '../reportFormat';
+import { appendToDescription, removeFromDescription } from '../reportFormat';
 import { reportStepPath } from '../steps';
 
 const FIELD =
@@ -21,11 +21,12 @@ export function DetailsStep() {
   const category = form.category ?? 'other';
   const tags = AUTO_INSERT_TAGS[category];
 
-  const insertTag = (tag: string) => {
+  const toggleTag = (tag: string) => {
     setError(null);
+    const exists = form.hazardTags.includes(tag);
     updateForm({
-      description: appendToDescription(form.description, tag),
-      hazardTags: form.hazardTags.includes(tag) ? form.hazardTags : [...form.hazardTags, tag],
+      description: exists ? removeFromDescription(form.description, tag) : appendToDescription(form.description, tag),
+      hazardTags: exists ? form.hazardTags.filter((item) => item !== tag) : [...form.hazardTags, tag],
     });
   };
 
@@ -60,7 +61,7 @@ export function DetailsStep() {
       </div>
       <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <HazardTag key={tag} label={tag} selected={form.hazardTags.includes(tag)} onClick={() => insertTag(tag)} />
+          <HazardTag key={tag} label={tag} selected={form.hazardTags.includes(tag)} onClick={() => toggleTag(tag)} />
         ))}
       </div>
       </div>

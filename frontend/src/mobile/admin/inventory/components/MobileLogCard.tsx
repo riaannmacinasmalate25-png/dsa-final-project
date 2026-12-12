@@ -14,7 +14,9 @@ export function MobileLogCard({ activity }: { activity: StockActivity }) {
         <img src={activity.icon} alt="" className="h-4 w-4.25 object-contain" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-        <p className="text-inv-2xs font-medium text-mobile-tab-text">{activity.time}</p>
+        <p className="text-inv-2xs font-medium text-mobile-tab-text">{activity.time}
+          {activity.performedBy && ` · by ${activity.performedBy}`}
+        </p>
         <p className="text-inv-base font-bold text-inv-ink">{activity.item}</p>
         <p className="text-inv-xs text-mobile-tab-text">{activity.detail}</p>
       </div>

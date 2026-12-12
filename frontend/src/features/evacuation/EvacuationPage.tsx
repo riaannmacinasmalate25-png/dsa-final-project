@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
+import { getIncidentReturnTo } from '../incident-report/IncidentReportLayout';
 import { useHazardZones } from '../../lib/hazardZones';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
@@ -17,7 +18,7 @@ import { useEvacuationRouting } from './useEvacuationRouting';
 export function EvacuationPage() {
   const withBase = useWithBase();
   // Set when opened from the Incident Report's "Open Disaster Safeway" button; the draft is saved, so going back restores it.
-  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo;
+  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo ?? getIncidentReturnTo();
   const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
   const hazardZones = useHazardZones();
   const [layers, setLayers] = useState<EvacLayerVisibility>(DEFAULT_EVAC_LAYERS);
@@ -57,6 +58,7 @@ export function EvacuationPage() {
           <EvacuationCenterList centers={centers} selectedId={selectedId} onSelect={select} />
           <Link
             to={withBase(hotlinesPath('police'))}
+            state={returnTo ? { returnTo } : undefined}
             className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-body font-bold text-card hover:brightness-110"
           >
             Emergency Hotlines

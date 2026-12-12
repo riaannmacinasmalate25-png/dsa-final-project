@@ -87,7 +87,9 @@ public class ReliefBundleService {
     public PackageView describe(Long bundleId) {
         return bundleId == null ? null : bundleRepository.findById(bundleId)
                 .map(b -> new PackageView(b.getName(), b.getItems().stream()
-                        .map(line -> line.getQuantityRequired() + " × " + ProductPool.labelOf(line.getItem()))
+                        .map(line -> ProductPool.kgPerUnit(line.getItem()) != null
+                                ? line.getQuantityRequired() + " kg " + ProductPool.bundleLabelOf(line.getItem())
+                                : line.getQuantityRequired() + " × " + ProductPool.labelOf(line.getItem()))
                         .collect(Collectors.joining(", "))))
                 .orElse(null);
     }

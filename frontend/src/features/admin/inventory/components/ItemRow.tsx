@@ -22,33 +22,35 @@ export function ItemRow({ item, onEdit }: ItemRowProps) {
         <p className="type-caption tabular-nums">{item.sku}</p>
         {item.addedAt && <p className="type-caption tabular-nums">Time Added: {item.addedAt}</p>}
       </div>
-      <div className="flex">
+      <div className="flex justify-center">
         <CategoryPill label={item.groupLabel} />
       </div>
-      <div className="flex flex-col">
+      <div className="flex flex-col items-center text-center">
         <p className="flex items-baseline gap-1">
           <span className="font-heading text-card-title text-black/78 tabular-nums">{item.quantity}</span>
           <span className="type-caption text-black/67">{item.unit}</span>
         </p>
         {item.containers && <span className="type-caption text-black/67 tabular-nums">= {item.containers}</span>}
       </div>
-      <div>
-        <StockStatusBadge status={item.status} />
+      <div className="flex justify-center">
+        <StockStatusBadge status={item.status} uniform />
       </div>
-      <div className="flex flex-col">
+      <div className="flex flex-col items-center text-center">
         <span className="type-kpi-label font-semibold text-black/70">EXPIRATION DATE</span>
         <span className="type-row-title font-semibold text-black/78 tabular-nums">{item.expiration}</span>
       </div>
-      <button
-        type="button"
-        onClick={onEdit}
-        className="flex cursor-pointer items-center gap-1.5 justify-self-end type-button font-bold text-primary hover:underline"
-      >
-        Edit Details
-        <span aria-hidden className="text-page-title leading-none font-normal">
-          &gt;
-        </span>
-      </button>
+      {onEdit && (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="flex cursor-pointer items-center gap-1.5 justify-self-end type-button font-bold text-primary hover:underline"
+        >
+          Edit Details
+          <span aria-hidden className="text-page-title leading-none font-normal">
+            &gt;
+          </span>
+        </button>
+      )}
     </article>
   );
 }

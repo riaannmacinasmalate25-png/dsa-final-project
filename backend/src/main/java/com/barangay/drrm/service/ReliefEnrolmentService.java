@@ -101,6 +101,7 @@ public class ReliefEnrolmentService {
                 continue;
             }
             UserProfile head = home.stream()
+                    .filter(UserProfile::isFamilyHead)
                     .filter(u -> u.getAge() == null || u.getAge() >= 18)
                     .findFirst().orElse(null);
             if (head == null) continue;

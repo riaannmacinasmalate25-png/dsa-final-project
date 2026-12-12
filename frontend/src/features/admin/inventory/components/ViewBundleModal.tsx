@@ -51,7 +51,7 @@ export function ViewBundleModal({ bundle, onClose, onEdit, onArchive, archiving 
             bundle.recipeItems.map((ri) => {
               // The line as a product: its label and the unexpired stock of all its brands and supplies.
               const pool = bundle.recipePools.find((p) => p.itemId === ri.item?.id);
-              const unit = ri.item?.unit ?? 'pcs';
+              const unit = pool?.unit ?? ri.item?.unit ?? 'pcs';
               return (
                 <li
                   key={ri.id}

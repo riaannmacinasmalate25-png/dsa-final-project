@@ -41,7 +41,7 @@ export function MobilePopulationPage({ onBack }: MobilePopulationPageProps) {
     <div className="flex flex-1 flex-col bg-mobile-page px-2 pt-4 pb-8">
       <div className="flex items-center gap-3.5 px-2">
         <BackButton onClick={onBack} tone="dark" />
-        <h1 className="text-navy uppercase m-type-page-title">{view.tabLabel}</h1>
+        <h2 className="text-navy uppercase m-type-page-title">{view.tabLabel}</h2>
       </div>
 
       <section className="mt-3.5 flex flex-col rounded-sheet bg-card px-3.5 pt-4 pb-6 shadow-raised">

@@ -52,12 +52,12 @@ export function DispatchSafetyAssessment({ compact = false }: DispatchSafetyAsse
   return (
     <div className={compact ? 'mt-3 flex flex-col gap-2.5' : 'flex flex-col gap-3.5'}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={compact ? 'text-xs font-semibold text-review-heading' : 'text-label font-semibold text-review-heading'}>
+        <span className={compact ? 'font-medium text-review-heading m-type-label' : 'text-label font-semibold text-review-heading'}>
           Weather Condition:
         </span>
         <span
           className={`flex items-center rounded-pill border font-heading font-bold ${
-            compact ? 'h-8 px-3.5 text-xs' : 'h-10 px-5.5 text-subtitle'
+            compact ? 'h-7.5 px-6 font-black m-type-body' : 'h-10 px-5.5 text-subtitle'
           } ${tone.badge}`}
         >
           {meta.badge}
@@ -85,17 +85,17 @@ export function DispatchSafetyAssessment({ compact = false }: DispatchSafetyAsse
       )}
       <div
         className={`flex flex-col border ${
-          compact ? 'gap-2 rounded-card px-4 py-3.5' : 'gap-3 rounded-pill px-8 py-5'
+          compact ? 'gap-2.5 rounded-pill px-4 py-4' : 'gap-3 rounded-pill px-8 py-5'
         } ${tone.card}`}
       >
-        <p className={`font-heading ${compact ? 'text-sm' : 'text-card-title'} ${tone.ink}`}>{meta.title}</p>
-        <p className={compact ? 'text-xs font-normal text-black' : 'text-card-title font-normal text-black'}>{meta.advice}</p>
-        <p className={`font-bold tabular-nums ${compact ? 'text-xs' : 'text-body'} ${tone.ink}`}>
+        <p className={`font-heading ${compact ? 'font-black m-type-body' : 'text-card-title'} ${tone.ink}`}>{meta.title}</p>
+        <p className={compact ? 'font-light text-black m-type-subtitle' : 'text-card-title font-normal text-black'}>{meta.advice}</p>
+        <p className={`font-bold tabular-nums ${compact ? 'm-type-subtitle' : 'text-body'} ${tone.ink}`}>
           Rainfall: {conditions.rainfallMm.toFixed(1)} mm/hr • Wind: {conditions.windKph} km/h
         </p>
         <span
           className={`mt-1 flex w-fit items-center rounded-pill border font-heading font-bold ${
-            compact ? 'h-8 px-3.5 text-xs' : 'h-10 px-5.5 text-subtitle'
+            compact ? 'h-8 px-2.5 font-black m-type-label' : 'h-10 px-5.5 text-subtitle'
           } ${tone.tag}`}
         >
           {meta.verdict}

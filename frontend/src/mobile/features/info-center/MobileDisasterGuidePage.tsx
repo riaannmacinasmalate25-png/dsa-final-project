@@ -51,7 +51,7 @@ function MobileDisasterGuidePage({ guide }: { guide: DisasterGuide }) {
     <div className="flex flex-col px-2.75 pt-3 pb-6">
       <article className="flex h-mobile-guide-card flex-col overflow-hidden rounded-info bg-white shadow-raised">
         <header className="flex h-11.5 shrink-0 items-center border-b border-ink px-6.25">
-          <h1 className="font-body text-xl leading-4.25 font-extrabold tracking-mobile-info text-navy uppercase">{guide.title}</h1>
+          <h2 className="font-body text-xl leading-4.25 font-extrabold tracking-mobile-info text-navy uppercase">{guide.title}</h2>
         </header>
 
         <div

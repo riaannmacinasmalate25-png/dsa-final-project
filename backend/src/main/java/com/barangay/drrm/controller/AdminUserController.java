@@ -36,6 +36,9 @@ import java.util.UUID;
 @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
 public class AdminUserController {
 
+    public record FamilyHeadRequest(boolean familyHead) {
+    }
+
     public record ActiveRequest(boolean active) {
     }
 
@@ -97,6 +100,16 @@ public class AdminUserController {
         UserProfileResponse saved = userProfileService.setActive(id, request.active());
         actionLog.record("Updated", ACCOUNT, id.toString(),
                 (request.active() ? "Reactivated" : "Deactivated") + " the account of " + saved.fullName() + " (" + saved.email() + ")");
+        return ResponseEntity.ok(saved);
+    }
+
+    @PutMapping("/{id}/family-head")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserProfileResponse> setFamilyHead(@PathVariable UUID id, @RequestBody FamilyHeadRequest request) {
+        UserProfileResponse saved = userProfileService.setFamilyHead(id, request.familyHead());
+        enrolment.sync();
+        actionLog.record("Updated", ACCOUNT, id.toString(),
+                (request.familyHead() ? "Marked as family head: " : "Removed family head status from ") + saved.fullName() + " (" + saved.email() + ")");
         return ResponseEntity.ok(saved);
     }
 

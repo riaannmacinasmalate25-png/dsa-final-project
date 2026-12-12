@@ -19,7 +19,9 @@ export function ActivityRow({ activity }: ActivityRowProps) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-card-title leading-tight font-semibold text-legend-ink/86">{activity.item}</p>
-        <p className="text-subtitle leading-4 font-semibold text-legend-ink/56">{activity.time}</p>
+        <p className="text-subtitle leading-4 font-semibold text-legend-ink/56">{activity.time}
+          {activity.performedBy && ` · by ${activity.performedBy}`}
+        </p>
         <p className="text-subtitle leading-4 font-semibold text-legend-ink/56">{activity.detail}</p>
       </div>
       <span

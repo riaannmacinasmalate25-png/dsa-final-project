@@ -8,7 +8,7 @@ import { chipClass } from './chipStyles';
 import { MobileHotlineItem } from './MobileHotlineItem';
 
 /**
- * Disaster hotline chips (Figma Filter chips, scrolls sideways). Flood / Fire / Crime / Rescue
+ * Disaster hotline chips (Figma Filter chips), spread across the card's full width. Flood / Fire / Crime / Rescue
  * switch the hotline below as local state; More opens Hotlines - POLICE, like desktop.
  */
 export function MobileDisasterHotlines() {
@@ -17,19 +17,19 @@ export function MobileDisasterHotlines() {
 
   return (
     <>
-      <div role="group" aria-label="Disaster hotlines" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+      <div role="group" aria-label="Disaster hotlines" className="mt-2 flex gap-1.5 py-2">
         {HOTLINE_TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setCategory(tab.key)}
             aria-pressed={tab.key === category}
-            className={chipClass(tab.key === category)}
+            className={chipClass(tab.key === category, true)}
           >
             {tab.label}
           </button>
         ))}
-        <Link to={hotlinesPath('police')} className={chipClass(false)}>
+        <Link to={hotlinesPath('police')} className={chipClass(false, true)}>
           More
         </Link>
       </div>

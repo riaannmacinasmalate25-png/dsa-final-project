@@ -6,7 +6,7 @@ import { PageHeader } from '../../../components/PageHeader';
  */
 export function InfoCenterHeader() {
   return (
-    <div className="relative z-20 shadow-header">
+    <div className="sticky top-0 z-20 shadow-header">
       <PageHeader
         title="INFORMATION CENTER"
         subtitle="Barangay 1, Bacacay City Disaster Risk Reduction & Management"

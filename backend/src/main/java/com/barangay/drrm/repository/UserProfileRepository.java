@@ -34,6 +34,8 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> 
 
     boolean existsByRole(UserRole role);
 
+    boolean existsByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndBirthday(String firstName, String lastName, java.time.LocalDate birthday);
+
     boolean existsByUrnEndingWith(String suffix);
 
     List<UserProfile> findByUrnIsNullOrUrn(String empty);

@@ -52,3 +52,10 @@ export function appendToDescription(description: string, text: string): string {
   if (!current) return `${text}.`;
   return `${current}${/[.!?]$/.test(current) ? '' : '.'} ${text}.`;
 }
+
+/** Removes an auto-inserted tag sentence from the description when unticked. */
+export function removeFromDescription(description: string, text: string): string {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|\\s+)${escaped}\\.?(?=\\s|$)`, 'g');
+  return description.replace(pattern, ' ').replace(/\s{2,}/g, ' ').trim();
+}

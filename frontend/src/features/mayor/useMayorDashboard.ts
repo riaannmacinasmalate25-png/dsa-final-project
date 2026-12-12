@@ -126,7 +126,7 @@ function stockShares(rows: readonly Shortfall[]): DistributionShare[] {
     key,
     label,
     share: counts[key],
-    percent: total > 0 ? Math.round((counts[key] / total) * 100) : 0,
+    percent: total > 0 ? Math.round((counts[key] / total) * 1000) / 10 : 0,
   }));
 }
 

@@ -5,6 +5,7 @@ import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
 import { ROUTES } from '../routes';
 import { NavAccount } from './NavAccount';
+import { BarangayLabel } from './BarangayLabel';
 
 export const NAV_LINK_CLASS =
   'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
@@ -127,6 +128,7 @@ export function TopNav() {
         <Link to="/" className="flex items-center" aria-label="SINAG home">
           <img src={logo} alt="" className="size-8.75 object-cover" />
           <span className="font-brand text-2xl leading-normal text-white">SINAG</span>
+          <BarangayLabel />
         </Link>
         <ul className="flex items-center gap-8">
           {TOP_NAV_LINKS.map((item) => (

@@ -270,6 +270,12 @@ export function EditProfileForm({ saved, onSave = (next) => saveProfile(next), o
           />
         )}
 
+        {saved.familyHead === false ? (
+          <>
+            <FormSection title="Household" note="Only a family head can add or change household members. Please talk to your family head." />
+          </>
+        ) : (
+          <>
         <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
         <NumberInput
           label="Number of household members"
@@ -293,6 +299,8 @@ export function EditProfileForm({ saved, onSave = (next) => saveProfile(next), o
             onBlurContact={leave(`${member.key}.contact`)}
           />
         ))}
+          </>
+        )}
 
         <div className="flex gap-form-col">
           <div className="flex-1">

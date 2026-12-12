@@ -104,6 +104,7 @@ public class ProfileController {
     @PostMapping("/family")
     public ResponseEntity<FamilyMemberResponse> addFamilyMember(@RequestBody FamilyMemberRequest request) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
+        userProfileService.requireFamilyHead(current.userId());
         FamilyMemberResponse added = userProfileService.addFamilyMember(current.userId(), request);
         enrolment.sync();
         return ResponseEntity.status(HttpStatus.CREATED).body(added);
@@ -113,6 +114,7 @@ public class ProfileController {
     public ResponseEntity<FamilyMemberResponse> updateFamilyMember(@PathVariable UUID id,
                                                                    @RequestBody FamilyMemberRequest request) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
+        userProfileService.requireFamilyHead(current.userId());
         FamilyMemberResponse saved = userProfileService.updateFamilyMember(current.userId(), id, request);
         enrolment.sync();
         return ResponseEntity.ok(saved);
@@ -121,6 +123,7 @@ public class ProfileController {
     @DeleteMapping("/family/{id}")
     public ResponseEntity<Void> deleteFamilyMember(@PathVariable UUID id) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
+        userProfileService.requireFamilyHead(current.userId());
         userProfileService.deleteFamilyMember(current.userId(), id);
         enrolment.sync();
         return ResponseEntity.noContent().build();

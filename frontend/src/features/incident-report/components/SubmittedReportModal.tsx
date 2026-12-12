@@ -35,7 +35,7 @@ export function SubmittedReportModal({ priority, report, onClose, className = ''
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(`Reference: ${referenceNumber} | Queue: ${queueingNumber}`);
+      await navigator.clipboard.writeText(referenceNumber);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {

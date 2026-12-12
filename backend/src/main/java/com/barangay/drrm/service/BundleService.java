@@ -15,6 +15,8 @@ import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
 import com.barangay.drrm.util.NameFormatter;
 import com.barangay.drrm.util.FieldRules;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,8 +97,8 @@ public class BundleService {
                         .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemReq.getItemId()));
                 if (item.isDeleted()) throw new IllegalArgumentException("Archived inventory items cannot be added to bundles");
                 // Two brands of one product are the same bundle line.
-                if (!pools.add(ProductPool.keyOf(item)))
-                    throw new IllegalArgumentException("A bundle recipe cannot contain the same product more than once: " + ProductPool.labelOf(item));
+                if (!pools.add(ProductPool.bundleKeyOf(item)))
+                    throw new IllegalArgumentException("A bundle recipe cannot contain the same product more than once: " + ProductPool.bundleLabelOf(item));
 
                 BundleItem bundleItem = new BundleItem(saved, item, itemReq.getQuantityRequired());
                 saved.addItem(bundleItem);
@@ -121,7 +123,7 @@ public class BundleService {
         // Unexpired stock per product pool, computed once for all bundles.
         Map<String, Integer> poolStock = new HashMap<>();
         for (InventoryItem item : inventoryItemRepository.findAllByDeletedFalse()) {
-            poolStock.merge(ProductPool.keyOf(item), InventoryService.usableStockOf(item), Integer::sum);
+            poolStock.merge(ProductPool.bundleKeyOf(item), InventoryService.bundleUsableStockOf(item), Integer::sum);
         }
 
         for (Bundle bundle : bundles) {
@@ -136,8 +138,8 @@ public class BundleService {
             // Run DSA Bottleneck Algorithm over pooled stock (all brands of each line's product).
             BundleBottleneckCalculator.BottleneckResult calculation = BundleBottleneckCalculator.calculate(
                     bundle.getItems(),
-                    line -> poolStock.getOrDefault(ProductPool.keyOf(line.getItem()), 0),
-                    line -> ProductPool.labelOf(line.getItem()));
+                    line -> poolStock.getOrDefault(ProductPool.bundleKeyOf(line.getItem()), 0),
+                    line -> ProductPool.bundleLabelOf(line.getItem()));
 
             map.put("maxProducibleKits", calculation.getMaxProducibleKits());
             map.put("bottleneckItemId", calculation.getBottleneckItemId());
@@ -151,9 +153,10 @@ public class BundleService {
             for (BundleItem line : bundle.getItems()) {
                 Map<String, Object> pool = new LinkedHashMap<>();
                 pool.put("itemId", line.getItem().getId());
-                pool.put("label", ProductPool.labelOf(line.getItem()));
+                pool.put("label", ProductPool.bundleLabelOf(line.getItem()));
+                pool.put("unit", ProductPool.bundleUnitOf(line.getItem()));
                 pool.put("quantityRequired", line.getQuantityRequired());
-                pool.put("usableStock", poolStock.getOrDefault(ProductPool.keyOf(line.getItem()), 0));
+                pool.put("usableStock", poolStock.getOrDefault(ProductPool.bundleKeyOf(line.getItem()), 0));
                 recipePools.add(pool);
             }
             map.put("recipePools", recipePools);
@@ -228,7 +231,7 @@ public class BundleService {
             int requiredTotal = required(bi, kitsToAssemble);
             int available = inventoryService.getPoolUsableStock(bi.getItem());
             if (available < requiredTotal) {
-                throw new IllegalStateException("Insufficient stock for '" + ProductPool.labelOf(bi.getItem()) +
+                throw new IllegalStateException("Insufficient stock for '" + ProductPool.bundleLabelOf(bi.getItem()) +
                         "'. Required: " + requiredTotal + ", Available unexpired (all brands): " + available);
             }
         }
@@ -276,7 +279,7 @@ public class BundleService {
             // Lines are matched by product pool, so picking another brand of the same product is no change.
             Map<String, BundleItem> oldLines = new LinkedHashMap<>();
             for (BundleItem existing : bundle.getItems()) {
-                if (existing.getItem() != null) oldLines.put(ProductPool.keyOf(existing.getItem()), existing);
+                if (existing.getItem() != null) oldLines.put(ProductPool.bundleKeyOf(existing.getItem()), existing);
             }
 
             Map<String, Integer> newQuantities = new LinkedHashMap<>();
@@ -287,9 +290,9 @@ public class BundleService {
                 }
                 InventoryItem item = inventoryItemRepository.findById(itemReq.getItemId())
                         .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemReq.getItemId()));
-                String pool = ProductPool.keyOf(item);
+                String pool = ProductPool.bundleKeyOf(item);
                 if (newQuantities.containsKey(pool)) {
-                    throw new IllegalArgumentException("A bundle recipe cannot contain the same product more than once: " + ProductPool.labelOf(item));
+                    throw new IllegalArgumentException("A bundle recipe cannot contain the same product more than once: " + ProductPool.bundleLabelOf(item));
                 }
                 BundleItem oldLine = oldLines.get(pool);
                 // Keep the existing line's item so its consumption records still match.
@@ -301,7 +304,7 @@ public class BundleService {
                 if (assembled == 0 && itemReq.getQuantityRequired() > oldPerBundle) {
                     int available = inventoryService.getPoolUsableStock(lineItem);
                     if (available < itemReq.getQuantityRequired()) {
-                        throw new IllegalStateException("Insufficient stock for '" + ProductPool.labelOf(lineItem) +
+                        throw new IllegalStateException("Insufficient stock for '" + ProductPool.bundleLabelOf(lineItem) +
                                 "'. Required: " + itemReq.getQuantityRequired() + ", Available unexpired (all brands): " + available);
                     }
                 }
@@ -418,23 +421,78 @@ public class BundleService {
      * the line's item with its earliest expiration, as before.
      */
     private void returnUnits(Bundle bundle, InventoryItem lineItem, int quantity, String source, String remarks) {
+        // quantity is in bundle units (kg for rice); each draw is in its source item's own units.
         int remaining = quantity;
+        // Loose rice rows that got rice back; whole sacks' worth is re-sealed into sacks at the end.
+        Set<Long> looseRows = new java.util.LinkedHashSet<>();
         for (BundleConsumption draw : consumptionRepository.findByBundleIdAndComponentItemIdOrderByIdDesc(bundle.getId(), lineItem.getId())) {
             if (remaining == 0) break;
-            int back = Math.min(draw.getQuantity(), remaining);
-            inventoryService.returnStock(draw.getSourceItemId(), back, draw.getExpirationDate(), TransactionType.ADD_STOCK,
-                    source, remarks, bundle.getId(), bundle.getName());
-            remaining -= back;
-            if (back == draw.getQuantity()) {
-                consumptionRepository.delete(draw);
-            } else {
-                draw.setQuantity(draw.getQuantity() - back);
-                consumptionRepository.save(draw);
+            InventoryItem drawn = inventoryItemRepository.findById(draw.getSourceItemId()).orElse(null);
+            int perUnit = drawn == null ? 1 : ProductPool.bundleUnitsPer(drawn);
+            int back = Math.min(draw.getQuantity(), remaining / perUnit);
+            if (back > 0) {
+                inventoryService.returnStock(draw.getSourceItemId(), back, draw.getExpirationDate(), TransactionType.ADD_STOCK,
+                        source, remarks, bundle.getId(), bundle.getName());
+                remaining -= back * perUnit;
+                shrinkDraw(draw, back);
+                if (InventoryService.isLooseRice(drawn)) looseRows.add(drawn.getId());
+            }
+            // Rice: less than one drawn sack comes back. It returns as loose kg, and the bundle keeps the
+            // rest of that sack as loose kg drawn from the same expiry.
+            if (remaining > 0 && remaining < perUnit && draw.getQuantity() > 0) {
+                Long looseId = inventoryService.returnLooseRice(draw.getSourceItemId(), remaining, draw.getExpirationDate(),
+                        source, remarks, bundle.getId(), bundle.getName());
+                consumptionRepository.save(new BundleConsumption(bundle.getId(), lineItem.getId(), looseId,
+                        draw.getExpirationDate(), perUnit - remaining));
+                looseRows.add(looseId);
+                shrinkDraw(draw, 1);
+                remaining = 0;
             }
         }
         if (remaining > 0) {
-            inventoryService.returnStock(lineItem.getId(), remaining, TransactionType.ADD_STOCK, source, remarks,
-                    bundle.getId(), bundle.getName());
+            int perUnit = ProductPool.bundleUnitsPer(lineItem);
+            int whole = remaining / perUnit;
+            if (whole > 0) {
+                inventoryService.returnStock(lineItem.getId(), whole, TransactionType.ADD_STOCK, source, remarks,
+                        bundle.getId(), bundle.getName());
+            }
+            if (remaining % perUnit > 0) {
+                looseRows.add(inventoryService.returnLooseRice(lineItem.getId(), remaining % perUnit, null, source, remarks,
+                        bundle.getId(), bundle.getName()));
+            }
+        }
+        for (Long looseId : looseRows) inventoryService.resealLooseRice(looseId, bundle.getId(), bundle.getName());
+    }
+
+    /** Takes units off a consumption record, deleting it when none are left. */
+    private void shrinkDraw(BundleConsumption draw, int units) {
+        if (units >= draw.getQuantity()) {
+            consumptionRepository.delete(draw);
+            draw.setQuantity(0);
+        } else {
+            draw.setQuantity(draw.getQuantity() - units);
+            consumptionRepository.save(draw);
+        }
+    }
+
+    /**
+     * Rice lines saved before rice was bundled by weight count sacks; this turns them into kg once
+     * (2 × 3 kg sacks becomes 6 kg). Converted lines are marked kg, so they are left alone after that.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void convertRiceLinesToKg() {
+        inventoryService.archiveEmptyLooseRice();
+        for (Bundle bundle : bundleRepository.findAll()) {
+            boolean changed = false;
+            for (BundleItem line : bundle.getItems()) {
+                if (line.getQuantityUnit() != null || line.getItem() == null) continue;
+                Integer kg = ProductPool.kgPerUnit(line.getItem());
+                if (kg == null) continue;
+                line.setQuantityRequired(line.getQuantityRequired() * kg);
+                line.setQuantityUnit("kg");
+                changed = true;
+            }
+            if (changed) bundleRepository.save(bundle);
         }
     }
 }

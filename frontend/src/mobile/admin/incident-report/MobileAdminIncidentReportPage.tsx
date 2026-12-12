@@ -162,9 +162,9 @@ export function MobileAdminIncidentReportPage({ readOnly = false }: { readOnly?:
 
   return (
     <section aria-labelledby="mobile-admin-tickets-title" className="flex flex-col px-6 pt-6 pb-8">
-      <h1 id="mobile-admin-tickets-title" className="text-navy m-type-page-title">
+      <h2 id="mobile-admin-tickets-title" className="text-navy m-type-page-title">
         Active &amp; Recent Incident Tickets
-      </h1>
+      </h2>
       <p className="mt-0.5 text-sm text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
 
       <div className="mt-4 flex gap-2">

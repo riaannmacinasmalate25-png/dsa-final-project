@@ -84,6 +84,17 @@ public class UserProfile {
     @Column(name = "active", nullable = false, columnDefinition = "boolean not null default true")
     private boolean active = true;
 
+    /**
+     * The head of the household: only family heads join relief distribution and add family members. New accounts
+     * are not heads; an admin sets it. (The column default is true so accounts that existed before keep working.)
+     */
+    @Column(name = "family_head", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean familyHead = false;
+
+    /** The family head whose household listed this person; set when they registered. Null for everyone else. */
+    @Column(name = "household_head_id")
+    private java.util.UUID householdHeadId;
+
     public String getSex() {
         return sex;
     }
@@ -106,6 +117,22 @@ public class UserProfile {
 
     public void setDisabilityOther(String disabilityOther) {
         this.disabilityOther = disabilityOther;
+    }
+
+    public java.util.UUID getHouseholdHeadId() {
+        return householdHeadId;
+    }
+
+    public void setHouseholdHeadId(java.util.UUID householdHeadId) {
+        this.householdHeadId = householdHeadId;
+    }
+
+    public boolean isFamilyHead() {
+        return familyHead;
+    }
+
+    public void setFamilyHead(boolean familyHead) {
+        this.familyHead = familyHead;
     }
 
     public boolean isActive() {

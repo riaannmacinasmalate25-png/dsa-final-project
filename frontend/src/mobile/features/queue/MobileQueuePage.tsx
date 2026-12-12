@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { FamilyHeadNotice } from '../../../components/FamilyHeadNotice';
+import { useSession } from '../../../features/auth/session';
 import plusIcon from '../../../assets/queue/plus.svg';
 import type { SponsorId } from '../../../data/queue';
 import { toQueueStatus, useQueue } from '../../../features/queue/useQueue';
@@ -34,6 +36,7 @@ export function MobileQueuePage() {
   const sponsors = useSponsors();
   const queue = useQueue();
   const reliefStatus = useReliefStatus();
+  const session = useSession();
 
   const closePopup = () => {
     setPopup(null);
@@ -64,6 +67,11 @@ export function MobileQueuePage() {
   };
 
   return (
+    session?.user.familyHead === false ? (
+      <div className="flex flex-1 flex-col bg-white px-3.5 pt-4 pb-4">
+        <FamilyHeadNotice />
+      </div>
+    ) : (
     <div className="flex flex-1 flex-col bg-white px-3.5 pt-2.5 pb-4">
       <MobileQueueHeader onSearch={setSearchedName} />
       <div className="mt-2.5">
@@ -108,5 +116,6 @@ export function MobileQueuePage() {
       )}
       {searchedName && <MobileNameSearchSheet name={searchedName} onClose={() => setSearchedName(null)} />}
     </div>
+    )
   );
 }

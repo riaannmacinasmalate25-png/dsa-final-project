@@ -429,7 +429,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               </li>
             ) : (
               visibleCatalog.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className="min-w-0">
                   <CatalogItemCard
                     item={item}
                     perBundle={selected[item.backendId]?.qty ?? 0}
